@@ -338,6 +338,8 @@ func _show_detail() -> void:
 			if not game.progress.claims.has("quest."+quest.id):
 				var next_goal:=game.guidance.next_step(quest)
 				if not next_goal.is_empty(): card.add_child(W.label("下一步 · "+str(next_goal.title),15))
+			elif quest.id=="river_demo_finale" and game.progress.claims.has("demo.ending_seen"):
+				card.add_child(W.button("重读巡河总报告",game.show_closing_report))
 			elif not quest.completion_hint.is_empty():
 				card.add_child(W.label(quest.completion_hint,14))
 				_detail.add_child(W.button("整备下一程",open_journey))
@@ -399,7 +401,7 @@ func _report_approach(quest: ExplorationQuestData,id: String) -> void:
 	if game.progress_service.claim_quest(quest,id):_refresh_rows()
 func _report(quest: ExplorationQuestData) -> void:
 	if not game.progress_service.claim_quest(quest):return
-	if quest.id==FirstExpeditionGuide.QUEST:
+	if quest.id in [FirstExpeditionGuide.QUEST,"river_demo_finale"]:
 		# Keep the receipt visible even when the current filter hides finished quests.
 		_contexts["quests"]={"filter":2,"selected":quest.id}
 		_open=false

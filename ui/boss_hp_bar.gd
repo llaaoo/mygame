@@ -70,7 +70,8 @@ func show_bar(boss: Boss) -> void:
 	show()
 
 
-func hide_bar() -> void:
+func hide_bar(owner_boss: Boss) -> void:
+	if _boss!=owner_boss: return
 	_boss = null
 	hide()
 

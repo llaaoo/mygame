@@ -18,6 +18,7 @@ extends Resource
 ## 主动技能（每隔N秒释放）
 @export var active_skill_id: String = ""
 @export var active_skill_interval: float = 5.0
+@export_range(0.1, 5.0) var active_skill_windup: float = 0.75
 
 ## 元素抗性: {"fire": 0.7, "ice": 0.0, ...}  — 0.7 = 70%减伤
 @export var resists: Dictionary = {}

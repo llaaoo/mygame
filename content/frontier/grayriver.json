@@ -1614,7 +1614,7 @@
         0
       ],
       "room_type": "boss",
-      "description": "两侧通廊通向领主厅；可以先找安全位置准备，随时沿原入口撤回河谷。",
+      "description": "沿铜轨走中廊。过墙后循蓝旗北转找赫铎，向东直入炉场。退路在西门。",
       "notes": [
         {
           "id": "river.nova",
@@ -1634,7 +1634,7 @@
             -1000,
             -600
           ],
-          "text": "一次性施法材料，沿途知识和材料来源可用于多种准备。",
+          "text": "看守的领用簿停在入冬前一天。油纸里裹着一枚灰烬契印，领用人一栏被划掉了。",
           "requires_clear": false,
           "template": "powder/powder_supply",
           "heal": false
@@ -1646,31 +1646,33 @@
             -1050,
             150
           ],
-          "text": "赫铎佩着金铜色的封锁刀，穿蓝色工头甲、举旧桥纹盾。刀强化近战但拖慢移动，甲与盾会降低受伤；这些都是实物效果。击败后可拿走同一套装备，回镇手动换装，而不是领取另一套随机奖励。"
+          "text": "「矿下欠砂，炉场缺人。一日不清账，泵工一日不得离岗。赫铎守北闸，见点名簿方可放人。」\n\n底下另有一行小字。「西门留给抬担架的。沿铜轨过墙即向北，蓝旗下找我。东面的炉火一旺，他又能借火了。」"
         }
       ],
       "encounters": [
         {
           "pos": [
             -450,
-            450
+            560
           ],
           "profile": "guard",
           "id": "river_prison.river_prison.1",
-          "character": "guard"
+          "character": "guard",
+          "tactics": "watch_patrol"
         },
         {
           "pos": [
             -400,
-            -450
+            -560
           ],
           "profile": "sentry",
           "id": "river_prison.river_prison.2",
-          "character": "caster"
+          "character": "caster",
+          "tactics": "watch_patrol"
         },
         {
           "pos": [
-            80,
+            200,
             -450
           ],
           "profile": "guard",
@@ -3684,7 +3686,7 @@
     {
       "id": "river_old_oath",
       "title": "不再守候的命令",
-      "description": "赫铎的名字还在旧监狱的当值栏上。把封锁名册带给他，问他还在等谁来接班。若已经交手，他负伤后也可能认输。",
+      "description": "沿旧监狱中廊过墙，北转到蓝旗下。用封锁名册，或对照烽堡巡哨名册和遗钟回执劝赫铎离岗。交手后可接受认输。停战后可请他停风。回镇交卷仍需档案窖名册。",
       "required_claims": [
         "river.dossier",
         "river.veteran_settled"

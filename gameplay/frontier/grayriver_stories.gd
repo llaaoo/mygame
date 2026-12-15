@@ -1,12 +1,13 @@
 class_name GrayriverStories
 extends RefCounted
 ## Named people retain their actual stock; diplomacy never awards their equipment.
+const Prison:=preload("res://gameplay/frontier/prison_reckoning.gd")
 const KEEPER := "river.enemy.camp.bridge_keeper"
 const BRIDGE := "river.bridge_settled"
 const PEOPLE := {
- KEEPER:{"key":"bridge","claim":BRIDGE,"title":"与旧驿路上的洛恩交涉，或结束冲突","region":"camp","position":Vector2(-1700,650)},
- "river.enemy.river_mine.quartermaster":{"key":"mine","claim":"river.mine_settled","title":"处理运料官的欠货","region":"river_mine","position":Vector2(420,-220)},
- "river.enemy.river_prison.veteran":{"key":"veteran","claim":"river.veteran_settled","title":"结束老兵的守岗","region":"river_prison","position":Vector2(80,-450)}}
+ KEEPER:{"key":"bridge","claim":BRIDGE,"title":"与旧驿路上的洛恩交涉，或结束冲突","region":"camp"},
+ "river.enemy.river_mine.quartermaster":{"key":"mine","claim":"river.mine_settled","title":"处理运料官的欠货","region":"river_mine"},
+ Prison.VETERAN:{"key":"veteran","claim":Prison.DUTY,"title":"结束老兵的守岗","region":"river_prison"}}
 var game: GrayriverGame
 var actors: Dictionary = {}
 func _init(owner_game: GrayriverGame) -> void: game=owner_game
@@ -53,9 +54,13 @@ func road_record() -> String:
  return result
 
 func objective(id: String) -> Dictionary:
- for person: Dictionary in PEOPLE.values():
-  if person.claim==id:
-   return {"title":person.title,"region":person.region,"position":person.position,"known":game.guidance.known(person.region,person.position)}
+ for actor_id in PEOPLE:
+  var person: Dictionary=PEOPLE[actor_id]
+  if person.claim!=id: continue
+  var region:=game.catalog.regions[person.region] as ExplorationRegionData
+  for encounter in region.encounters:
+   if "river.enemy."+encounter.persistent_id==actor_id:
+    return {"title":person.title,"region":person.region,"position":encounter.pos,"known":game.guidance.known(person.region,encounter.pos)}
  return {}
 func mount(enemy: Enemy) -> void:
  var id:=str(enemy.get_meta("frontier_claim",""))
@@ -106,11 +111,14 @@ func inspect(enemy: Enemy) -> bool:
   "mine":
    text="「账上的事清了。还有余砂的话，两份烤饼换一袋。」" if settled else "芮克攥着袋口。「拿矿工的账来，有剩的我就还一袋晶砂。另一袋是我的工钱，两份烤饼换。矛和甲不在货单里。」"
   "veteran":
-   text="赫铎不再执行封锁令，其他守卫和领主仍需你亲自处理。" if settled else "赫铎仍在执行多年前的封锁令。「没有名册，我不能认你。带来档案窖名册，我会卸下岗哨责任。若你坚持动手，等我无力再战时，我也会认输。」"
- text+="\n\n当前穿戴与剩余物资：\n"
- for item_id in carried.equipment: text+=game.catalog.equipment[item_id].display_name+"\n"
- for item_id in carried.materials: text+="%s ×%d\n"%[game.survival.supplies.title(item_id),carried.materials[item_id]]
- text+="\n生命 %d/%d。攻击会终止停战；交涉不会赠送或复制装备。"%[enemy.health_component.hp,enemy.health_component.max_hp]
+   text=Prison.dialogue(self,enemy)
+ var kit:=PackedStringArray()
+ var goods:=PackedStringArray()
+ for item_id in carried.equipment: kit.append(game.catalog.equipment[item_id].display_name)
+ for item_id in carried.materials: goods.append("%s ×%d"%[game.survival.supplies.title(item_id),carried.materials[item_id]])
+ if not kit.is_empty(): text+="\n\n穿戴　"+" · ".join(kit)
+ if not goods.is_empty(): text+="\n随身　"+" · ".join(goods)
+ text+="\n生命　%d/%d　攻击会打破停战。交涉后装备仍归本人。"%[enemy.health_component.hp,enemy.health_component.max_hp]
  var buttons: Array[Dictionary]=[]
  if not settled and (id!=KEEPER or enemy.story_truce):
   match person.key:
@@ -119,8 +127,13 @@ func inspect(enemy: Enemy) -> bool:
     buttons.append({"title":"交出一份烤饼","disabled":not game.survival.supplies.can_pay({"ration":1}),"callback":act.bind(enemy,"food")})
    "mine": buttons.append({"title":"出示欠货账，确认剩余欠货","disabled":not game.progress.claims.has("river.quartermaster_note"),"callback":act.bind(enemy,"evidence")})
    "veteran":
-    buttons.append({"title":"出示档案窖名册","disabled":not game.progress.claims.has("river.dossier"),"callback":act.bind(enemy,"evidence")})
-    buttons.append({"title":"接受认输，停止交战","disabled":enemy.health_component.hp>enemy.health_component.max_hp*.35,"callback":act.bind(enemy,"surrender")})
+    if enemy.story_truce:
+     buttons.append({"title":"出示档案窖名册","disabled":not game.progress.claims.has("river.dossier"),"callback":act.bind(enemy,"evidence")})
+     buttons.append({"title":"对照巡哨名册与回执","disabled":not Prison.witnesses(game.progress),"callback":act.bind(enemy,"testimony")})
+    if not enemy.story_truce or enemy.health_component.hp<=enemy.health_component.max_hp*.35:
+     buttons.append({"title":"接受认输，停止交战","disabled":enemy.health_component.hp>enemy.health_component.max_hp*.35,"callback":act.bind(enemy,"surrender")})
+ if id==Prison.VETERAN and enemy.story_truce and Prison.can_close(game.progress):
+  buttons.append({"title":"请赫铎停下风箱","callback":act.bind(enemy,"damper")})
  if person.key=="mine": buttons.append({"title":"两份烤饼换一份晶砂","disabled":not game.survival.supplies.can_pay({"ration":2}) or not enemy.skill_manager.combinations.supplies.can_pay({"crystal":1}),"callback":act.bind(enemy,"trade")})
  buttons.append({"title":"离开","callback":game.ui.close_modal})
  if enemy.story_truce: buttons.append({"title":"结束停战，准备交战","callback":act.bind(enemy,"fight")})
@@ -132,7 +145,19 @@ func act(enemy: Enemy, method: String) -> bool:
  if not PEOPLE.has(id) or not enemy.has_meta("story_loot_eligible"): return false
  var person: Dictionary=PEOPLE[id]
  if id==KEEPER and not enemy.story_truce: return false
+ if id==Prison.VETERAN and not enemy.story_truce and method!="surrender": return false
+ if method=="damper" and id==Prison.VETERAN:
+  if not Prison.can_close(game.progress): return false
+  var lord:=game.session.actor_for_id(Prison.LORD) as Boss
+  if not is_instance_valid(lord) or lord.health_component.is_dead: return false
+  if not game.progress.claim(Prison.DAMPER,"炉场停风","赫铎卸下拉索，领主唤火的前兆变长。避开地上的火圈。",[],[]): return false
+  Prison.configure(lord)
+  game.progress_service.changed.emit()
+  game._save_progress()
+  inspect(enemy)
+  return true
  if method=="fight":
+  if not enemy.story_truce: return false
   enemy.story_truce=false
   if not game.active_enemies.has(enemy): game.active_enemies.append(enemy)
   game.progress.cleared.erase(game.region_id)
@@ -149,6 +174,8 @@ func act(enemy: Enemy, method: String) -> bool:
   var clue: String={"bridge":"river.caravan_manifest","mine":"river.quartermaster_note","veteran":"river.dossier"}[person.key]
   if not game.progress.claims.has(clue): return false
   if person.key=="mine" and stock_count(enemy,"crystal")>0: reward={"crystal":1}
+ elif method=="testimony" and id==Prison.VETERAN:
+  if not Prison.witnesses(game.progress): return false
  elif method=="food" and person.key=="bridge": costs={"ration":1}
  elif method=="trade" and person.key=="mine": costs={"ration":2}; reward={"crystal":1}
  elif method=="surrender" and person.key=="veteran":
@@ -185,6 +212,9 @@ func act(enemy: Enemy, method: String) -> bool:
   elif person.key=="mine":
    game.progress.choices[person.claim]="empty" if reward.is_empty() else "recovered"
    record="芮克认了账，袋里已没有晶砂可交。" if reward.is_empty() else "芮克按账交出一份晶砂。可自留修复承梁，或到萨芙的整修铺查看霜盐用料。"
+  elif id==Prison.VETERAN:
+   game.progress.choices[person.claim]=method
+   record=Prison.METHODS[method]
   game.progress.claim(person.claim,person.title,record,[],[])
   enemy.story_truce=true
   enemy._revenge_target=null
@@ -209,6 +239,11 @@ func died(enemy: Enemy) -> void:
    game.progress.choices[BRIDGE]="combat"
   else:
    game.progress_service.record_service_result("river.bridge_aftermath","旧驿路的死讯","达成协议后，洛恩仍死在了旧驿路上。")
+ elif id==Prison.VETERAN:
+  if game.progress.claim(Prison.DUTY,PEOPLE[id].title,"赫铎死在守岗的地方。",[],[]):
+   game.progress.choices[Prison.DUTY]="combat"
+  else:
+   game.progress_service.record_service_result("river.veteran_aftermath","北闸的死讯","赫铎在停战后死于旧监狱。")
  else:
   game.progress.claim(PEOPLE[id].claim,PEOPLE[id].title,"你选择以战斗结束纠纷。可取走死者实际装备和剩余物资。",[],[])
  game.progress.story_actors.erase(id)

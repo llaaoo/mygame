@@ -33,15 +33,11 @@ func _draw() -> void:
   for i in range(180):
    var p:=Vector2(rng.randf_range(-900,900),rng.randf_range(-480,480))
    draw_line(p,p+Vector2(rng.randf_range(8,35),0),Color(0,0,0,.1),1)
-  if game.region_id in ["river_watch","river_watch_vault","river_bell","river_bell_depths","river_cistern","river_cistern_depths"]: return
+  if game.region_id in ["river_watch","river_watch_vault","river_bell","river_bell_depths","river_cistern","river_cistern_depths","river_prison"]: return
   if game.region_id=="river_mine":
    for p in [Vector2(-560,-300),Vector2(260,310),Vector2(500,-310)]:
     _rails(p)
     _crates(p+Vector2(70,20))
-  elif game.region_id=="river_prison":
-   for p in [Vector2(-700,-440),Vector2(440,400),Vector2(850,-400)]:
-    for x in range(-50,60,20): draw_line(p+Vector2(x,0),p+Vector2(x,60),Color("595a53"),5)
-    draw_line(p,p+Vector2(0,60),Color("a28758"),3)
   else:
    for p in [Vector2(-460,-350),Vector2(300,280)]:
     for i in range(5):

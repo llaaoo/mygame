@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "revision": "fd7a78a5d701fee87c4958c2079f07858c18a393",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "content",
+    "maps",
+    "content_preflight",
+    "grayriver_demo",
+    "grayriver_routes",
+    "grayriver_content",
+    "grayriver_journey",
+    "frontier_expedition",
+    "grayriver_loot",
+    "watch_evidence",
+    "world_depth_territory",
+    "world_coherence",
+    "save_sections_game",
+    "enemy_preparation",
+    "combat_tactics",
+    "tactical_ai",
+    "enemy_disengagement",
+    "road_grain_input",
+    "mine_supply_input",
+    "prison_reckoning",
+    "prison_input",
+    "furnace_input"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.606,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.631,
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.636,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_demo",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 31.424,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_routes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.427,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 35.889,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_evidence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.591,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_loot",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.208,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_territory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.539,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.798,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_preparation",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.774,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.997,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_tactics",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.029,
+      "diagnostic": []
+    },
+    {
+      "name": "tactical_ai",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.68,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_disengagement",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.385,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.06,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.343,
+      "diagnostic": []
+    },
+    {
+      "name": "frontier_expedition",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.6,
+      "diagnostic": []
+    },
+    {
+      "name": "road_grain_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.013,
+      "diagnostic": []
+    },
+    {
+      "name": "mine_supply_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 24.637,
+      "diagnostic": []
+    },
+    {
+      "name": "prison_reckoning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.553,
+      "diagnostic": []
+    },
+    {
+      "name": "prison_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 23.827,
+      "diagnostic": []
+    },
+    {
+      "name": "furnace_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 20.771,
+      "diagnostic": []
+    }
+  ]
+}

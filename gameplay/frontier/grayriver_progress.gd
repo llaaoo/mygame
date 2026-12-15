@@ -4,7 +4,7 @@ extends ExplorationProgress
 func deserialize_save_data(data: Dictionary) -> void:
 	super.deserialize_save_data(data)
 	if not condition_query or data.is_empty(): return
-	for id in ["river_watch","river_watch_vault"]:
+	for id in ["river_watch","river_watch_vault","river_prison"]:
 		var region:=condition_query.regions.get(id) as ExplorationRegionData
 		if not region: continue
 		var layout:=region.make_layout()
