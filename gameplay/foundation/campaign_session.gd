@@ -79,6 +79,7 @@ func restore(data: Dictionary,legacy_journey := false) -> bool:
 	inventory.clock_seconds=float(data.get("clock_seconds",0))
 	if data.has("inventory"): inventory.restore(data.inventory)
 	actor_records=data.get("actors",{}).duplicate(true)
+	_activity_families.clear()
 	proficiency=data.get("proficiency",{}).duplicate(true)
 	return save_sections.restore(data)
 func snapshot_read_status(data: Variant) -> int:
@@ -255,6 +256,7 @@ func snapshot() -> Dictionary:
 	result.erase("belt")
 	return save_sections.capture(result)
 func leave_region() -> void:
+	_activity_families.clear()
 	encounters.clear();law.leave_region()
 	conversations.invalidate()
 	capture_actors()
@@ -363,8 +365,9 @@ func _on_fact(fact: Dictionary) -> void:
 		var actor:=actor_for_id("player")
 		if actor and not actor.actor_context.reward_eligible: return
 	if fact.kind=="corpse_harvested" and not fieldcraft.record_harvest(str(fact.source),str(fact.data.get("raw_uid","")),str(fact.data.get("skill",""))): return
-	if fact.source=="player" and fact.kind in ["melee_hit","hit_blocked","recipe_crafted","resource_harvested","corpse_harvested","field_work","discovery","equipment_upgraded","equipment_dismantled"]:
-		var school: String={"melee_hit":"melee","hit_blocked":"defense","recipe_crafted":"crafting","resource_harvested":"survival","corpse_harvested":"survival","field_work":"crafting","discovery":"survival","equipment_upgraded":"crafting","equipment_dismantled":"crafting"}[fact.kind]
+	if fact.source=="player" and SkillMasteryManager.ACTIVITIES.has(fact.kind):
+		var rule: Array=SkillMasteryManager.ACTIVITIES[fact.kind]
+		var school:=str(SkillMastery.School.keys()[rule[0]]).to_lower()
 		var family: String=str(fact.data.get("family",""))
 		var receipt: String=str(fact.kind)+"."+family
 		if not family.is_empty() and _activity_families.has(receipt): return
@@ -372,9 +375,8 @@ func _on_fact(fact: Dictionary) -> void:
 			_activity_families[receipt]=true
 			if _activity_families.size()>256: _activity_families.erase(_activity_families.keys()[0])
 		proficiency[school]=float(proficiency.get(school,0))+1
-		if actors.has("player"):
-			var player: Object=actors["player"].get_ref()
-			if is_instance_valid(player) and player.mastery_manager: player.mastery_manager.record_activity(fact.kind,4.0 if fact.kind in ["recipe_crafted","resource_harvested","corpse_harvested","discovery"] else 1.0)
+		var player:=actor_for_id("player") as Player
+		if player and player.mastery_manager: player.mastery_manager.record_activity(fact.kind)
 	if save_requested.is_valid(): save_requested.call()
 func knows(id: String,key: String,kind: int) -> bool:
 	var actor:=actor_for_id(id)

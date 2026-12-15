@@ -15,6 +15,22 @@ func run() -> void:
  check(manager.get_character_level()==stats.level and manager.get_available_perk_points()==0,"Fresh character has a duplicate level or free perk budget")
  check(manager.get_active_schools()==[5,6,7,8,0,3] and manager.get_active_schools().all(func(school):return manager.get_perks_for_school(school).size()==7),"Current routes were not consolidated into six complete seven-node branches")
  check(not manager.can_unlock_perk("destruction_scorch") and manager.unlock_reason("spell_discipline").contains("觉醒"),"Legacy nodes remain purchasable or ordinary growth bypasses awakening")
+ var initial:=manager.serialize_state()
+ for school in [SkillMastery.School.DESTRUCTION,SkillMastery.School.ALTERATION]:
+  var route:=manager.get_spells_for_school(school)
+  check(route.size()==5 and route.all(func(skill):return skill.school==school),"Campaign route did not match its five actual input actions")
+ var prior:=manager.serialize_state(); prior.schema=2
+ prior.masteries["0"].level=5
+ prior.masteries["0"].xp=8.0
+ prior.masteries["3"].level=2
+ prior.masteries["4"].level=7
+ manager.restore_state(prior)
+ manager.on_deal_damage(SkillMastery.School.DESTRUCTION,4)
+ var split:=manager.serialize_state()
+ check(split.masteries["0"].level==7 and split.masteries["3"].level==5 and split.masteries["3"].xp==8 and manager.get_available_perk_points()==0,"Split failed to preserve each historical high-water mark")
+ manager.restore_state(split)
+ check(manager.serialize_state()==split and manager.recent_practice(SkillMastery.School.DESTRUCTION).is_empty(),"Re-entry copied new XP across branches or replayed practice")
+ manager.restore_state(initial)
  actions.stamina.current=60; stats.attribute_points=1
  check(stats.spend_attribute_point("endurance") and actions.stamina.maximum==102 and actions.stamina.current==60,"Endurance investment failed to change stamina immediately or refilled it")
  var buffs:=actor.get_node("BuffManager") as BuffManager
@@ -124,6 +140,10 @@ func run() -> void:
   actor.field_work.close_panel()
  # Current operation routes replace the old spell-specific purchase entry.
  manager.on_deal_damage(SkillMastery.School.DESTRUCTION,5000)
+ var sigils:=manager.get_branch_mastery(SkillMastery.School.ALTERATION)
+ check(sigils.level==1 and sigils.xp==0,"Offensive magic trained the field branch")
+ var offensive:=manager.get_branch_mastery(SkillMastery.School.DESTRUCTION)
+ var offensive_xp:=offensive.xp
  learn(manager,"spell_discipline")
  store.receive_into("player.pocket","fire_stone",1)
  actor.skill_manager.shortcuts.set_selection("left",{"payload":"ember","modifier":"","uid":""})
@@ -133,6 +153,8 @@ func run() -> void:
  check(actor.skill_manager.use_source("left",actor,CastContext.simple(actor,Vector2.RIGHT,rune)),"Qualified fire rune refused after learning a spell perk")
  actor.skill_manager.combinations.tick(1)
  check(actor.mana_component.mp==mana_before-7 and store.count("player","fire_stone")==0 and actor.skill_manager.combinations.fields.size()==1,"Spell perk consumed the wrong mana/material or auto-created an extra cast")
+ check(sigils.xp==10 and offensive.xp==offensive_xp,"An actual fire rune trained the wrong branch")
+ manager.on_deal_damage(SkillMastery.School.ALTERATION,5000)
  learn(manager,"provisioned_recovery")
  store.receive("player","ration",1)
  var rations:=store.count("player","ration"); var before_food:=manager.serialize_state()
@@ -244,6 +266,7 @@ func run() -> void:
  old.restore_state(legacy)
  check(old.get_available_perk_points()==2 and old.get_character_level()==1 and old.has_perk("destruction_scorch") and old.get_legacy_perks().size()==1 and is_equal_approx(old.get_modifier_value("damage.fire"),.15) and not old.can_unlock_perk("destruction_firestorm"),"Legacy migration erased points/knowledge or fabricated actor levels")
  var migrated:=old.serialize_state(); old.restore_state(migrated)
+ check(old.get_branch_mastery(SkillMastery.School.ALTERATION).level==5,"Old shared rune progress was lost")
  check(old.serialize_state()==migrated and old.get_available_perk_points()==2,"Repeated restoration duplicated legacy credit")
  owner.queue_free()
  for i in range(4): await process_frame

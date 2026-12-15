@@ -29,6 +29,6 @@ cooldown = 0.8
 buff_resource = SubResource("Buff")
 buff_duration = 45.0
 
-school = 1
+school = 3
 
 operation_id = "extract"

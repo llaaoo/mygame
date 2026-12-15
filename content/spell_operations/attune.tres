@@ -26,4 +26,5 @@ cooldown = 4.0
 buff_resource = SubResource("Buff")
 buff_duration = 5.0
 
+school = 3
 operation_id = "attune"

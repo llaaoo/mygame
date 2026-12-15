@@ -69,6 +69,8 @@ func run() -> void:
 	wall.position=actor.position+Vector2(100,0); game.region_root.add_child(wall)
 	await frames()
 	check(not target.can_see(actor),"Normal enemy vision saw through a solid wall")
+	var weapon_practice:=actor.mastery_manager.get_mastery(SkillMastery.School.MELEE)
+	var practice_before:=weapon_practice.xp
 	var hp:=target.health_component.hp
 	check(actions.try_action(request).accepted and store.count("player","arrow")==3,"Bow consumed its arrow before release")
 	actions.advance(.6)
@@ -78,7 +80,7 @@ func run() -> void:
 	if not arrows.is_empty():
 		var arrow:=arrows[0] as WeaponArrow; arrow.set_physics_process(false); arrow._physics_process(.5)
 	await frames()
-	check(target.health_component.hp==hp,"Arrow passed through a wall")
+	check(target.health_component.hp==hp and weapon_practice.xp==practice_before,"Arrow passed through a wall")
 	wall.queue_free(); await frames()
 	check(target.can_see(actor),"Enemy lost line of sight in open ground")
 	actions.cancel(); actions.stamina.current=100; target.health_component.invincible=false
@@ -93,6 +95,7 @@ func run() -> void:
 		arrow._physics_process(.5)
 	await frames()
 	check(target.health_component.hp<hp and actor.mana_component.mp==mp and store.count("player","arrow")==1,"Arrow has no real physical damage or used mana")
+	check(weapon_practice.xp==practice_before+1 and actor.mastery_manager.recent_practice(SkillMastery.School.MELEE)=="弓箭命中 +1","One arrow through open air must train archery despite swapping equipment in flight")
 	# Normal brain reacts to visible physical telegraphs, routes dodge through executor.
 	actions.cancel(); actions.stamina.current=100
 	store.equip("player",store.find_owned("player","river_sabre"))

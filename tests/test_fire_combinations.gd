@@ -31,6 +31,14 @@ func _run() -> void:
 	player.mana_component.mp = 200
 	var sm: SkillManager = player.skill_manager
 	var controller := sm.combinations
+	var mastery:=player.mastery_manager
+	var school_spells:=mastery.get_spells_for_school(SkillMastery.School.DESTRUCTION)
+	_check(school_spells.size()==15 and school_spells.has(sm.pool.get_skill("fireball")), "Standalone spell pool was replaced by campaign actions")
+	var shadow:=sm.pool.get_skill("shadow_step")
+	var plan:=CastPlan.new()
+	plan.actor=player; plan.action=shadow; plan.skill=shadow
+	mastery.on_cast_committed(plan)
+	_check(mastery.get_mastery(SkillMastery.School.ILLUSION).xp>0 and mastery.get_mastery(SkillMastery.School.DESTRUCTION).xp==0,"Standalone spell did not keep its own unlock school")
 	controller.action_committed.connect(func(id: String): committed.append(id))
 	var ignite := sm.pool.get_skill("ignite")
 	var fireball := sm.pool.get_skill("fireball")

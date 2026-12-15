@@ -4,6 +4,7 @@
 script = ExtResource("1")
 conditional_cast = true
 id = "inscribe"
+school = 3
 operation_id = "inscribe"
 display_name = "铭刻法阵"
 description = "以选定介质在脚下铭刻法阵。G选择凝能、火石、霜盐或雷晶粉；法阵由后续亲手执行的基础动作触发。"

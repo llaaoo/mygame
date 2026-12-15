@@ -6,7 +6,9 @@ extends Resource
 @export_multiline var description: String = ""
 @export var school: SkillMastery.School = SkillMastery.School.DESTRUCTION
 @export var accent_color: Color = Color.WHITE
+## Standalone spells and campaign actions have distinct catalogs.
+@export var operation_ids: Array[String] = []
 @export var skill_ids: Array[String] = []
 @export var perks: Array[Resource] = []
-## Existing practice records are read together, never pooled or awarded twice.
+## Standalone school projection and pre-split campaign migration.
 @export var practice_schools: Array[int] = []

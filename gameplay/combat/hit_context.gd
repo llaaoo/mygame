@@ -12,6 +12,8 @@ var origin:=Vector2.INF
 var tags: Array
 var family_id: String
 var periodic := false
+var hostile_contact := false
+var lethal := false
 var incoming_multiplier := 1.0
 
 func _init(caster: Node2D, receiver: Node2D, amount: int, point: Vector2, definition: SkillData, hit_tags: Array, family: String) -> void:
@@ -23,6 +25,8 @@ func _init(caster: Node2D, receiver: Node2D, amount: int, point: Vector2, defini
 	skill = definition
 	tags = hit_tags.duplicate()
 	periodic = "dot" in tags
+	if not periodic and is_instance_valid(caster) and "actor_context" in caster and caster.actor_context:
+		hostile_contact=caster.actor_context.practice_opponent(receiver)
 	family_id = family
 	if is_instance_valid(receiver):
 		incoming_multiplier = incoming_factor(receiver, definition, hit_tags)

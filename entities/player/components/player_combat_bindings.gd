@@ -231,13 +231,10 @@ func _setup_mastery() -> void:
 	player.mastery_manager.setup(player)
 	player.mastery_manager.perk_unlocked.connect(_on_perk_unlocked)
 
-	# 施法时加 XP
-	player.skill_manager.skill_used.connect(_on_skill_used_for_mastery)
-
-	# 命中时加 XP（按伤害）
-	if is_instance_valid(_bus):
-		_bus.subscribe(CombatEvent.Type.ON_HIT, _on_player_hit_for_mastery)
-		_bus.subscribe(CombatEvent.Type.ON_KILL, _on_player_kill_for_mastery)
+	player.skill_manager.cast_committed.connect(player.mastery_manager.on_cast_committed)
+	var runtime:=RuntimeRegistration.runtime_for(self)
+	if runtime:
+		runtime.get_combat_executor().hit_settled.connect(_on_hit_settled)
 	_rebuild_perk_triggers()
 
 func _rebuild_perk_triggers() -> void:
@@ -279,62 +276,33 @@ func _on_perk_unlocked(_school: int, perk_id: String) -> void:
 				pass
 		_register_triggered_effects(trigger)
 
-func _on_skill_used_for_mastery(_source: String, skill: SkillData) -> void:
-	if not skill.requires_magic: return
-	if player.actor_context and not player.actor_context.reward_eligible: return
-	if player.mastery_manager:
-		player.mastery_manager.on_skill_cast(skill)
-
-func _on_player_hit_for_mastery(ev: CombatEvent) -> void:
-	if ev.skill and not ev.skill.requires_magic: return
-	if is_instance_valid(ev.target) and "rewards_enabled" in ev.target and not ev.target.rewards_enabled: return
-	var hit:=ev.data.get("hit_result") as HitResult
-	if hit and hit.blocked: return
-	if player.actor_context and not player.actor_context.reward_eligible: return
-	if "physical" in ev.data.get("tags",[]) or "melee" in ev.data.get("tags",[]): return # Confirmed physical families use CampaignSession facts.
-	if "dot" in ev.data.get("tags", []):
+func _on_hit_settled(hit: HitContext, result: HitResult) -> void:
+	if hit.periodic or result.blocked or not is_instance_valid(hit.target) or not is_instance_valid(hit.source): return
+	if "rewards_enabled" in hit.target and not hit.target.rewards_enabled: return
+	var carrier:=hit.source as ThrownDose
+	var context:=player.actor_context
+	if hit.source!=player and (not carrier or not context or carrier.actor_context!=context): return
+	if context:
+		if not hit.hostile_contact or not context.reward_eligible: return
+	elif not hit.target.is_in_group("enemy"): return
+	var physical: bool="physical" in hit.tags or "melee" in hit.tags
+	if physical:
+		if result.damage_dealt<=0: return
+		if context and context.facts and hit.strike:
+			var kind:="ranged_hit" if hit.strike.projectile_speed>0 else "melee_hit"
+			context.facts.publish(kind,context.id,{"target":str(hit.target.get_instance_id()),"damage":result.damage_dealt,"family":hit.family_id})
+		if hit.lethal: player.mastery_manager.on_kill(SkillMastery.School.MELEE)
 		return
-	if ev.source != player:
+	if not hit.skill: return
+	if not hit.skill.requires_magic:
+		# The session de-duplicates the paid dose across its whole contact cone.
+		if context and context.facts and (carrier or "spray" in hit.tags) and not hit.family_id.is_empty():
+			context.facts.publish("bottle_contact" if carrier else "spray_contact",context.id,{"family":hit.family_id})
 		return
-	if not player.mastery_manager:
-		return
-	var school := SkillMastery.School.DESTRUCTION
-	if ev.skill:
-		school = _guess_school_from_skill(ev.skill)
-	elif ev.data.has("tags"):
-		var tags: Array = ev.data.get("tags", []) as Array
-		if "summon" in tags:
-			school = SkillMastery.School.CONJURATION
-		elif "shadow" in tags:
-			school = SkillMastery.School.ILLUSION
-	var damage: int = ev.data.get("damage", 0)
-	if damage > 0:
-		player.mastery_manager.on_deal_damage(school, damage)
-
-func _on_player_kill_for_mastery(ev: CombatEvent) -> void:
-	var source_tags: Array=ev.data.get("tags",[]).duplicate()
-	if ev.skill: source_tags.append_array(ev.skill.tags)
-	if ev.skill and not ev.skill.requires_magic and "physical" not in source_tags: return
-	if not ev.data.get("reward_eligible",true): return
-	if player.actor_context and not player.actor_context.reward_eligible: return
-	if ev.source != player:
-		return
-	if not player.mastery_manager:
-		return
-	var school := SkillMastery.School.DESTRUCTION
-	if ev.skill:
-		school = _guess_school_from_skill(ev.skill)
-	elif ev.data.has("tags"):
-		var tags: Array = ev.data.get("tags", []) as Array
-		if "summon" in tags:
-			school = SkillMastery.School.CONJURATION
-		elif "shadow" in tags:
-			school = SkillMastery.School.ILLUSION
-	if "physical" in source_tags or "melee" in source_tags: school=SkillMastery.School.MELEE
-	player.mastery_manager.on_kill(school)
-
-func _guess_school_from_skill(skill: SkillData) -> SkillMastery.School:
-	return skill.school
+	if result.damage_dealt<=0: return
+	var school:=hit.skill.school
+	player.mastery_manager.on_deal_damage(school,result.damage_dealt)
+	if hit.lethal: player.mastery_manager.on_kill(school)
 
 func tick(delta: float) -> void:
 	for trigger in _low_hp_cooldowns:
@@ -346,9 +314,11 @@ func _exit_tree() -> void:
 	_quest_tracker = null
 	for effect in _owned_effects:
 		effect.unregister()
-	if is_instance_valid(_bus):
-		_bus.unsubscribe(CombatEvent.Type.ON_HIT, _on_player_hit_for_mastery)
-		_bus.unsubscribe(CombatEvent.Type.ON_KILL, _on_player_kill_for_mastery)
+	var runtime:=RuntimeRegistration.runtime_for(self)
+	if runtime:
+		var executor:=runtime.get_combat_executor()
+		if is_instance_valid(executor) and executor.hit_settled.is_connected(_on_hit_settled):
+			executor.hit_settled.disconnect(_on_hit_settled)
 	_bus = null
 
 func _show_reaction(title: String, position: Vector2) -> void:

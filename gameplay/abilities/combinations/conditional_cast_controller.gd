@@ -193,8 +193,10 @@ func build_plan(skill: SkillData, actor: Node2D, empower: bool = false,selection
 					result.consumed_boons.append(title)
 		component.cost = _manager.effective_mana_cost(component.skill, actor, int(component.cost) + int(material.extra_mana) + boon_cost + infusion_cost) if requires_magic else 0
 		component.cooldown = _manager.effective_cooldown(component.skill, actor, component.cooldown) if requires_magic else component.cooldown
-		if spray:
+		# Carry the action route through delayed projectiles without editing shared definitions.
+		if spray or component.skill.school!=skill.school:
 			component.skill=component.skill.create_runtime_variant()
+			component.skill.school=skill.school
 			component.skill.requires_magic=requires_magic
 		component.material_costs = material.costs
 		component.material_id = material.material_id

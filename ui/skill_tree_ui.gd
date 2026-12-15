@@ -184,11 +184,13 @@ func _make_school_column(school: int) -> Control:
 	GameUIStyle.apply_label(xp, 10, GameUIStyle.TEXT_MUTED)
 	vbox.add_child(xp)
 
-	var spell_header := Label.new()
-	spell_header.text = "基础操作（知识另行取得）"
-	GameUIStyle.apply_label(spell_header, 11, GameUIStyle.GOLD)
-	vbox.add_child(spell_header)
-	for skill in _mastery_manager.get_spells_for_school(school):
+	var skills:=_mastery_manager.get_spells_for_school(school)
+	if not skills.is_empty():
+		var spell_header := Label.new()
+		spell_header.text = "基础操作（知识另行取得）" if _mastery_manager.uses_operations() else "学派法术"
+		GameUIStyle.apply_label(spell_header, 11, GameUIStyle.GOLD)
+		vbox.add_child(spell_header)
+	for skill in skills:
 		vbox.add_child(_make_spell_row(skill))
 
 	var perk_header := Label.new()

@@ -39,6 +39,7 @@ var profile: AttackProfile
 var _hit_targets: Dictionary={}
 var _family := ""
 var _attack_sequence := 0
+var _credited_dodge := false
 var _move_age := 0.0
 var _buffer: Action
 var _buffer_time := 0.0
@@ -376,6 +377,7 @@ func try_action(action: Action) -> OperationResult:
 			_cancel_work(); _cancel_cast()
 			needs.exert(.5,context.actor.get_node("StatsComponent").effective_stat("endurance"))
 			mode="dodge"; elapsed=0; remaining=.35
+			_credited_dodge=false
 			facing=action.direction.normalized() if action.direction.length_squared()>.01 else facing
 			guarding=false
 			return OperationResult.success()
@@ -634,12 +636,14 @@ func contact(target: Node2D) -> HitResult:
 	var result:=CombatExecutor.report_hit(context.actor,target,damage,target.global_position,skill,tags,_family,profile.impact,profile)
 	confirm_weapon_hit(_family,result,target)
 	if result.damage_dealt>0 and not result.blocked: ActorCombatModel.apply_melee_surface(target,tags)
-	if result.damage_dealt>0 and context.reward_eligible and context.facts and (not "rewards_enabled" in target or target.rewards_enabled): context.facts.publish("melee_hit",context.id,{"target":str(id),"damage":result.damage_dealt,"family":_family})
 	return result
 func defend(hit: HitContext,result: HitResult,impact: float) -> void:
 	if not active() or hit.periodic or "environment" in hit.tags: return
 	if mode=="dodge" and elapsed>=.08 and elapsed<=.22:
 		result.accepted=false; result.damage_accepted=false; result.status_accepted=false; result.rejection="dodge"
+		if not _credited_dodge and context.facts and (hit.damage>0 or impact>0) and context.practice_opponent(hit.source):
+			_credited_dodge=true
+			context.facts.publish("dodge_evaded",context.id,{"family":hit.family_id})
 		return
 	impact*=1-clampf(equipment_value("impact_resistance"),0,.4)
 	var physical: bool="melee" in hit.tags or "physical" in hit.tags
@@ -654,10 +658,11 @@ func defend(hit: HitContext,result: HitResult,impact: float) -> void:
 				result.parried=guard_age<=PARRY_WINDOW and not _parry_spent and (not hit.strike or hit.strike.guard_pressure<=1.0)
 				if result.parried:
 					_parry_spent=true; counter_remaining=.85
+				var valid_block:=hit.damage>0 or impact>0
 				hit.damage=roundi(hit.damage*(0.0 if shield else .4))
 				if shield: result.status_accepted=false
 				impact=0 if result.parried else impact*(.5 if shield else .8)
-				if context.reward_eligible and context.facts: context.facts.publish("hit_blocked",context.id,{"impact":impact,"family":hit.family_id})
+				if valid_block and context.facts and context.practice_opponent(hit.source): context.facts.publish("hit_blocked",context.id,{"impact":impact,"family":hit.family_id})
 			else:
 				stamina.current=0
 				result.guard_broken=true
