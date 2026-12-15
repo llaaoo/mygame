@@ -25,6 +25,12 @@ func remember_context() -> void:
 	_contexts[page]={"query":query,"selected":selected,"filter":filter_index}
 
 func _init(owner_game: GrayriverGame) -> void: game=owner_game
+func open_journal() -> void:
+	var goal:=game.guidance.current_goal()
+	if goal.has("journal_id"):
+		open_active_quests(goal.journal_id)
+	else: open(journal_page)
+
 func handle_shortcut(key: int) -> bool:
 	if game.ui.modal_locked: return false
 	if key==KEY_P:
@@ -39,6 +45,7 @@ func handle_shortcut(key: int) -> bool:
 	if is_instance_valid(game.ui.modal) and game.ui.modal.get_meta("frontier_page","")==target:
 		remember_context(); game.ui.close_modal()
 		_open=false
+	elif key==KEY_J: open_journal()
 	else: open(target)
 	return true
 
@@ -150,12 +157,12 @@ func entries() -> Array[Dictionary]:
 				if entry.id==game.progress.tracked_quest: entry.rank=0; entry.subtitle+=" · 正在追踪"
 				result.append(entry)
 			for quest in game.quests:
-				if not quest.available(game.progress): continue
 				var stage:=quest.stage(game.progress)
+				if stage==ExplorationQuestData.Stage.UNDISCOVERED:continue
 				var done:=stage==ExplorationQuestData.Stage.REPORTED
 				var ready:=stage==ExplorationQuestData.Stage.READY
 				if filter_index == 0 and done or filter_index == 1 and not ready or filter_index == 2 and not done: continue
-				result.append({"id":quest.id,"rank":0 if quest.id==game.progress.tracked_quest else 1 if ready else 2,"title":quest.title,"text":quest.description,"subtitle":("已完成" if done else "可交付" if ready else "%d/%d项"%[quest.objective_count(game.progress),quest.objective_total()])+(" · 正在追踪" if game.progress.tracked_quest==quest.id else "")})
+				result.append({"id":quest.id,"rank":0 if quest.id==game.progress.tracked_quest else 1 if ready else 2 if quest.id==FirstExpeditionGuide.QUEST else 3,"title":quest.title,"text":quest.description,"subtitle":("已完成" if done else "可交付" if ready else "%d/%d项"%[quest.objective_count(game.progress),quest.objective_total()])+(" · 正在追踪" if game.progress.tracked_quest==quest.id else "")})
 		"knowledge":
 			result.append({"id":"overview","title":"旅程总览与施法资料","text":game.presenter.journal_text(),"subtitle":"地点 · 设施 · 未取战利品"})
 			for skill in FieldcraftCatalog.default_catalog().skills:
@@ -198,7 +205,16 @@ func _refresh_rows() -> void:
 			button.expand_icon=true
 			button.add_theme_constant_override("icon_max_width",34)
 		_rows.add_child(button)
-	if available.is_empty(): _rows.add_child(W.label("没有符合条件的项目。",14,true))
+	if available.is_empty():
+		if page=="quests" and filter_index==0 and query.is_empty():
+			_rows.add_child(W.label("暂时没有在办的委托",15,true))
+			var tip:="读读镇中的告示，或向居民打听消息。"
+			if not game.progress.claims.has("river.handbook"):tip="去镇中篝火南边读行路手册，或问艾妲北路的消息。"
+			W.clear(_detail)
+			var card:=W.card(_detail,"消息从哪里来？",tip)
+			card.add_child(W.button("查看出发清单",open_journey))
+			return
+		_rows.add_child(W.label("没有符合条件的项目。",14,true))
 	_show_detail()
 
 func _select(id: String) -> void:
@@ -226,6 +242,9 @@ func _show_detail() -> void:
 		return
 	var entry: Dictionary=rows[0]
 	var card:=W.card(_detail,entry.title,entry.subtitle)
+	if page=="quests" and entry.id==FirstExpeditionGuide.QUEST and game.progress.claims.has(FirstExpeditionGuide.REPORT):
+		_return_card(card)
+		return
 	card.add_child(W.label(entry.text,14))
 	match page:
 		"actions":
@@ -316,7 +335,10 @@ func _show_detail() -> void:
 			var quest: ExplorationQuestData
 			for candidate in game.quests:
 				if candidate.id==entry.id: quest=candidate
-			if game.progress.claims.has("quest."+quest.id) and not quest.completion_hint.is_empty():
+			if not game.progress.claims.has("quest."+quest.id):
+				var next_goal:=game.guidance.next_step(quest)
+				if not next_goal.is_empty(): card.add_child(W.label("下一步 · "+str(next_goal.title),15))
+			elif not quest.completion_hint.is_empty():
 				card.add_child(W.label(quest.completion_hint,14))
 				_detail.add_child(W.button("整备下一程",open_journey))
 			for id in quest.required_claims:
@@ -326,8 +348,11 @@ func _show_detail() -> void:
 			for condition in quest.conditions:card.add_child(W.label(("✓ " if condition.satisfied(game.progress.condition_query) else "□ ")+condition.hint,14,true))
 			card.add_child(W.label("报告奖励：%d属性点"%quest.attribute_points,13,true))
 			if not game.progress.claims.has("quest."+quest.id):
-				_detail.add_child(W.button("追踪这个委托",_pin.bind(quest.id)))
-				_detail.add_child(W.button("在镇中报告",_report.bind(quest),not game.is_at_base() or not quest.can_claim(game.progress,game.player.stats_component)))
+				var actions:=HBoxContainer.new()
+				card.add_child(actions)
+				card.move_child(actions,2)
+				actions.add_child(W.button("追踪这个委托",_pin.bind(quest.id)))
+				actions.add_child(W.button("在镇中报告",_report.bind(quest),not game.is_at_base() or not quest.can_claim(game.progress,game.player.stats_component)))
 				for approach in quest.approaches:
 					card.add_child(W.label(approach.title+"："+approach.description,14,true))
 					for condition in approach.conditions:card.add_child(W.label(("✓ " if condition.satisfied(game.progress.condition_query) else "□ ")+condition.hint,13,true))
@@ -371,7 +396,36 @@ func _pin(id: String) -> void:
 func _report_approach(quest: ExplorationQuestData,id: String) -> void:
 	if game.progress_service.claim_quest(quest,id):_refresh_rows()
 func _report(quest: ExplorationQuestData) -> void:
-	if game.progress_service.claim_quest(quest): _refresh_rows()
+	if not game.progress_service.claim_quest(quest):return
+	if quest.id==FirstExpeditionGuide.QUEST:
+		# Keep the receipt visible even when the current filter hides finished quests.
+		_contexts["quests"]={"filter":2,"selected":quest.id}
+		_open=false
+		open("quests")
+	else:_refresh_rows()
+
+func _return_card(card: VBoxContainer) -> void:
+	var journey:=game.guidance.journey
+	card.add_child(W.label(journey.return_text(),15))
+	card.add_child(W.label(InputBindings.menu_help("报告已交付 · 获得 %d 属性点。按 P 查看成长。"%journey.quest().attribute_points),14,true))
+	var lead:=journey.next_journey()
+	if not lead.is_empty():
+		var replacing:=not game.progress.waypoint.is_empty() or game.progress.tracked_quest not in ["",FirstExpeditionGuide.QUEST,str(lead.id)]
+		if replacing:card.add_child(W.label("改追这条线索将替换当前追踪和自定路标。",13,true))
+		card.add_child(W.button("追踪："+str(lead.title),_follow.bind(str(lead.id))))
+	card.add_child(W.button("整备下一程",open_journey))
+	card.add_child(W.button("查看进行中的委托",open_active_quests))
+
+func open_active_quests(id := "") -> void:
+	_contexts["quests"]={"filter":0,"selected":id}
+	_open=false
+	open("quests")
+
+func _follow(id: String) -> void:
+	if game.guidance.journey.next_journey().get("id","")!=id:return
+	game.guidance.pin(id)
+	open_active_quests(id)
+
 func _change_equipment(id: String, active: bool,uid := "") -> void:
 	var ok:=game.equipment_service.unequip(game.catalog.equipment[id].slot_type) if active else game.equipment_service.equip(id,uid)
 	if not ok: game.ui.notify("无法换装：检查附近威胁与背包空间。")
@@ -456,9 +510,11 @@ func _show_journey() -> void:
 		for link in entry.get("links",[]):
 			card.add_child(W.button(str(link.title),_mark_journey.bind(str(entry.id),str(link.actor)),bool(link.goal.get("terminal",false))))
 		var goal: Dictionary=entry.get("goal",{})
-		if not goal.is_empty() and not entry.done:
-			card.add_child(W.button("在地图上标记："+str(goal.title),_mark_journey.bind(str(entry.id)),bool(goal.get("terminal",false))))
-	_detail.add_child(W.button("选择下一条正式委托",open.bind("quests")))
+		if not goal.is_empty() and not entry.done and goal.get("navigate",true):
+			var mark:=W.button("在地图上标记："+str(goal.title),_mark_journey.bind(str(entry.id)),bool(goal.get("terminal",false)))
+			card.add_child(mark)
+			_journey_labels[entry.id].append(mark)
+	_detail.add_child(W.button("选择下一条正式委托",open_active_quests))
 	_detail.add_child(W.button("刷新当前实物与成长状态",_show_detail))
 
 func _mark_journey(id: String,actor_id := "") -> void:
@@ -469,7 +525,7 @@ func _mark_journey(id: String,actor_id := "") -> void:
 		if not actor_id.is_empty():
 			for link in entry.get("links",[]):
 				if link.actor==actor_id:goal=link.goal
-		if goal.is_empty():return
+		if goal.is_empty() or not goal.get("navigate",true) or goal.get("terminal",false):return
 		if not goal.get("known",false): game.ui.notify("先亲自探索相关地点，清单不揭示未发现目标。");return
 		if str(goal.region)!=game.region_id:
 			var passage:=game.catalog.passage_toward(game.region_id,str(goal.region),game.progress,game.player.position)
@@ -492,3 +548,9 @@ func refresh_journey() -> void:
 		var title: String=("✓ " if entry.done else "○ ")+str(entry.title)
 		if labels[0].text!=title: labels[0].text=title
 		if labels[1].text!=entry.detail: labels[1].text=entry.detail
+		if labels.size()>2 and is_instance_valid(labels[2]):
+			var mark:=labels[2] as Button
+			var goal: Dictionary=entry.get("goal",{})
+			mark.disabled=entry.done or goal.is_empty() or not goal.get("navigate",true) or goal.get("terminal",false)
+			mark.text="在地图上标记："+str(goal.get("title","")) if not mark.disabled else "当前无需标记"
+			mark.tooltip_text=mark.text

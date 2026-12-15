@@ -27,8 +27,49 @@ func row(id: String) -> Dictionary:
  for entry in game.guidance.journey.rows():
   if entry.id==id:return entry
  return {}
+func test_leads_and_cloth() -> void:
+ var fixture:=Fixture.new(self);game=await fixture.boot()
+ var store:=game.session.inventory
+ var guide:=game.guidance.journey
+ var leads:=game.hub.entries()
+ check(leads.size()==1 and leads[0].id=="river_relief","New journal exposed distant objectives")
+ var legacy:=ExplorationProgress.new()
+ legacy.deserialize_save_data({"tracked_quest":"river_bridge"})
+ for quest in game.quests:
+  if quest.id=="river_bridge":check(quest.available(legacy),"Existing tracked quest disappeared")
+ var reverse:=ExplorationProgress.new()
+ reverse.claims["river.fire"]=true
+ check(guide.quest().available(reverse),"Independent field discovery failed to open expedition")
+ await talk("river.aida")
+ await click_identity({"ui_action":"npc_topic","actor_id":"river.aida","topic":"routes"})
+ check(guide.quest().available(game.progress) and not game.progress.claims.has("river.fire") and not game.progress.claims.has("river.handbook"),"Asking directions failed to introduce a lead independently of evidence")
+ read_record(FirstExpeditionGuide.BUNDLE)
+ check(store.pay("player",{"cloth":4}) and not row("cloth").done,"Spent cloth still counts as prepared")
+ check("或有" in row("cloth").goal.title,"Unvisited inn promised stock or guide targeted spent bundle")
+ await fixture.travel("river_inn")
+ var public_id:="storage.town.inn.common"
+ var locker:="storage.town.inn.player"
+ check("公柜取布" in row("cloth").goal.title,"Available common cloth not suggested")
+ var uid:=""
+ for item in store.entries(public_id):
+  if item.definition=="cloth":uid=item.uid
+ check(store.commit(store.preview(public_id,locker,uid,1)).accepted and "寄存" in row("cloth").goal.title,"Stashed cloth not located")
+ check(store.commit(store.preview(locker,"player.pack",uid,1)).accepted and row("cloth").done,"Recovered cloth not counted")
+ check(store.drop_pack("player",game.region_id,game.player.position) and "背包" in row("cloth").goal.title,"Detached pack still counted as available")
+ check(store.recover_pack("player","player.pack") and store.drop_item("player",uid,1,game.region_id,game.player.position).accepted and "落地" in row("cloth").goal.title,"Ground cloth not located")
+ await fixture.travel("camp")
+ check(not row("cloth").done and "公柜" not in row("cloth").goal.title and "领取" not in row("cloth").goal.title,"Exhausted source suggested on return")
+ store.receive("player","coin",20)
+ check("买布" in row("cloth").goal.title,"Open shop with affordable cloth ignored")
+ var stock:=store.clean_count(TownServices.MERCHANT,"cloth")
+ check(store.pay(TownServices.MERCHANT,{"cloth":stock}) and "买布" not in row("cloth").goal.title,"Sold out shop still suggested")
+ store.receive("player","beast_hide",1);store.receive("player","ash",1)
+ check(game.session.fieldcraft.learn("player","skinning") and row("cloth").goal.get("position")==GrayriverGame.WORKBENCH,"Learned recipe with ingredients did not point to workbench")
+ check(game.survival.supplies.craft("hide_bindings") and row("cloth").done,"Crafted cloth did not resolve shortage")
+ await fixture.close()
 func run() -> void:
  root.size=Vector2i(1152,648)
+ await test_leads_and_cloth()
  var fixture:=Fixture.new(self);game=await fixture.boot(true)
  var store:=game.session.inventory
  var before:=store.snapshot();var progress:=game.progress.serialize_save_data()
@@ -41,6 +82,7 @@ func run() -> void:
  read_record("river.handbook");read_record("river.pack");read_record("river.material.cloth_bundle.v1")
  var sword:=store.find_owned("player","river_sabre")
  check(store.equip("player",sword).accepted and row("weapon").done and row("cloth").done,"Real starter preparation did not update guide")
+ check(game.progress.tracked_quest.is_empty() and game.guidance.current_goal().title==game.guidance.objective("river.fire").title,"Prepared traveler lost the trail or was auto-tracked")
  game.ui.close_modal();game.hub.open_journey();await frames()
  var profile:=game.session.conversations.catalog.profile("river.innkeeper")
  await click(profile.character.title+" · "+profile.topic("grain_errand").title+"（可咨询）")
@@ -106,10 +148,23 @@ func run() -> void:
  await fixture.travel("camp")
  game.player.position=Vector2(-2900,2200)
  var quest:=game.guidance.journey.quest();var points:=game.player.stats_component.attribute_points
- check(game.progress_service.claim_quest(quest),"Real ordinary quest could not be reported")
+ var aida:=game.session.conversations.catalog.profile("river.aida")
+ check(game.session.conversations.topic_reason("river.aida",aida.topic("name_roll")).is_empty() and not game.session.conversations.topic_reason("river.aida",aida.topic("dispatch")).is_empty(),"Aida confused the two documents")
+ game.hub.remember_record("river.dossier")
+ root.size=Vector2i(960,600)
+ await key(KEY_J,true);await key(KEY_J,false)
+ check(game.hub.selected==quest.id and game.hub.page=="quests","First return did not focus the available report")
+ await capture("first-report-ready")
+ await click("在镇中报告")
+ check(game.progress.claims.has(FirstExpeditionGuide.REPORT) and game.progress.tracked_quest.is_empty() and game.hub.selected==quest.id and game.hub.filter_index==2,"Report did not leave a readable receipt")
+ await capture("first-report-receipt")
  check(game.player.stats_component.attribute_points==points+1 and not game.progress_service.claim_quest(quest),"Report duplicated or lost earned growth")
  check(row("report").done and game.guidance.journey.town_goal().get("journey",false),"Report did not surface remaining growth")
  check(game.progress.journal.any(func(entry):return entry.id=="quest."+FirstExpeditionGuide.QUEST and "下一条委托" in entry.text),"Next-step guidance absent from persistent report")
+ check(game.guidance.journey.next_journey().get("id","")=="river_old_oath","Missing dispatch suggested an unearned lead")
+ await click("追踪：不再守候的命令")
+ check(game.progress.tracked_quest=="river_old_oath" and game.hub.filter_index==0,"Follow-up did not open active quests")
+ root.size=Vector2i(1152,648)
  game.ui.close_modal();await key(KEY_P,true);await key(KEY_P,false)
  await click("属性与派生");await click("耐力 +1")
  check(game.player.stats_component.attribute_points==points and game.player.stats_component.endurance==11,"Earned report point was not spent through actual growth UI")
@@ -117,6 +172,7 @@ func run() -> void:
  var saved:=store.snapshot_owners(["player",trainer,"river.innkeeper","river.aida"])
  game._save_progress();await fixture.close()
  game=await fixture.boot(true)
+ check(game.progress.tracked_quest=="river_old_oath","Cold reentry lost selected lead")
  check(game.session.inventory.snapshot_owners(["player",trainer,"river.innkeeper","river.aida"])==saved,"Cold reentry refilled course/errand/craft inventory")
  check(row("training").done and row("report").done and game.player.stats_component.endurance==11 and game.player.mana_component.max_mp==0,"Cold reentry lost ordinary growth/knowledge or granted magic")
  check(game.session.conversations.favor_state("river.innkeeper","grain_errand")=="completed","New errand completion not preserved")

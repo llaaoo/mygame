@@ -11,6 +11,7 @@ var actor_id := "player"
 var law: LawService
 var fieldcraft: FieldcraftKnowledge
 var knowledge_query: Callable
+var topic_seen: Callable
 var actor_query: Callable
 func stats() -> StatsComponent:
 	var actor: Node=actor_query.call(actor_id) if actor_query.is_valid() else null

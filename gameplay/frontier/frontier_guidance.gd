@@ -17,12 +17,32 @@ func known(region: String, point: Vector2) -> bool:
 	if region != "camp": return game.progress.visited.has(region)
 	if game.progress.claims.has("fog.%d.%d" % [floori(point.x/512),floori(point.y/512)]): return true
 	return game.region_id == region and game.player.position.distance_to(point)<420
+func report_goal(id:=FirstExpeditionGuide.QUEST) -> Dictionary:
+	if game.is_at_base():
+		return {"journal_id":id,"title":InputBindings.menu_help("J · 委托记录中报告"),"region":"","known":false,"navigate":false}
+	return {"title":"回河谷镇报告","region":"camp","position":Vector2(-2900,2200),"known":true}
+
+func current_goal() -> Dictionary:
+	var preparation:=journey.town_goal()
+	if not preparation.is_empty():return preparation
+	var goal:=tracked()
+	if not goal.is_empty():return goal
+	# Suggest the expedition outside town without implicitly setting a quest or waypoint.
+	var first:=journey.quest()
+	if first and first.available(game.progress) and not game.progress.claims.has(FirstExpeditionGuide.REPORT):
+		return next_step(first)
+	return town_orientation()
+
 func next_step(quest: ExplorationQuestData) -> Dictionary:
 	if game.progress.claims.has("quest."+quest.id): return {}
-	var report: Dictionary={"title":"回镇向艾妲报告","region":"camp","position":Vector2(-2900,2200),"known":true}
+	var report:=report_goal(quest.id)
 	if quest.is_complete(game.progress):return report
 	for id in quest.required_claims:
-		if not game.progress.claims.has(id): return prerequisite_objective(id)
+		if game.progress.claims.has(id):continue
+		if id==FirstExpeditionGuide.PRESS and not game.player.actor_context.magic.awakened:
+			var source:=journey.cloth_goal()
+			if not source.is_empty():return source
+		return prerequisite_objective(id)
 	for id in quest.required_clears:
 		if not game.progress.cleared.has(id): return {"title":"处理"+game.catalog.regions[id].title+"的威胁","region":id,"position":game.catalog.regions[id].authored_entry,"known":game.progress.visited.has(id)}
 	for condition in quest.conditions:
@@ -71,7 +91,7 @@ func town_orientation() -> Dictionary:
 	return {}
 
 func route_target(goal: Dictionary) -> Vector2:
-	if goal.is_empty() or goal.get("terminal",false) or str(goal.region).is_empty(): return Vector2.INF
+	if goal.is_empty() or not goal.get("navigate",true) or goal.get("terminal",false) or str(goal.region).is_empty(): return Vector2.INF
 	if game.region_id == goal.region: return goal.position if goal.known else Vector2.INF
 	var passage := game.catalog.passage_toward(game.region_id,goal.region,game.progress,game.player.position)
 	return passage.pos if passage else Vector2.INF

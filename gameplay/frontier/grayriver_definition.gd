@@ -230,6 +230,7 @@ static func _build_validated(definition: Dictionary,map_catalog: MapCellCatalog,
 		quest.title = raw.title
 		quest.description = raw.description
 		quest.discovery_claims = PackedStringArray(raw.get("discovery_claims", []))
+		quest.discovery_topics = PackedStringArray(raw.get("discovery_topics", []))
 		quest.unlock_claims = PackedStringArray(raw.get("unlock_claims", []))
 		quest.required_claims = PackedStringArray(raw.required_claims)
 		quest.required_clears = PackedStringArray(raw.get("required_clears", []))

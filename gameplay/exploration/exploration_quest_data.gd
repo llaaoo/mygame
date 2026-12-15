@@ -8,6 +8,8 @@ extends Resource
 enum Stage { UNDISCOVERED, ACTIVE, READY, REPORTED }
 
 # Introduction clues control discovery, never the right to report earned evidence.
+## Optional actor/topic pairs introduce a lead without granting the evidence.
+@export var discovery_topics: PackedStringArray = []
 @export var discovery_claims: PackedStringArray = []
 @export var unlock_claims: PackedStringArray = []
 @export var required_claims: PackedStringArray
@@ -24,7 +26,14 @@ func find_approach(approach_id: String) -> ExplorationQuestApproachData:
 func stage(progress: ExplorationProgress) -> Stage:
 	if progress.claims.has("quest."+id): return Stage.REPORTED
 	if is_complete(progress): return Stage.READY
-	var introduced := true
+	# Older journeys may already be following a lead whose introduction changed.
+	if progress.tracked_quest == id: return Stage.ACTIVE
+	if progress.condition_query and progress.condition_query.topic_seen.is_valid():
+		for topic in discovery_topics:
+			var parts := topic.split("/")
+			if parts.size()==2 and progress.condition_query.topic_seen.call(parts[0],parts[1]):
+				return Stage.ACTIVE
+	var introduced := not unlock_claims.is_empty() or discovery_topics.is_empty()
 	for key in unlock_claims:
 		if not progress.claims.has(key): introduced = false
 	if introduced: return Stage.ACTIVE

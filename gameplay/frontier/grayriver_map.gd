@@ -67,8 +67,8 @@ func _draw() -> void:
 			var box:=Rect2(a,b-a).intersection(Rect2(Vector2(20,30),Vector2(maxf(200,size.x-40),maxf(40,size.y-55))))
 			if box.has_area():draw_rect(box,Color(0,0,0,.64))
 	var font:=get_theme_default_font()
-	var goal:=game.guidance.tracked()
-	if not goal.is_empty() and goal.known:
+	var goal:=game.guidance.current_goal()
+	if not goal.is_empty() and goal.known and goal.get("navigate",true):
 		var point: Vector2=goal.position if goal.region=="camp" else game.guidance.overworld_point(goal.region)
 		var marker:=project(point)
 		draw_arc(marker,9,0,TAU,24,GameUIStyle.GOLD,2)
@@ -119,7 +119,7 @@ func _draw_local() -> void:
 		var at:=project(point.pos)
 		draw_circle(at,4,Color("86b6b6") if point is ExplorationExitData else GameUIStyle.GOLD)
 		draw_string(font,at+Vector2(7,-6),point.title,HORIZONTAL_ALIGNMENT_LEFT,-1,11,GameUIStyle.TEXT_MAIN)
-	var goal:=game.guidance.tracked()
+	var goal:=game.guidance.current_goal()
 	var target:=game.guidance.route_target(goal)
 	if target.is_finite(): draw_arc(project(target),10,0,TAU,24,GameUIStyle.GOLD,2)
 	draw_circle(project(game.player.position),5,Color("70deff"))

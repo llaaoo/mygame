@@ -1,5 +1,6 @@
 class_name GrayriverGame
 extends CampaignGame
+const WORKBENCH := Vector2(-3100,1800)
 const TOWN := Rect2(-4600,1100,2400,2200)
 var hub: FrontierHub
 var guidance: FrontierGuidance
@@ -88,7 +89,7 @@ func _build_camp() -> void:
 	town_services.ensure_stock()
 	residents.mount()
 	_add_interaction("整修铺：交易、拆解与强化",town_services.market.position,town_services.show,"mechanism")
-	_add_interaction("镇中工作台：制造与炼制",Vector2(-3100,1800),workshop.show_crafts,"mechanism")
+	_add_interaction("镇中工作台：制造与炼制",WORKBENCH,workshop.show_crafts,"mechanism")
 	_add_interaction("艾妲的委托板",Vector2(-2900,2200),_show_quests,"person")
 	_add_interaction("手动整备装备",Vector2(-3300,2100),equipment_service.show_equipment,"mechanism")
 	var layout := current_data.make_layout()
@@ -203,7 +204,7 @@ func _bootstrap() -> void:
 	ui.pause_provider = show_valley_pause
 	ui.map_provider = show_map
 	ui.menu_action=hub.open.bind("actions","")
-	ui.journal_action=func(): hub.open(hub.journal_page)
+	ui.journal_action=hub.open_journal
 	ui.shortcut_action=hub.handle_shortcut
 	session.facts.committed.connect(_service_feedback)
 	frontier_hud=FrontierHUD.new()

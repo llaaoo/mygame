@@ -86,8 +86,8 @@ metadata/crafting_recipes = []
 script = ExtResource("4_wq16e")
 id = "river.dossier"
 title = "监狱封锁名册"
-text = "水工守卫仍听命于旧监狱的火焰领主，名册记录的是封锁命令与实际执勤者，不是解除封锁的新令。查明工区污染后，可沿北岸或东侧驿道深入。背页还记着西北旧试感台：先修好压印台，再自愿试感；试感不等于觉醒，之后可以离开或另行选择接受明确的永久代价。"
-intro_text = "水工守卫仍听命于旧监狱的火焰领主，名册记录的是封锁命令与实际执勤者，不是解除封锁的新令。查明工区污染后，可沿北岸或东侧驿道深入。背页还记着西北旧试感台：先修好压印台，再自愿试感；试感不等于觉醒，之后可以离开或另行选择接受明确的永久代价。"
+text = "赫铎签了押，接替人的那一栏至今空着。镇里要找的是这本名册。\n\n水工守卫仍听命于旧监狱的火焰领主，名册记录的是封锁命令与实际执勤者，不是解除封锁的新令。查明工区污染后，可沿北岸或东侧驿道深入。背页还记着西北旧试感台：先修好压印台，再自愿试感；试感不等于觉醒，之后可以离开或另行选择接受明确的永久代价。"
+intro_text = "封锁令的末页有两栏。左栏是赫铎的签押，右栏 “接替人” 空了十几年。\n\n这是镇里要找的名册。东侧压印台可以复印，西南的巡河调度令另有用途。西北旧试感台可以只做试感，不会自动觉醒。"
 requires_clear = true
 metadata/crafting_recipes = []
 
@@ -99,8 +99,8 @@ target_region = "river_watch"
 script = ExtResource("4_wq16e")
 id = "demo.dispatch"
 title = "巡河调度令"
-text = "失联队长把北岸烽堡的风井关闭了。先在上层修好风门，再下风井找信号台。返回镇中可分段交付记录，不必带满背包继续深入。遗钟墓的回执提到下游水闸；三份记录共同说明河谷污染的源头。"
-intro_text = "失联队长把北岸烽堡的风井关闭了。先在上层修好风门，再下风井找信号台。返回镇中可分段交付记录，不必带满背包继续深入。遗钟墓的回执提到下游水闸；三份记录共同说明河谷污染的源头。"
+text = "这张调度令指向北岸灰脊烽堡。镇里要找的封锁名册另存东侧。\n\n失联队长把北岸烽堡的风井关闭了。先在上层修好风门，再下风井找信号台。返回镇中可分段交付记录，不必带满背包继续深入。遗钟墓的回执提到下游水闸；三份记录共同说明河谷污染的源头。"
+intro_text = "“北岸风井落锁，巡哨队未归。见信号再开下一班。”\n\n这张调度令指向灰脊烽堡。封锁名册另存东侧，镇中要的是那一本。"
 navigation_hints = Array[ExtResource("17_ku1q8")]([SubResource("Resource_1fh55")])
 metadata/crafting_recipes = []
 
@@ -164,7 +164,7 @@ title = "受潮档案压印台"
 routes = Array[ExtResource("24_index_route")]([SubResource("ArchiveIndexWaterRoute")])
 hint = "旧纸屑与蜡封卡住了压印轴。普通旅人可消耗布料1，站定3秒擦拭撬修，不需要魔力；已觉醒者也可先用水引润开，再用震荡松脱。附近守卫仍会打断作业，先借书架分开应对。恢复后，东侧搬运竖井可返回林地；原入口始终开放。"
 work_methods = Array[ExtResource("25_index_work")]([SubResource("ArchiveIndexHandwork")])
-completion_text = "压印轴重新转动，东侧搬运竖井已可返回林地。既有名册与物资仍在原处，压印台不额外生成奖励；可以带成果回镇报告并整备下一程。"
+completion_text = "卡住的印轴发出一声脆响，东北的搬运竖井也跟着松开了。返程前核对封锁名册，别把巡河调度令当成它。"
 
 [sub_resource type="Resource" id="ArchiveIndexReturn"]
 script = ExtResource("7_85p1h")
@@ -272,6 +272,14 @@ tint = Color(0.41, 0.37, 0.29, 1)
 position = Vector2(760, -400)
 script = ExtResource("16_xi24o")
 definition = SubResource("ArchiveIndexPress")
+
+[node name="压印台木座" type="Node2D" parent="."]
+position = Vector2(760, -400)
+script = ExtResource("22_ihkoh")
+form = "bench"
+footprint = Vector2(96, 60)
+solid = false
+tint = Color(0.51, 0.32, 0.22, 1)
 
 [node name="搬运竖井" type="Node2D" parent="."]
 position = Vector2(840, -560)

@@ -41,6 +41,13 @@ requested_items = {"grain":1}
 payment = {"coin":2}
 required_claims = PackedStringArray("river.pack")
 
+[sub_resource type="Resource" id="late_cart"]
+script = ExtResource("topic")
+id = "late_cart"
+title = "门边这碗饭留给谁？"
+response = "给洛恩。两周没送粮，他还守着断桥。那辆运料车就翻在桥西边。若能找到运料单，或许他肯听你说完。"
+category = "河谷见闻"
+
 [resource]
 script = ExtResource("profile")
 actor_id = "river.innkeeper"
@@ -53,4 +60,4 @@ work_position = Vector2(160, -80)
 rest_position = Vector2(440, 30)
 greeting = "进来歇歇脚。想买些吃喝，还是问问客床和寄存箱？"
 familiar_greeting = "又回来了。你的寄存物还在原处，先看看要补些什么。"
-topics = [SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand")]
+topics = [SubResource("late_cart"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand")]

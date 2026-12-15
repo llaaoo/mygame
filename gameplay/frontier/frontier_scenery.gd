@@ -63,6 +63,18 @@ func _draw() -> void:
    for j in range(length):
     var p:=a.lerp(b,float(j)/maxi(length,1))+Vector2(rng.randf_range(-35,35),rng.randf_range(-35,35))
     draw_rect(Rect2(p,Vector2(rng.randf_range(9,18),4)),Color(0,0,0,.1))
+ # Charcoal and a trail of pale blazes mark the quiet approach, not a usable stove.
+ var camp: Vector2=game.catalog.fact("river.fire").position+Vector2(-106,18)
+ draw_circle(camp,34,Color(0.12,0.1,0.08,0.38))
+ for i in 9:
+  draw_circle(camp+Vector2.from_angle(i*TAU/9)*24,7,Color("676252") if i%2 else Color("98947c"))
+ for i in [-1,1]:
+  draw_line(camp+Vector2(-15,i*8),camp+Vector2(15,-i*8),Color("352f29"),7)
+  draw_line(camp+Vector2(-8,i*4),camp+Vector2(6,-i*3),Color("817867"),3)
+ _sign(camp+Vector2(-36,-75),"旧猎营 · 西坡")
+ for i in 4:
+  var p:=camp+Vector2(-12+i*7,55+i*28)
+  draw_line(p,p+Vector2(-3,9),Color(0.85,0.75,0.53,0.46),5)
  # Lake ripples, reeds and a worn jetty, with an open walking area on the shore.
  for i in range(65):
   var angle:=rng.randf_range(0,TAU)

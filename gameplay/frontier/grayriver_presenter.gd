@@ -1,12 +1,24 @@
 class_name GrayriverPresenter
 extends ExplorationPresenter
 func show_arrival() -> void:
-	var arrival: String = "旅程已恢复："+game.current_data.title+"。生命、补给与世界成果沿用存档。" if game.resuming_journey else "你来到灰河谷西南的河谷镇。你尚未觉醒魔力。先读行路手册、领取离镇口粮旧械包，按O穿戴短刀，再自行选路。"
-	game.ui.show_panel("灰河谷 · 自由远征",InputBindings.menu_help(arrival)+InputBindings.menu_help("\n\n林地、矿道、湖岸、工区和湿地互相连通，旧监狱在东北。北桥和南侧浅滩始终开放，修复木桥可缩短往返。镇中艾妲记录你的发现与世界成果。\n\nF观察敌人或搜刮遗骸，物品取自真实穿戴和剩余行囊；取不下的留在原地，F打开战利品面板，T尽量取走全部。\n\nTab远征面板 · J委托 · I行囊 · O穿戴 · N补给 · M地图
-7烤饼、8清水、9茶、0炖汤（默认，可在K改放动作或物品）；仍需站定使用，受伤会打断。
-主动施法需要觉醒，知识不会自动授予资格；普通物品和武技不需要魔力。
-普通基础动作默认按下即施放；可在操作设置切回按住预览、松开施放。
-Q/E/R与1—0独立快捷槽 · F交互 · G/按住中键选材 · K编组\n界面不会暂停世界；背包可右键丢弃，地面物资用F拾取。轮盘打开时按动作快捷键选槽，再选介质；同种喷剂可滚轮切瓶。\n地图只记录亲自到过的地点。动作、材料和恩赐需要亲手组合，系统不会自动准备。F5存档，F9读档；独立旅程不覆盖监狱验证场。"),[{"title":"查看出发清单","callback":game.hub.open_journey},{"title":"开始河谷旅程","callback":game.ui.close_modal},{"title":"查看日志","callback":game.ui.show_journal},{"title":"重新开始灰河谷","callback":game.confirm_new_journey}])
+	var valley:=game as GrayriverGame
+	var title:="河谷镇 · 第一盏灯"
+	var body:="客栈还给没回来的巡路人留着饭。书记艾妲在找一本旧名册，想弄清北边究竟还有谁在当值。\n\n先到篝火南边按 F 读行路手册，再向西取口粮和短刀。按 O 穿戴。\n\n你还没有魔力。靠手艺和随身物资也能走完这条路。"
+	if valley.resuming_journey:
+		title="继续旅程 · "+game.current_data.title
+		var goal:=valley.guidance.current_goal()
+		body=WorldTime.instance.stamp()+"\n\n"+("眼下的去向 · "+str(goal.title) if not goal.is_empty() else "翻开手札，看看上次留下的线索。")
+	game.ui.show_panel(title,InputBindings.menu_help(body),[
+		{"title":"开始河谷旅程","callback":game.ui.close_modal},
+		{"title":"查看出发清单","callback":valley.hub.open_journey},
+		{"title":"查看日志","callback":game.ui.show_journal},
+		{"title":"行路与操作","callback":_travel_help},
+		{"title":"重新开始灰河谷","callback":game.confirm_new_journey}],false,Vector2(850,406))
+
+func _travel_help() -> void:
+	var help:="移动 WASD · F 调查 · 左键轻击，长按重击 · 右键格挡 · 空格闪避。靠近遗骸用 F 查看，T 尽量取走。\n\nTab 整备 · J 手札 · M 地图 · I 行囊 · O 穿戴 · N 补给 · P 成长。打开行囊前先找掩护，敌人仍会追来。\n\nK 编组物品与动作，Q/E/R 和数字键各占一槽。G 或按住中键选材。施法需要觉醒，涂层、投瓶与普通喷剂不需要。\n\nF5 保存 · F9 读取。"
+	game.ui.show_panel("行路与操作",InputBindings.menu_help(help),[{"title":"返回旅程首页","callback":show_arrival},{"title":"继续行路","callback":game.ui.close_modal}],false,Vector2(730,450))
+
 func _update_objective() -> void:
 	if not game.current_data: return
 	game.ui.heading.text = game.current_data.title + (" · 河谷镇" if game.is_at_base() else " · 野外" if game.region_id=="camp" else "")

@@ -68,21 +68,21 @@ func _process(delta: float) -> void:
 	var selecting:=is_instance_valid(game.player.material_wheel) and game.player.material_wheel.visible
 	tracker.visible=not selecting and not game.player.ui_blocked
 	time_label.visible=tracker.visible
-	var preparation:=game.guidance.journey.town_goal()
-	var goal:=preparation if not preparation.is_empty() else game.guidance.tracked()
-	var orienting: bool = goal.is_empty() or bool(goal.get("journey",false))
-	if goal.is_empty(): goal = game.guidance.town_orientation()
+	var goal:=game.guidance.current_goal()
+	var orienting:=bool(goal.get("journey",false))
 	tracker.visible=tracker.visible and not goal.is_empty()
 	tracker.text=_journal_hint
 	if not goal.is_empty():
-		tracker.text=("镇中整备\n" if orienting else "追踪委托\n")+goal.title
+		tracker.text=("下一程\n" if goal.get("followup",false) else "镇中整备\n" if orienting else "行路线索\n" if game.progress.tracked_quest.is_empty() and game.progress.waypoint.is_empty() else "追踪委托\n")+goal.title
 		var point:=game.guidance.route_target(goal)
 		if not goal.get("navigate",true): pass
 		elif point.is_finite():
 			var delta_pos:=point-game.player.position
 			var angle:=int(round(delta_pos.angle()/(PI/4)))
 			var arrow: String=["→","↘","↓","↙","←","↖","↑","↗"][posmod(angle,8)]
-			tracker.text+="\n"+arrow+" %.0f步%s"%[delta_pos.length()/32," · 先到遗迹出口" if game.region_id!=goal.region else ""]
+			tracker.text+="\n"+arrow+" %.0f步"%(delta_pos.length()/32)
+			if game.region_id!=goal.region:
+				tracker.text+=" · 先到入口" if game.region_id=="camp" else " · 先到出口"
 		else: tracker.text+="\n先探索相关地点；地图不揭示未发现目标"
 	var target:=game.player.input_controller.interaction_target()
 	_focus=weakref(target) if is_instance_valid(target) else null
@@ -124,5 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		game.hub.take_all(); get_viewport().set_input_as_handled(); return
 
 func _open_tracker() -> void:
-	if not game.guidance.journey.town_goal().is_empty(): game.hub.open_journey()
+	var goal:=game.guidance.current_goal()
+	if goal.has("journal_id"): game.hub.open_active_quests(goal.journal_id)
+	elif goal.get("journey",false): game.hub.open_journey()
 	else: game.hub.open("quests")

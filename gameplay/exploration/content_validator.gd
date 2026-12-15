@@ -403,6 +403,12 @@ func validate(catalog: ExplorationContentCatalog) -> Array[String]:
 		_validate_conditions(quest,quest.conditions,catalog,completion_claims)
 		if quest.attribute_points <= 0 or quest.id.is_empty() or quest.required_claims.is_empty():
 			_fail(quest, "Invalid quest reward/objectives")
+		for topic in quest.discovery_topics:
+			var parts := topic.split("/")
+			var profile := NpcCatalog.default_catalog().profile(parts[0]) if parts.size()==2 else null
+			var entry := profile.topic(parts[1]) if profile else null
+			if not entry or entry.kind!=NpcTopic.Kind.INFORMATION:
+				_fail(quest, "Missing quest conversation clue: "+topic)
 		for id in quest.discovery_claims:
 			if not claims.has(id): _fail(quest, "Missing local quest clue: "+id)
 		for id in quest.unlock_claims:

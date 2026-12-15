@@ -61,7 +61,7 @@ static func validate(raw: Variant, path := "res://content/frontier/grayriver.jso
 			if collection=="landmarks": _point(entry.get("pos"),at+".pos",errors)
 			else:
 				_required(entry,["required_claims","points"],at,errors)
-				for key in ["required_claims","required_clears","unlock_claims","discovery_claims"]:
+				for key in ["required_claims","required_clears","unlock_claims","discovery_claims","discovery_topics"]:
 					if entry.has(key): _strings(entry[key],at+"."+key,errors)
 	# Structural/resource errors must stop before indexing fields or resolving templates.
 	if not errors.is_empty(): return errors
