@@ -1,0 +1,67 @@
+{
+  "native": [
+    {
+      "phase": "final",
+      "revision": "9e77502d5b26584e72e10bfb371b8a552b1e9c7f",
+      "xdg_before": {
+        "data": false,
+        "config": false,
+        "cache": false
+      },
+      "fresh_requested": true,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    },
+    {
+      "phase": "reloaded",
+      "revision": "9e77502d5b26584e72e10bfb371b8a552b1e9c7f",
+      "xdg_before": {
+        "data": true,
+        "config": false,
+        "cache": true
+      },
+      "fresh_requested": false,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    }
+  ],
+  "baseline_revision": "13de325a8b4ac09a100c4e57f1570c1607304e44",
+  "before": [
+    "不再守候的命令",
+    "截断的运料线",
+    "接回旧驿路",
+    "清水重新流向下游",
+    "湖与矿之间",
+    "灰河谷的旧知识",
+    "矿道运料官的去向",
+    "结束监狱的封锁",
+    "行路者的热饭",
+    "重启镇中调和台",
+    "驿路上的人"
+  ],
+  "after": [
+    "行路者的热饭"
+  ],
+  "after_handbook": [
+    "首次出征：林下档案窖",
+    "行路者的热饭"
+  ],
+  "cold_comparisons": {
+    "tracked_id": true,
+    "claims": true,
+    "gear": true,
+    "materials": true,
+    "items": true,
+    "growth": true,
+    "magic": true,
+    "loot_records": true
+  },
+  "dialogue": [
+    "看这里，赫铎按了手印，接班人那栏却空着。名册能证明谁在当值，可没说谁能撤岗。你若见到他，先让他读完这一页。",
+    "北岸那一班。风井落锁以后，就没人送回执了。若要去烽堡，先沿庭院南边的断墙走，别提着灯穿过空地。"
+  ]
+}
