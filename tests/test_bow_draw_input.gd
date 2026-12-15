@@ -3,6 +3,7 @@ extends "res://tests/support/input_scene_probe.gd"
 const Fixture:=preload("res://tests/support/grayriver_fixture.gd")
 var starts: Array[Dictionary]=[]
 var releases:=0
+var resolved: Array[Dictionary]=[]
 func left(pressed: bool) -> void:
 	await pointer_button(MOUSE_BUTTON_LEFT,pressed)
 func run() -> void:
@@ -27,7 +28,8 @@ func run() -> void:
 	game.session.facts.committed.connect(func(fact: Dictionary):
 		if fact.source!="player":return
 		if fact.kind=="physical_action_started":starts.append(fact.data.duplicate(true))
-		if fact.kind=="physical_action_released":releases+=1)
+		if fact.kind=="physical_action_released":releases+=1
+		if fact.kind=="arrow_resolved":resolved.append(fact.data))
 	await frames(8);await aim_world(actor.position+Vector2(320,0))
 	var stamina:=actions.stamina.current
 	await left(true);await create_timer(.46).timeout
@@ -61,6 +63,27 @@ func run() -> void:
 	await create_timer(.85).timeout
 	await left(true);await create_timer(2.12).timeout;await left(false)
 	check(starts.size()==1 and actions.ready_ammunition()==stock-1 and not actions.holding_arrow() and sight.contact==&"","Timed-out hold fired or retained a sight")
+	check(resolved.size()==1 and resolved.front().outcome=="landed","Open arrow did not produce exactly one recoverable landing")
+	if not resolved.is_empty() and resolved.front().outcome=="landed":
+		var pile:=str(resolved.front().ground)
+		var point:=store.ground_position(pile)
+		var uid:=str(store.entries(pile)[0].uid)
+		check(is_equal_approx(point.distance_to(actor.position),strong.reach) and store.count_in(pile,"arrow")==1 and uid!=store.ready_uid("player","arrow"),"Split arrow lost distance, quantity or identity")
+		check(not game.inventory_actions.take(pile,uid,1).accepted,"Arrow could be collected at range")
+		await key(KEY_F5,true);await key(KEY_F5,false)
+		await fixture.close()
+		fixture=Fixture.new(self);game=await fixture.boot(true)
+		GameRuntime.instance.set_process(true)
+		for enemy in game.active_enemies:enemy.process_mode=Node.PROCESS_MODE_INHERIT
+		actor=game.player;store=game.session.inventory
+		check(store.locate(uid)==pile and store.ground_position(pile).distance_to(point)<.1 and store.count_in("player.pocket","arrow")==2,"Cold load duplicated, removed or relocated the arrow")
+		actor.position=point+Vector2(32,0);actor.get_node("Camera2D").reset_smoothing()
+		await frames(8);await key(KEY_F,true);await key(KEY_F,false)
+		check(is_instance_valid(game.ui.modal) and game.ui.modal.get_meta("quick_ground","")==pile,"F did not open the real arrow pile")
+		await capture("recover-arrow")
+		await key(KEY_T,true);await key(KEY_T,false)
+		check(store.count_in("player.pocket","arrow")==stock and not store.has_container(pile) and not game.inventory_actions.take(pile,uid,1).accepted,"T failed to recover one arrow or duplicated the pickup")
+		print("RECOVER_ARROW ",JSON.stringify({"point":[point.x,point.y],"uid":uid,"ground":pile,"after":store.count_in("player.pocket","arrow")}))
 	await fixture.close()
 	if failures.is_empty():print("PASS bow draw: real aim, wall, full tension, one fixed arrow, RMB and timeout")
 	quit(0 if failures.is_empty() else 1)

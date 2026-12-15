@@ -8,6 +8,8 @@ var clock_seconds := 0.0
 var _containers: Dictionary = {}
 var _instances: Dictionary={}
 var _locations: Dictionary={}
+# Only a paid, unresolved launch can return an arrow. Never persisted.
+var _flying: Dictionary={}
 var _pending_facts: Array[Dictionary]=[]
 var facts: GameplayFacts
 var rules: RulesetDefinition
@@ -101,12 +103,18 @@ func drop_item(actor: String,uid: String,quantity: int,region: String,position: 
 	var instance:=_instance(uid)
 	var owned:=actor_containers(actor); owned.append(actor+".gear")
 	if not instance or source not in owned or quantity<1 or quantity>instance.quantity or region.is_empty() or not position.is_finite() or absf(position.x)>100000 or absf(position.y)>100000: return OperationResult.reject("invalid_drop")
+	var destination:=_ground_destination(instance,quantity,region,position)
+	if destination.is_empty():return OperationResult.reject("world_capacity")
+	var created:=occupied_slots(destination)==0
+	var result:=commit(preview(source,destination,uid,quantity))
+	if not result.accepted and created: _containers.erase(destination)
+	return result
+func _ground_destination(instance: ItemInstance,quantity: int,region: String,position: Vector2) -> String:
 	var destination:=""
 	for id in ground_ids(region):
 		if ground_position(id).distance_to(position)<24 and space(id,instance.definition_id,instance.properties)>=quantity: destination=id; break
-	var created:=destination.is_empty()
-	if created:
-		if _containers.size()>=4096: return OperationResult.reject("world_capacity")
+	if destination.is_empty():
+		if _containers.size()>=4096: return ""
 		var serial:=next_uid
 		while _containers.has("ground.%d"%serial): serial+=1
 		next_uid=serial+1
@@ -114,9 +122,23 @@ func drop_item(actor: String,uid: String,quantity: int,region: String,position: 
 		ensure_container(destination,"world","cache",256)
 		_containers[destination].region=region
 		_containers[destination].position=[position.x,position.y]
-	var result:=commit(preview(source,destination,uid,quantity))
-	if not result.accepted and created: _containers.erase(destination)
-	return result
+	return destination
+
+## A single physical unit leaves its stack on release. An unsplit last unit keeps its UID.
+## The transient unit never appears in save data. Landing consumes it exactly once.
+func discard_flight(receipt: RefCounted) -> void:
+	_flying.erase(receipt)
+
+func land_arrow(receipt: RefCounted,region: String,point: Vector2) -> String:
+	var unit:=_flying.get(receipt) as ItemInstance
+	if not unit:return ""
+	discard_flight(receipt)
+	if unit.uid.is_empty() or _instances.has(unit.uid) or region.is_empty() or not point.is_finite() or absf(point.x)>100000 or absf(point.y)>100000:return ""
+	var destination:=_ground_destination(unit,1,region,point)
+	if destination.is_empty():return ""
+	_insert(destination,"arrow",1,unit.uid,unit.properties)
+	return destination
+
 func split_stack(actor: String,uid: String,quantity: int) -> OperationResult:
 	var source:=locate(uid)
 	var instance:=_instance(uid)
@@ -474,6 +496,7 @@ func snapshot() -> Dictionary:
 		saved[id]=record
 	return {"next_uid":next_uid,"containers":saved}
 func restore(data: Dictionary) -> void:
+	_flying.clear()
 	_containers.clear()
 	_instances.clear(); _locations.clear()
 	next_uid=int(data.get("next_uid",1))
@@ -649,13 +672,21 @@ func coating_state(uid: String) -> Dictionary:
 	return entry.properties.get("coating",{}).duplicate(true) if entry and coating(uid) else {}
 
 ## Validate all costs before publishing either the arrow or the consumed coating.
-func commit_weapon_release(actor: String,uid: String,ammo_uid: String,expected: Dictionary,consume: bool,ammo_id := "") -> bool:
+func commit_weapon_release(actor: String,uid: String,ammo_uid: String,expected: Dictionary,consume: bool,ammo_id := "",released: RefCounted=null) -> bool:
 	if str(equipped(actor).get(str(EquipmentData.SlotType.RIGHT_HAND),""))!=uid: return false
 	if not expected.is_empty() and coating_state(uid)!=expected: return false
 	if consume and expected.is_empty(): return false
+	if ammo_uid.is_empty()!=ammo_id.is_empty():return false
 	if not ammo_uid.is_empty():
 		var ammo:=item(ammo_uid)
 		if not ammo or locate(ammo_uid)!=actor+".pocket" or ammo.quantity<1 or ammo.definition_id!=ammo_id: return false
+		if released and ammo_id=="arrow":
+			if _flying.has(released):return false
+			if ammo.quantity>1:
+				ammo.uid="item.%d"%next_uid
+				next_uid+=1
+			ammo.quantity=1
+			_flying[released]=ammo
 	begin_batch()
 	if not ammo_uid.is_empty(): spend_instance(actor,ammo_uid,"quantity",1)
 	if consume:

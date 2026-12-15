@@ -361,6 +361,9 @@ func prepare_sprayer(actor_id: String,id: String,uid := "") -> bool:
 		if payload.material_id==id: return manager.combinations.supplies.select_payload(action,payload.id,manager,uid)
 	return false
 func _on_fact(fact: Dictionary) -> void:
+	if fact.kind=="arrow_resolved":
+		if str(fact.data.ground).is_empty():return
+		refresh_ground()
 	if fact.source=="player":
 		var actor:=actor_for_id("player")
 		if actor and not actor.actor_context.reward_eligible: return

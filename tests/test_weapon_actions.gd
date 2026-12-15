@@ -53,6 +53,9 @@ func run() -> void:
 	store.equip("player",store.find_owned("player","river_bow"))
 	actions.stamina.current=100
 	check(not actions.try_action(request).accepted and actions.stamina.current==100,"Empty bow fired or charged stamina without ammunition")
+	var resolutions: Array[Dictionary]=[]
+	game.session.facts.committed.connect(func(fact: Dictionary):
+		if fact.kind=="arrow_resolved" and fact.source=="player":resolutions.append(fact.data))
 	store.receive_into("player.pocket","arrow",3)
 	check(actions.try_action(request).accepted,"Nocking a real arrow refused")
 	actions.interrupt(.5)
@@ -81,6 +84,7 @@ func run() -> void:
 		var arrow:=arrows[0] as WeaponArrow; arrow.set_physics_process(false); arrow._physics_process(.5)
 	await frames()
 	check(target.health_component.hp==hp and weapon_practice.xp==practice_before,"Arrow passed through a wall")
+	check(resolutions.size()==1 and resolutions.front().outcome=="wall" and store.ground_ids(game.region_id).is_empty(),"Wall impact created salvage or trained as hit")
 	wall.queue_free(); await frames()
 	check(target.can_see(actor),"Enemy lost line of sight in open ground")
 	actions.cancel(); actions.stamina.current=100; target.health_component.invincible=false
@@ -96,6 +100,26 @@ func run() -> void:
 	await frames()
 	check(target.health_component.hp<hp and actor.mana_component.mp==mp and store.count("player","arrow")==1,"Arrow has no real physical damage or used mana")
 	check(weapon_practice.xp==practice_before+1 and actor.mastery_manager.recent_practice(SkillMastery.School.MELEE)=="弓箭命中 +1","One arrow through open air must train archery despite swapping equipment in flight")
+	check(resolutions.size()==2 and resolutions.back().outcome=="hit" and resolutions.back().damage==hp-target.health_component.hp and store.ground_ids(game.region_id).is_empty(),"Body contact recovered ammunition or misreported the outcome")
+	# Real last unit, invalid generation and single-use inventory authority.
+	actions.cancel();actions.stamina.current=100
+	store.equip("player",store.find_owned("player","river_bow"))
+	var last:=store.ready_uid("player","arrow")
+	var hand:=str(store.equipped("player")[str(EquipmentData.SlotType.RIGHT_HAND)])
+	var receipt:=RefCounted.new()
+	check(store.commit_weapon_release("player",hand,last,{},false,"arrow",receipt) and store.locate(last).is_empty(),"Last arrow remained owned in flight")
+	var pile:=store.land_arrow(receipt,game.region_id,actor.position)
+	check(not pile.is_empty() and store.locate(last)==pile and store.count_in(pile,"arrow")==1,"Last arrow lost its identity")
+	check(store.land_arrow(receipt,game.region_id,actor.position).is_empty() and store.land_arrow(RefCounted.new(),game.region_id,actor.position).is_empty(),"Duplicate or invented arrow was recovered")
+	check(game.inventory_actions.take(pile,last,1).accepted,"Could not reclaim last arrow")
+	check(actions.try_action(request).accepted,"Recovered arrow could not be nocked")
+	actions.advance(.6)
+	for node in game.region_root.get_children():
+		if node is WeaponArrow and not node.is_queued_for_deletion():
+			node.generation-=1
+			node._physics_process(1.5)
+	await frames()
+	check(resolutions.size()==2 and store.ground_ids(game.region_id).is_empty() and store.count("player","arrow")==0 and store._flying.is_empty(),"Stale flight landed in the wrong region or kept recovery authority")
 	# Normal brain reacts to visible physical telegraphs, routes dodge through executor.
 	actions.cancel(); actions.stamina.current=100
 	store.equip("player",store.find_owned("player","river_sabre"))
