@@ -1716,7 +1716,7 @@
     {
       "id": "river_watch",
       "title": "灰脊烽堡 / 风门庭院",
-      "description": "先读西侧岗哨说明；向东沿上下两条掩体路推进。风门修复后，东北楼梯通向风井。",
+      "description": "西门内北侧有岗哨须知，南侧有应急箱。红旗指向北廊，白布引向断墙背面。风门在东北。",
       "entry": [
         -1250,
         0
@@ -1769,6 +1769,28 @@
             420
           ],
           "kind": "pillar"
+        },
+        {
+          "position": [
+            925,
+            -525
+          ],
+          "size": [
+            90,
+            430
+          ],
+          "kind": "pillar"
+        },
+        {
+          "position": [
+            -596,
+            524
+          ],
+          "size": [
+            524,
+            86
+          ],
+          "kind": "pillar"
         }
       ],
       "encounters": [
@@ -1780,17 +1802,19 @@
           ],
           "character": "watch_archer",
           "profile": "hunter",
-          "group": "river_watch.1"
+          "group": "watch.west",
+          "tactics": "watch_archer"
         },
         {
           "id": "river_watch.2",
           "pos": [
-            320,
-            40
+            454,
+            -689
           ],
           "character": "guard",
           "profile": "guard",
-          "group": "river_watch.2"
+          "group": "watch.east",
+          "tactics": "watch_guard"
         },
         {
           "id": "river_watch.3",
@@ -1800,17 +1824,19 @@
           ],
           "character": "watch_archer",
           "profile": "hunter",
-          "group": "river_watch.3"
+          "group": "watch.east",
+          "tactics": "watch_archer"
         },
         {
           "id": "river_watch.4",
           "pos": [
-            1040,
-            500
+            720,
+            730
           ],
           "character": "hunter",
           "profile": "hunter",
-          "group": "river_watch.4"
+          "group": "watch.roll",
+          "tactics": "watch_patrol"
         }
       ],
       "notes": [
@@ -1821,7 +1847,7 @@
             -1250,
             -300
           ],
-          "text": "整备区在这块告示以西；最靠近的弓手在东北侧掩体后。先装水、整理口袋，再沿南侧避开直射。东北风门可依次用冰与冲击解冻震开，也可花废金属1、布料1站定6秒检修。被击中会中断作业，先清理视线内敌人。风门只开启下层楼梯，不影响身后的出口。",
+          "text": "「换岗走红旗，抬伤员走白布。」\n\n北廊近，西头有弓手，东头刀手护弓。警告时退到墙后，别把两班都引过来。\n\n运料队从西门南面的应急箱起步，沿白布往东，贴着南排矮墙的北面走。东尽头折北，绕到断墙背后就是风门。东南还有巡队守着名册。\n\n东北风门检修要金属碎料和布料各一份，站定六秒。也可先凝霜再冲击。身后西门一直能撤。",
           "leads": [
             {
               "claim": "demo.watch.windgate"
@@ -1836,7 +1862,7 @@
             -1250,
             270
           ],
-          "text": "封签只够支撑一次出发。这里的物资不会随重进补满。",
+          "text": "封条上是半枚白色灯印。「一份布、一块铁，留给东北风门。避风棚另取一块布，炭自备。」",
           "materials": {
             "cloth": 2,
             "metal_scrap": 2,
@@ -1852,7 +1878,7 @@
             1120,
             720
           ],
-          "text": "奥伦的名字被抹去，却仍留着维护队的印记。名册请带回镇中；弓手的箭来自有限箭袋，不会在战斗中补满。",
+          "text": "名字那一栏被刀背刮得起了毛。对着光，仍看得出「奥伦」。\n\n纸背写着：「我把最后一班泵工送进西林遗钟墓，回执留在钟下封室。若再有人来点名，别报我的名字。」四枚旧币缝在折边里。",
           "requires_clear": true,
           "materials": {
             "coin": 4
@@ -1867,7 +1893,7 @@
             1120,
             -736
           ],
-          "hint": "冰→冲击；或废金属1、布料1检修6秒。接通后开放风井楼梯。",
+          "hint": "冰→冲击；或金属碎料1、布料1检修6秒。接通后开放风井楼梯。",
           "routes": [
             {
               "steps": [
@@ -1889,7 +1915,7 @@
           ],
           "materials": {},
           "required_claims": [],
-          "completion_text": "风门缓缓打开。东北楼梯可通往烽堡风井；回城出口仍可使用。"
+          "completion_text": "两扇冰闸松开了。往东南几步，沿楼梯下风井。西门仍可退回北岸。"
         }
       ],
       "exits": [
@@ -1921,7 +1947,7 @@
           "required_claims": [
             "demo.watch.windgate"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "楼梯顶的风门冻死了。向西北看两根蓝白门柱，先检修风门。"
         }
       ],
       "stations": [
@@ -2007,6 +2033,28 @@
             400
           ],
           "kind": "pillar"
+        },
+        {
+          "position": [
+            -73,
+            545
+          ],
+          "size": [
+            92,
+            320
+          ],
+          "kind": "pillar"
+        },
+        {
+          "position": [
+            1110,
+            200
+          ],
+          "size": [
+            92,
+            390
+          ],
+          "kind": "pillar"
         }
       ],
       "encounters": [
@@ -2014,11 +2062,12 @@
           "id": "river_watch_vault.1",
           "pos": [
             -250,
-            500
+            320
           ],
           "character": "guard",
           "profile": "guard",
-          "group": "river_watch_vault.1"
+          "group": "watch.relay",
+          "tactics": "watch_patrol"
         },
         {
           "id": "river_watch_vault.2",
@@ -2028,7 +2077,8 @@
           ],
           "character": "watch_archer",
           "profile": "hunter",
-          "group": "river_watch_vault.2"
+          "group": "watch.lower",
+          "tactics": "watch_archer"
         },
         {
           "id": "river_watch_vault.3",
@@ -2049,7 +2099,7 @@
             -1250,
             -300
           ],
-          "text": "信号台被两道接点隔离。先修南侧继电器，再去东侧台座。队长手里的剑、盾与护衣就是他的实物战利品；需要装备空间。不要为了读便笺靠近台座，当前入口仍在安全距离。",
+          "text": "「铜线不亮，先别往炉里添炭。」\n\n西南油柜备着铁片、炭和树液。沿南墙走，从短墙底端绕到继电器。接通后看铜线，黄灯亮到东炉才可点火。\n\n队长守着炉前通道，沿南边走到最东再往北拐，石墙能挡住他的视线。炉下的维护梯通北岸，没火时只能从西梯退回。",
           "leads": [
             {
               "claim": "demo.watch.relay"
@@ -2084,7 +2134,7 @@
             96,
             736
           ],
-          "hint": "水→雷电；或废金属1检修6秒。",
+          "hint": "水→雷电；或金属碎料1检修6秒。",
           "routes": [
             {
               "steps": [
@@ -2107,7 +2157,7 @@
             "storm_dust": 1
           },
           "required_claims": [],
-          "completion_text": "继电器接通，信号台的外锁解除。"
+          "completion_text": "铜线上的灯亮了。沿线走到东墙，再向北拐，给炉里添两份炭屑和一份树液。"
         },
         {
           "id": "demo.watch.signal",
@@ -2116,7 +2166,7 @@
             1248,
             352
           ],
-          "hint": "让炉内真实火焰保持1秒；或炭屑2、树液1补炉6秒。",
+          "hint": "先接通西南方的继电器。黄灯亮后，补炭屑2、树液1，站定6秒，或让炉内火焰保持1秒。",
           "routes": [
             {
               "required_surface": "burning",
@@ -2141,7 +2191,7 @@
           "required_claims": [
             "demo.watch.relay"
           ],
-          "completion_text": "烽火重新照向遗钟墓道。失联记录指向西林的净化侧廊：先打开侧廊，再去钟下封室查回执。镇中总报告需三处调查与旧监狱解封。"
+          "completion_text": "北岸的炉窗亮了。南边维护梯能回北岸，镇里正缺守灯人的补给。失联者最后去了西林的遗钟墓。"
         }
       ],
       "exits": [
@@ -2173,7 +2223,7 @@
           "required_claims": [
             "demo.watch.signal"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "维护梯还锁着。先接通西边的继电器，再点亮北面的信号台。"
         }
       ]
     },
@@ -3583,7 +3633,8 @@
       "required_clears": [],
       "points": 2,
       "discovery_claims": [
-        "demo.bell.entry"
+        "demo.bell.entry",
+        "demo.watch.roll"
       ]
     },
     {

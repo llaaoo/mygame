@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "revision": "c652499d0b9efe07df8ae2c26167bc311bc1cc6a",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 165.0,
+  "requested": [
+    "content",
+    "maps",
+    "grayriver_demo",
+    "grayriver_routes",
+    "content_preflight",
+    "world_feedback",
+    "world_depth_territory",
+    "watch_signal_input",
+    "watch_evidence",
+    "grayriver_content",
+    "save_sections_game",
+    "grayriver_loot",
+    "grayriver_journey",
+    "inventory_lifecycle",
+    "enemy_disengagement",
+    "first_expedition_loop"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.609,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.63,
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.324,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_routes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.328,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_demo",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 31.081,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.885,
+      "diagnostic": []
+    },
+    {
+      "name": "world_feedback",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.251,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_territory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.78,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_evidence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.847,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.495,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_loot",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.1,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.192,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_disengagement",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.432,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_signal_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 76.256,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.156,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.788,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 20.722,
+      "diagnostic": []
+    }
+  ]
+}

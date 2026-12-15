@@ -1,5 +1,6 @@
 class_name GrayriverGame
 extends CampaignGame
+const WatchScenery:=preload("res://gameplay/frontier/watch_scenery.gd")
 const WORKBENCH := Vector2(-3100,1800)
 const TOWN := Rect2(-4600,1100,2400,2200)
 var hub: FrontierHub
@@ -28,6 +29,7 @@ func _ready() -> void:
 		if chapter.has_meta("preflight_errors"):
 			_show_startup_error(chapter.get_meta("preflight_errors")); return
 		catalog=ExplorationContentCatalog.new(chapter)
+	progress=preload("res://gameplay/frontier/grayriver_progress.gd").new()
 	rules=preload("res://content/foundation/frontier_rules.tres")
 	FrontierControls.load_preferences()
 	hub=FrontierHub.new(self)
@@ -74,6 +76,8 @@ func _show_startup_error(errors: PackedStringArray) -> void:
 	GameUIStyle.apply_label(details,16,GameUIStyle.TEXT_MAIN); scroll.add_child(details)
 
 func render_terrain(layout: RunRoomLayout) -> void:
+	if region_id in ["camp","river_watch","river_watch_vault"]:
+		WatchScenery.new().mount(self,layout)
 	if region_id != "camp":
 		super.render_terrain(layout)
 		return
@@ -287,7 +291,7 @@ func _on_spell_object_solved(spec: SpellPuzzleData) -> void:
 	super._on_spell_object_solved(spec)
 	builder.mount_available_stations()
 	for child in region_root.get_children():
-		if child is FrontierScenery: child.queue_redraw()
+		if child is FrontierScenery or child is WatchScenery: child.queue_redraw()
 
 func _clear_temporary() -> void:
 	stories.sync()
