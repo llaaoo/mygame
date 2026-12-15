@@ -1,0 +1,398 @@
+[
+  {
+    "revision": "3a998bb210e5debb7378c62db3fffcf53f507f9e",
+    "seed_sha256": "d4db080a7782eb35a647d812e4b93e91984d7549a0562fb76a37e174cc64ecf9",
+    "gear": {
+      "definition": "river_bow",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.12"
+    },
+    "target": "river.enemy.camp.forest.3",
+    "before": {
+      "player_hp": 100,
+      "opponent_hp": 60,
+      "arrows": 8,
+      "weapon_xp": 0.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "after": {
+      "player_hp": 100,
+      "opponent_hp": 10,
+      "arrows": 0,
+      "weapon_xp": 3.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "killed": false,
+    "seconds": 9.77606833333332,
+    "hp_lost": 0,
+    "attacks": 8,
+    "credited": null,
+    "commands": [
+      {
+        "id": 1.0,
+        "label": "开始河谷旅程",
+        "op": "click"
+      },
+      {
+        "id": 2.0,
+        "op": "duel",
+        "style": "chain",
+        "target": "river.enemy.camp.forest.3"
+      },
+      {
+        "id": 3.0,
+        "op": "quit"
+      }
+    ]
+  },
+  {
+    "revision": "b0ffa8343b051f4c37ade7fec81d5e98d4cdd742",
+    "seed_sha256": "d4db080a7782eb35a647d812e4b93e91984d7549a0562fb76a37e174cc64ecf9",
+    "gear": {
+      "definition": "river_bow",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.12"
+    },
+    "target": "river.enemy.camp.forest.3",
+    "before": {
+      "player_hp": 100,
+      "opponent_hp": 60,
+      "arrows": 8,
+      "weapon_xp": 0.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "after": {
+      "player_hp": 100,
+      "opponent_hp": 26,
+      "arrows": 0,
+      "weapon_xp": 2.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "killed": false,
+    "seconds": 8.62446893650794,
+    "hp_lost": 0,
+    "attacks": 8,
+    "credited": [
+      {
+        "family": "weapon.player.1",
+        "damage": 18
+      },
+      {
+        "family": "weapon.player.4",
+        "damage": 16
+      }
+    ],
+    "commands": [
+      {
+        "id": 1.0,
+        "label": "开始河谷旅程",
+        "op": "click"
+      },
+      {
+        "id": 2.0,
+        "op": "walk",
+        "point": [
+          -2860.0,
+          -1160.0
+        ],
+        "tolerance": 15.0
+      },
+      {
+        "id": 3.0,
+        "op": "duel",
+        "style": "chain",
+        "target": "river.enemy.camp.forest.3"
+      },
+      {
+        "id": 4.0,
+        "op": "quit"
+      }
+    ],
+    "interrupted_before_close_fix": {
+      "player_hp": 100,
+      "opponent_hp": 26,
+      "arrows": 1,
+      "weapon_xp": 2.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    }
+  },
+  {
+    "revision": "b0ffa8343b051f4c37ade7fec81d5e98d4cdd742",
+    "seed_sha256": "784b646c103a7b610054a40c243011cbdc3ae1089949de4d15603d83f15dcc9a",
+    "gear": {
+      "definition": "river_spear",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.10"
+    },
+    "target": "river.enemy.camp.forest.3",
+    "before": {
+      "player_hp": 100,
+      "opponent_hp": 60,
+      "arrows": 0,
+      "weapon_xp": 0.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "after": {
+      "player_hp": 80,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 7.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "killed": true,
+    "seconds": 3.32341188888889,
+    "hp_lost": 20,
+    "attacks": 3,
+    "credited": [
+      {
+        "family": "weapon.player.1",
+        "damage": 21
+      },
+      {
+        "family": "weapon.player.3",
+        "damage": 29
+      }
+    ],
+    "commands": [
+      {
+        "id": 1.0,
+        "label": "开始河谷旅程",
+        "op": "click"
+      },
+      {
+        "id": 2.0,
+        "op": "duel",
+        "style": "chain",
+        "target": "river.enemy.camp.forest.3"
+      },
+      {
+        "id": 3.0,
+        "key": "Escape",
+        "op": "key"
+      },
+      {
+        "id": 4.0,
+        "op": "wait",
+        "seconds": 6.0
+      },
+      {
+        "id": 5.0,
+        "key": "P",
+        "op": "key"
+      },
+      {
+        "id": 6.0,
+        "label": "武器与武技",
+        "op": "click"
+      },
+      {
+        "capture": "practice",
+        "id": 7.0,
+        "label": "战斗调息",
+        "op": "click"
+      },
+      {
+        "id": 8.0,
+        "key": "Escape",
+        "op": "key"
+      },
+      {
+        "capture": "after",
+        "id": 9.0,
+        "label": "after",
+        "op": "save"
+      },
+      {
+        "id": 10.0,
+        "op": "quit"
+      }
+    ],
+    "saved": {
+      "player_hp": 82,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 7.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "resumed": {
+      "player_hp": 82,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 7.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "before_restart": "刀、枪、杖和弓都能磨练武艺。击中敌人并穿过防御，每招记一次。\n熟练度 1 · 7 / 15\n最近 · 击败敌人 +5",
+    "after_restart": "刀、枪、杖和弓都能磨练武艺。击中敌人并穿过防御，每招记一次。\n熟练度 1 · 7 / 15"
+  },
+  {
+    "revision": "b0ffa8343b051f4c37ade7fec81d5e98d4cdd742",
+    "seed_sha256": "d4db080a7782eb35a647d812e4b93e91984d7549a0562fb76a37e174cc64ecf9",
+    "gear": {
+      "definition": "river_bow",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.12"
+    },
+    "target": "river.enemy.camp.forest.3",
+    "before": {
+      "player_hp": 100,
+      "opponent_hp": 60,
+      "arrows": 8,
+      "weapon_xp": 0.0,
+      "level": 1,
+      "character_xp": 25,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "after": {
+      "player_hp": 100,
+      "opponent_hp": 0,
+      "arrows": 2,
+      "weapon_xp": 9.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "killed": true,
+    "seconds": 5.43937471428571,
+    "hp_lost": 0,
+    "attacks": 6,
+    "credited": [
+      {
+        "family": "weapon.player.1",
+        "damage": 18
+      },
+      {
+        "family": "weapon.player.3",
+        "damage": 18
+      },
+      {
+        "family": "weapon.player.4",
+        "damage": 16
+      },
+      {
+        "family": "weapon.player.6",
+        "damage": 2
+      }
+    ],
+    "commands": [
+      {
+        "id": 1.0,
+        "label": "开始河谷旅程",
+        "op": "click"
+      },
+      {
+        "id": 2.0,
+        "op": "walk",
+        "point": [
+          -2860.0,
+          -1160.0
+        ],
+        "tolerance": 15.0
+      },
+      {
+        "id": 3.0,
+        "op": "duel",
+        "style": "chain",
+        "target": "river.enemy.camp.forest.3"
+      },
+      {
+        "capture": "after",
+        "id": 4.0,
+        "label": "after",
+        "op": "save"
+      },
+      {
+        "id": 5.0,
+        "key": "P",
+        "op": "key"
+      },
+      {
+        "id": 6.0,
+        "label": "武器与武技",
+        "op": "click"
+      },
+      {
+        "capture": "practice",
+        "id": 7.0,
+        "label": "战斗调息",
+        "op": "click"
+      },
+      {
+        "id": 8.0,
+        "key": "Escape",
+        "op": "key"
+      },
+      {
+        "id": 9.0,
+        "op": "quit"
+      }
+    ],
+    "saved": {
+      "player_hp": 100,
+      "opponent_hp": 0,
+      "arrows": 2,
+      "weapon_xp": 9.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "resumed": {
+      "player_hp": 100,
+      "opponent_hp": 0,
+      "arrows": 2,
+      "weapon_xp": 9.0,
+      "level": 1,
+      "character_xp": 80,
+      "schema": 3,
+      "mana": 0,
+      "ai": true
+    },
+    "before_restart": "刀、枪、杖和弓都能磨练武艺。击中敌人并穿过防御，每招记一次。\n熟练度 1 · 9 / 15\n最近 · 击败敌人 +5",
+    "after_restart": "刀、枪、杖和弓都能磨练武艺。击中敌人并穿过防御，每招记一次。\n熟练度 1 · 9 / 15"
+  }
+]

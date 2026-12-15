@@ -4,6 +4,7 @@ extends RefCounted
 var accepted := false
 var damage_accepted := false
 var status_accepted := false
+var harmful_contact_applied := false
 var rejection := ""
 var attempted_damage := 0
 var damage_dealt := 0

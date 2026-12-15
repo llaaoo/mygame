@@ -11,7 +11,6 @@ const LEVELS_PER_CHAR_LEVEL: int = 3 # Legacy serialization only; StatsComponent
 const XP_DAMAGE_SCALE: float = 0.5
 const XP_BUFF_BASE: float = 10.0
 const XP_SUMMON_BASE: float = 15.0
-const XP_CHANNEL_TICK: float = 2.0
 const XP_KILL_BONUS: float = 5.0
 const MODIFIER_KEYS := ["coating.duration", "enchantment.release_damage", "field.duration", "field.use_cost", "craft.alchemy", "harvest.anatomy", "cooldown.project", "cooldown.step", "buff.duration.all", "buff.ice_armor.duration", "carry.maximum", "combat.counter_damage", "combat.impact", "cooldown.dash", "craft.ammunition", "damage.all", "damage.fire", "damage.ice", "damage.lightning", "damage.shadow", "harvest.herbs", "mana_cost.all", "mana_cost.fire", "mana_cost.ice", "mana_cost.shadow", "rest.fatigue", "salvage.scrap", "stamina.art", "stamina.attack", "stamina.dodge", "stamina.guard", "stamina.guarding_regen", "stamina.maximum", "stamina.regeneration", "stamina.sprint", "status.burning_duration", "status.frozen_duration", "status.poison_duration", "summon.damage_multiplier", "summon.duration_multiplier", "summon.hp_multiplier", "summon.max_count", "survival.fed_regen", "survival.needs", "upgrade.coin_discount", "work.duration"]
 const ICE_ARMOR_NAME := "ice_armor"
@@ -28,6 +27,23 @@ const TREE_RESOURCE_PATHS := {
 	SkillMastery.School.SURVIVAL: "res://gameplay/abilities/data/trees/survival_tree.tres",
 }
 
+# One source for the campaign activity counters and the actual proficiency awards.
+const ACTIVITIES := {
+	"melee_hit": [SkillMastery.School.MELEE, 1.0, "近战命中"],
+	"ranged_hit": [SkillMastery.School.MELEE, 1.0, "弓箭命中"],
+	"hit_blocked": [SkillMastery.School.DEFENSE, 1.0, "格挡"],
+	"dodge_evaded": [SkillMastery.School.DEFENSE, 1.0, "闪避来袭"],
+	"recipe_crafted": [SkillMastery.School.CRAFTING, 4.0, "制作成品"],
+	"field_work": [SkillMastery.School.CRAFTING, 1.0, "现场作业"],
+	"equipment_upgraded": [SkillMastery.School.CRAFTING, 1.0, "整修装备"],
+	"equipment_dismantled": [SkillMastery.School.CRAFTING, 1.0, "拆解装备"],
+	"spray_contact": [SkillMastery.School.CRAFTING, 2.0, "喷剂生效"],
+	"bottle_contact": [SkillMastery.School.CRAFTING, 2.0, "投瓶生效"],
+	"resource_harvested": [SkillMastery.School.SURVIVAL, 4.0, "采集资源"],
+	"corpse_harvested": [SkillMastery.School.SURVIVAL, 4.0, "专业取材"],
+	"discovery": [SkillMastery.School.SURVIVAL, 4.0, "发现地点"],
+}
+var _recent: Dictionary = {}
 var _masteries: Dictionary = {}
 var _trees: Dictionary = {}
 var _perk_catalog: Dictionary = {}
@@ -88,7 +104,14 @@ func get_active_schools() -> Array[int]:
 		if not get_perks_for_school(school).is_empty(): result.append(school)
 	return result
 
+func uses_operations() -> bool:
+	var player:=_owner_entity as Player
+	return player and player.skill_manager and player.skill_manager.material_operations
+
 func get_branch_mastery(school: int) -> SkillMastery:
+	return get_mastery(school) if uses_operations() else _legacy_branch_mastery(school)
+
+func _legacy_branch_mastery(school: int) -> SkillMastery:
 	var result:=get_mastery(school)
 	var tree:=get_tree_data(school)
 	if tree:
@@ -113,10 +136,12 @@ func get_spells_for_school(school: SkillMastery.School) -> Array[SkillData]:
 	var player := _owner_entity as Player
 	if not player or not player.skill_manager or not player.skill_manager.pool:
 		return result
-	for skill in player.skill_manager.pool.skills:
-		if skill and player.skill_manager.material_operations and SpellOperationCatalog.default_catalog().canonical(skill.get_id())!=skill.get_id(): continue
-		if skill and (skill.get_id() in get_tree_data(school).skill_ids if not get_tree_data(school).skill_ids.is_empty() else skill.school == school):
-			result.append(skill)
+	var tree:=get_tree_data(school)
+	if not tree: return result
+	var ids:=tree.operation_ids if uses_operations() else tree.skill_ids
+	for id in ids:
+		var skill:=player.skill_manager.pool.get_skill(id)
+		if skill: result.append(skill)
 	result.sort_custom(func(a: SkillData, b: SkillData):
 		if a.tier == b.tier:
 			return a.display_name < b.display_name
@@ -269,7 +294,7 @@ func serialize_state() -> Dictionary:
 			perk_ids.append(str(perk_id))
 		unlocked[str(school)] = perk_ids
 	return {
-		"schema": 2,
+		"schema": 3,
 		"legacy_credit": _legacy_credit,
 		"character_level": get_character_level(),
 		"total_mastery_levels": _total_mastery_levels,
@@ -281,12 +306,23 @@ func serialize_state() -> Dictionary:
 func restore_state(data: Dictionary) -> void:
 	if not valid_state(data,get_character_level()): return
 	# Full replacement, so in-place F9 cannot retain a later purchase or mastery.
-	_masteries.clear(); _unlocked_perks.clear()
+	_masteries.clear(); _unlocked_perks.clear(); _recent.clear()
 	for school in TREE_RESOURCE_PATHS:
 		var mastery:=_ensure_mastery(school)
 		var raw: Dictionary=data.get("masteries",{}).get(str(school),data.get("masteries",{}).get(school,{}))
 		mastery.level=int(raw.get("level",1)); mastery.xp=float(raw.get("xp",0)); mastery.xp_to_next=float(raw.get("xp_to_next",15))
 		_unlocked_perks[school]=data.get("unlocked_perks",{}).get(str(school),data.get("unlocked_perks",{}).get(school,[])).duplicate()
+	if int(data.get("schema",1)) < 3 and uses_operations():
+		# Freeze the old shared projection once. Resume both paths at the progress
+		# the player already saw, without firing level-up or crediting summed XP.
+		var previous: Dictionary={}
+		for school in [SkillMastery.School.ALTERATION, SkillMastery.School.DESTRUCTION]:
+			previous[school]=_legacy_branch_mastery(school).duplicate()
+		for school in previous:
+			var route:=get_mastery(school)
+			route.level=previous[school].level
+			route.xp=previous[school].xp
+			route.xp_to_next=previous[school].xp_to_next
 	_legacy_credit=int(data.get("legacy_credit",0))
 	if int(data.get("schema",1))<2:
 		var old_budget:=0
@@ -298,11 +334,11 @@ func restore_state(data: Dictionary) -> void:
 	if _owner_entity.has_method("_apply_stats"): _owner_entity._apply_stats()
 
 
-func on_skill_cast(skill: SkillData) -> void:
-	if not skill:
-		return
-	var school := _guess_school(skill)
-	var mastery := _ensure_mastery(school)
+func on_cast_committed(plan: CastPlan) -> void:
+	if not plan or plan.actor!=_owner_entity or not plan.requires_magic or not plan.skill or not plan.action: return
+	# One paid action, even when several fields each contribute a component.
+	var skill:=plan.action
+	var mastery:=_ensure_mastery(skill.school)
 	var amount := XP_BUFF_BASE
 	match skill.skill_type:
 		SkillData.SkillType.PROJECTILE, SkillData.SkillType.AOE:
@@ -313,35 +349,32 @@ func on_skill_cast(skill: SkillData) -> void:
 			amount = XP_BUFF_BASE
 		SkillData.SkillType.DASH:
 			amount = 5.0
-	_add_xp(mastery, amount)
+	_add_xp(mastery, amount, skill.display_name)
 
 
 func on_deal_damage(school: SkillMastery.School, damage: int) -> void:
 	var mastery := _masteries.get(school) as SkillMastery
 	if not mastery:
 		return
-	_add_xp(mastery, damage * XP_DAMAGE_SCALE)
-
-
-func on_channel_tick(school: SkillMastery.School) -> void:
-	var mastery := _masteries.get(school) as SkillMastery
-	if not mastery:
-		return
-	_add_xp(mastery, XP_CHANNEL_TICK)
+	_add_xp(mastery, damage * XP_DAMAGE_SCALE, "术式命中")
 
 
 func on_kill(school: SkillMastery.School) -> void:
-	var mastery := _masteries.get(school) as SkillMastery
-	if not mastery:
-		return
-	_add_xp(mastery, XP_KILL_BONUS)
+	_add_xp(get_mastery(school), XP_KILL_BONUS, "击败敌人")
 
 
-func _add_xp(mastery: SkillMastery, amount: float) -> void:
+func recent_practice(school: int) -> String:
+	return _recent.get(school, "")
+
+
+func _add_xp(mastery: SkillMastery, amount: float, label: String) -> void:
+	if not mastery or mastery.level>=100: return
 	if amount <= 0 or not is_finite(amount): return
 	if is_instance_valid(_owner_entity) and "actor_context" in _owner_entity and _owner_entity.actor_context and not _owner_entity.actor_context.reward_eligible: return
 	var old_level:=mastery.level
-	var leveled:=mastery.add_xp(minf(amount,1000000))
+	amount=minf(amount,1000000)
+	var leveled:=mastery.add_xp(amount)
+	_recent[mastery.school]="%s +%s"%[label,String.num(amount,2).trim_suffix(".0")]
 	mastery.perk_points=0 # Legacy local fields are never another spendable budget.
 	_recompute_totals()
 	if leveled and _stats(): _stats().add_experience((mastery.level-old_level)*25)
@@ -353,12 +386,6 @@ func _recompute_totals() -> void:
 	_total_mastery_levels = 0
 	for mastery in _masteries.values():
 		_total_mastery_levels += max(0, mastery.level - 1)
-
-
-func _guess_school(skill: SkillData) -> SkillMastery.School:
-	if skill.operation_id in ["inscribe","attune","shape","extract","sustain"]: return SkillMastery.School.ALTERATION
-	if not skill.operation_id.is_empty(): return SkillMastery.School.DESTRUCTION
-	return skill.school
 
 
 func _find_perk(perk_id: String) -> SkillPerkData:
@@ -380,10 +407,12 @@ func _load_tree_for_school(school: SkillMastery.School) -> Array[SkillPerkData]:
 	return []
 
 
-func record_activity(kind: String,amount := 1.0) -> void:
-	var school: int={"melee_hit":SkillMastery.School.MELEE,"hit_blocked":SkillMastery.School.DEFENSE,"recipe_crafted":SkillMastery.School.CRAFTING,"field_work":SkillMastery.School.CRAFTING,"resource_harvested":SkillMastery.School.SURVIVAL,"corpse_harvested":SkillMastery.School.SURVIVAL,"discovery":SkillMastery.School.SURVIVAL,"equipment_upgraded":SkillMastery.School.CRAFTING,"equipment_dismantled":SkillMastery.School.CRAFTING}.get(kind,-1)
-	if school<0 or amount<=0: return
-	_add_xp(_ensure_mastery(school),amount)
+func record_activity(kind: String,amount := -1.0) -> void:
+	if not ACTIVITIES.has(kind): return
+	var rule: Array=ACTIVITIES[kind]
+	_add_xp(_ensure_mastery(rule[0]),rule[1] if amount==-1.0 else amount,rule[2])
+
+
 func activity_efficiency(school: SkillMastery.School) -> float:
 	var mastery:=_masteries.get(school) as SkillMastery
 	return clampf(1.0-(mastery.level-1)*.005,.85,1.0) if mastery else 1.0
@@ -419,7 +448,7 @@ static func definitions() -> Dictionary:
 
 static func valid_state(data: Variant,character_level := 1000) -> bool:
 	if not data is Dictionary or not data.get("masteries",{}) is Dictionary or not data.get("unlocked_perks",{}) is Dictionary: return false
-	if not data.get("schema",1) is int or data.get("schema",1) not in [1,2] or not data.get("legacy_credit",0) is int or data.get("legacy_credit",0)<0 or data.get("legacy_credit",0)>180: return false
+	if not data.get("schema",1) is int or data.get("schema",1) not in [1,2,3] or not data.get("legacy_credit",0) is int or data.get("legacy_credit",0)<0 or data.get("legacy_credit",0)>180: return false
 	var schools_seen: Dictionary={}; var legacy_points:=0
 	for key in data.get("masteries",{}):
 		if not str(key).is_valid_int() or int(key) not in TREE_RESOURCE_PATHS or not data.masteries[key] is Dictionary: return false
@@ -451,10 +480,19 @@ static func valid_state(data: Variant,character_level := 1000) -> bool:
 
 static func validate_catalog() -> Array[String]:
 	var errors: Array[String]=[]; var catalog: Dictionary={}
+	var actions: Dictionary={}
+	for entry in SpellOperationCatalog.default_catalog().operations:
+		if entry and entry.action: actions[entry.action.get_id()]=entry.action
+	for id in ["ignite","pulse"]:
+		actions[id]=load("res://gameplay/abilities/data/%s_data.tres"%id)
 	for school in TREE_RESOURCE_PATHS:
 		var tree:=load(TREE_RESOURCE_PATHS[school]) as SkillTreeData
 		if not tree or tree.school!=school or tree.perks.is_empty(): errors.append("Invalid perk tree"); continue
 		var occupied: Dictionary={}
+		for id in tree.operation_ids:
+			if not actions.has(id) or actions[id].school!=school or school not in ACTIVE_ORDER:
+				errors.append("Unknown, duplicate or misrouted operation: "+id)
+			actions.erase(id)
 		for source in tree.practice_schools:
 			if source not in TREE_RESOURCE_PATHS: errors.append("Invalid practice source")
 		for raw in tree.perks:
@@ -473,6 +511,7 @@ static func validate_catalog() -> Array[String]:
 				if key not in MODIFIER_KEYS: errors.append("Unsupported perk effect: "+str(key))
 				var value: Variant=perk.modifier_bonuses[key]
 				if typeof(value) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(float(value)): errors.append("Invalid perk modifier")
+	for id in actions: errors.append("Missing operation route: "+id)
 	for id in catalog:
 		_visit_perk(id,catalog,[],errors)
 		for required in catalog[id].prerequisite_ids:

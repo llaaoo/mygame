@@ -1,0 +1,26 @@
+{
+  "revision": "72f85f9574a06ec7087d95721870e9793c88f31b",
+  "seed_sha256": "d4db080a7782eb35a647d812e4b93e91984d7549a0562fb76a37e174cc64ecf9",
+  "original_count": 8,
+  "window": "WM_DELETE_WINDOW",
+  "exit_code": 0,
+  "closed_sha256": "f3a9dfcf0d22ded1bad381e495d4f1a567479f06b4ff82a8289a3a5867b975e7",
+  "resumed": {
+    "player_hp": 100,
+    "opponent_hp": 60,
+    "arrows": 7,
+    "weapon_xp": 0.0,
+    "level": 1,
+    "character_xp": 25,
+    "schema": 3,
+    "mana": 0,
+    "ai": true
+  },
+  "stack": {
+    "definition": "arrow",
+    "properties": {},
+    "quantity": 7,
+    "uid": "item.122"
+  },
+  "action": "idle"
+}

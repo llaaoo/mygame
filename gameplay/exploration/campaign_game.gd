@@ -187,6 +187,7 @@ func _bootstrap() -> void:
 	var rescued:=retreat.resume_pending_rescue()
 	_change_region(start.region, start.position)
 	ready_for_play = true
+	get_window().close_requested.connect(_flush_pending_save)
 	if rescued:_save_progress()
 	player.skill_manager.hand_changed.connect(func(_source: String): _queue_save())
 	player.skill_manager.binding_changed.connect(func(_source: String): _queue_save())
@@ -447,6 +448,14 @@ func _on_spell_object_solved(spec: SpellPuzzleData) -> void:
 
 func can_practice() -> bool:
 	return ready_for_play and not _switching and not _defeated and not player.health_component.is_dead and not practice_active and progress.cleared.has(region_id) and not current_data.encounters.is_empty() and active_enemies.is_empty()
+
+# The window can close inside the autosave debounce interval. Flush only a
+# live campaign, never an unloading scene, a replacement journey or a rehearsal.
+func _flush_pending_save() -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or not ready_for_play or not persistence_enabled: return
+	if _restarting or _switching or practice_active or not _save_dirty: return
+	if is_instance_valid(SaveManager.instance) and SaveManager.instance.active_slot==save_slot:
+		_save_progress()
 
 func _queue_save() -> void:
 	progress_service._queue_save()

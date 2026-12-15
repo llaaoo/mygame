@@ -63,7 +63,10 @@ func run() -> void:
 	await prime("river_staff",2)
 	target.position=actor.position+Vector2(55,0); await frames()
 	var defense:=target.actor_context.actions; defense.guarding=true; defense.facing=Vector2.LEFT; defense.stamina.current=100
+	var weapon_practice:=actor.mastery_manager.get_mastery(SkillMastery.School.MELEE)
+	var before_guard:=weapon_practice.xp
 	check(actions.contact(target).blocked and defense._push_remaining==0,"Blocked finisher still applied its push")
+	check(weapon_practice.xp==before_guard,"Blocked chip damage granted offensive practice")
 	# Brain uses the next authored reach, preserving normal observation/cost rules.
 	actions.cancel(); actor.position=Vector2(-4000,800); target.position=actor.position+Vector2(70,0)
 	var store:=game.session.inventory; var owner:=target.actor_context.id

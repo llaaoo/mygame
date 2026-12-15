@@ -33,6 +33,7 @@ func _init() -> void:
 	var icons: Dictionary = {}
 	var synergy_ids: Dictionary = {}
 	var school_counts: Dictionary = {}
+	var listed: Dictionary = {}
 	for skill_id in Player.PLAYER_SKILL_IDS:
 		if ids.has(skill_id):
 			_fail("duplicate spell id: %s" % skill_id)
@@ -79,9 +80,11 @@ func _init() -> void:
 			_fail("skill tree catalog count mismatch for school %d" % school)
 			return
 		for skill_id in tree.skill_ids:
-			if not ids.has(skill_id):
-				_fail("skill tree references unknown spell: %s" % skill_id)
+			var definition:=load("res://gameplay/abilities/data/%s_data.tres"%skill_id) as SkillData
+			if not ids.has(skill_id) or listed.has(skill_id) or not definition or definition.school!=school:
+				_fail("skill tree references unknown, duplicate or misrouted spell: %s" % skill_id)
 				return
+			listed[skill_id]=true
 
 	var volley := load("res://gameplay/abilities/data/cinder_volley_data.tres") as SkillData
 	var volley_inst := SkillInstance.new(volley)

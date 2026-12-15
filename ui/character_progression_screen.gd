@@ -111,8 +111,7 @@ func _update_existing() -> void:
  _canvas.queue_redraw()
  if is_instance_valid(_learn_button):
   var perk:=mastery.get_perk(_selected); var reason:=mastery.unlock_reason(_selected)
-  var practice:=mastery.get_branch_mastery(_school)
-  _practice_label.text="旧旅程已经学会的传承保留原效果与花费，不再提供新学习。" if _legacy_view else mastery.get_tree_data(_school).description+"\n熟练度%d · %.0f / %.0f实践经验"%[practice.level,practice.xp,practice.xp_to_next]
+  _practice_label.text=_practice_text()
   _perk_reason.text=reason if not reason.is_empty() else "条件已满足，确认学习才扣点。"
   _learn_button.disabled=not reason.is_empty(); _learn_button.text="学习："+perk.display_name
 func _show_attributes() -> void:
@@ -194,13 +193,23 @@ func _layout_graph() -> void:
  _canvas.queue_redraw()
 func _select_perk(id: String) -> void:
  _selected=id; _show_perk_detail(); _update_existing()
+func _practice_text() -> String:
+ if _legacy_view: return "旧旅程已经学会的传承保留原效果与花费，不再提供新学习。"
+ var mastery:=actor.mastery_manager
+ var practice:=mastery.get_branch_mastery(_school)
+ var progress:="熟练度 %d"%practice.level
+ if practice.level>=100: progress+=" · 已精通"
+ else: progress+=" · %s / %s"%[String.num(practice.xp,2).trim_suffix(".0"),String.num(practice.xp_to_next,2).trim_suffix(".0")]
+ var last:=mastery.recent_practice(_school)
+ return mastery.get_tree_data(_school).description+"\n"+progress+("" if last.is_empty() else "\n最近 · "+last)
+
 func _show_perk_detail() -> void:
  FoundationWidgets.clear(_detail)
  var mastery:=actor.mastery_manager; var perk:=mastery.get_perk(_selected)
  if not perk: return
- var tree:=mastery.get_tree_data(_school); var practice:=mastery.get_branch_mastery(_school)
+ var tree:=mastery.get_tree_data(_school)
  _detail.add_child(FoundationWidgets.label("既有传承" if _legacy_view else tree.display_name,20))
- _practice_label=FoundationWidgets.label(tree.description+"\n熟练度%d · %.0f / %.0f实践经验"%[practice.level,practice.xp,practice.xp_to_next],14,true); _detail.add_child(_practice_label)
+ _practice_label=FoundationWidgets.label(_practice_text(),14,true); _detail.add_child(_practice_label)
  _detail.add_child(HSeparator.new()); _detail.add_child(FoundationWidgets.label(perk.display_name,19))
  _detail.add_child(FoundationWidgets.label(perk.description,14))
  _detail.add_child(FoundationWidgets.label(mastery.requirement_text(perk),13,true))

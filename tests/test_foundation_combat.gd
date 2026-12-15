@@ -89,6 +89,29 @@ func run() -> void:
 	seed(927)
 	DamageNumber.spawn_reaction(game.region_root,"格挡",player.global_position)
 	check(randf()==expected_random,"Cosmetic combat text advanced gameplay RNG")
+	# Same enemy and damage request. Only real hostile loss counts, and the
+	# lethal award belongs to the direct strike, never a periodic tick.
+	var mastery:=player.mastery_manager
+	var magic:=mastery.get_mastery(SkillMastery.School.DESTRUCTION)
+	var spell:=player.skill_manager.pool.get_skill("ignite")
+	check(spell!=null and magic.xp==0,"Initial magic fixture invalid")
+	target.health_component.invincible=false
+	target.health_component.hp=target.health_component.max_hp
+	target.actor_context.reward_eligible=false
+	hit=CombatExecutor.report_hit(player,target,8,target.position,spell,spell.tags,"practice.rehearsal")
+	check(hit.damage_dealt>0 and magic.xp==0,"Reward-disabled enemy trained magic")
+	target.actor_context.reward_eligible=true
+	target.health_component.invincible=false
+	game.session.relations.set_attitude(target.actor_context.id,"player","neutral")
+	hit=CombatExecutor.report_hit(player,target,8,target.position,spell,spell.tags,"practice.neutral")
+	check(hit.damage_dealt>0 and magic.xp==0 and player.actor_context.practice_opponent(target),"Provoking a neutral gave retroactive practice")
+	target.health_component.invincible=false
+	hit=CombatExecutor.report_hit(player,target,8,target.position,spell,["dot"],"practice.dot")
+	check(hit.damage_dealt>0 and magic.xp==0,"Periodic loss trained magic")
+	target.health_component.invincible=false
+	target.health_component.hp=3
+	hit=CombatExecutor.report_hit(player,target,300,target.position,spell,spell.tags,"practice.lethal")
+	check(hit.damage_dealt==3 and magic.level==1 and magic.xp==6.5,"Overkill must award only 3 × 0.5 real damage and one 5 XP kill")
 	await fixture.close()
 	if failures.is_empty(): print("PASS foundation combat: acceptance costs, windup, one-hit family, dodge, facing guard, guard break and impact recovery")
 	quit(0 if failures.is_empty() else 1)

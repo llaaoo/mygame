@@ -43,10 +43,14 @@ func _run() -> void:
 	await _arena()
 	var fire := await _place("fire")
 	var storm := await _place("storm")
+	var practice: Array[float]=[]
+	game.player.mastery_manager.mastery_xp_gained.connect(func(_id,school,xp,_level,_progress):
+		if school==SkillMastery.School.DESTRUCTION: practice.append(xp))
 	var preview := controller.preview(sm.pool.get_skill("ignite"), game.player)
 	_check(controller.live_fields().size() == 2 and preview.components.size() == 2 and preview.cost == 23 and preview.effect_label.contains("火球") and preview.effect_label.contains("雷矢"), "Overlapping field preview did not include both effects/costs")
 	await _cast(5)
 	_check(fire.charges == 1 and storm.charges == 1 and game.player.mana_component.mp == 260 and get_nodes_in_group("projectile").size() == 2, "Joint spark did not consume one charge per field and emit both projectiles")
+	_check(practice.size()==1 and is_equal_approx(practice[0],1.8),"Two effects should train one committed spark")
 	var fire_id := fire.get_instance_id()
 	var storm_id := storm.get_instance_id()
 	storm = await _place("storm")
@@ -90,12 +94,15 @@ func _run() -> void:
 	var reject := RejectSecond.new()
 	sm.add_child(reject)
 	sm.executor = reject
+	practice.clear()
 	await _cast(5)
 	var buffs: BuffManager = game.player.get_node("BuffManager")
 	_check(emitted.is_empty() and get_nodes_in_group("projectile").is_empty() and game.player.mana_component.mp == mana and supplies.count("echo_ink") == ink and fire.charges == 2 and frost.charges == 2 and buffs.has_buff("echo_ready"), "Partial execution leaked an effect/event or failed to refund all resources")
+	_check(practice.is_empty(),"Rolled-back components trained a spell")
 	sm.executor = original
 	reject.queue_free()
 	await _cast(5)
+	_check(practice.size()==1,"Three successful components trained more than one spell")
 	_check(emitted.size() == 3 and get_nodes_in_group("projectile").size() == 5 and fire.charges == 1 and frost.charges == 1 and not buffs.has_buff("echo_ready") and supplies.count("echo_ink") == ink - 1 and game.player.mana_component.mp == mana - 37, "Successful field/status composition lost or double-consumed a component")
 	CombatEventBus.instance.unsubscribe(CombatEvent.Type.ON_CAST, on_cast)
 

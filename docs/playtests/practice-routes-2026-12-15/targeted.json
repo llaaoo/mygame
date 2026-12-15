@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "revision": "72f85f9574a06ec7087d95721870e9793c88f31b",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "gut_domain",
+    "content",
+    "content_preflight",
+    "save_system",
+    "save_recovery",
+    "save_sections_game",
+    "new_journey",
+    "skill_catalog",
+    "skill_upgrades",
+    "spell_operations",
+    "legacy_operation_coverage",
+    "joint_interactions",
+    "fire_combinations",
+    "player_components",
+    "rpg_progression",
+    "rpg_progression_input",
+    "practice_input",
+    "mundane_spray_input",
+    "throw_trajectory_input",
+    "spray_channel",
+    "item_actions",
+    "foundation_combat",
+    "foundation_systems",
+    "weapon_actions",
+    "weapon_combo_contacts",
+    "weapon_enchantment",
+    "support_lines_input",
+    "world_depth_knowledge",
+    "first_expedition_loop",
+    "combat_learning",
+    "campaign_effects"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.613,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.729,
+      "diagnostic": []
+    },
+    {
+      "name": "gut_domain",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.933,
+      "diagnostic": []
+    },
+    {
+      "name": "save_system",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.023,
+      "diagnostic": []
+    },
+    {
+      "name": "save_recovery",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.93,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.492,
+      "diagnostic": []
+    },
+    {
+      "name": "skill_catalog",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.52,
+      "diagnostic": []
+    },
+    {
+      "name": "skill_upgrades",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 1.869,
+      "diagnostic": []
+    },
+    {
+      "name": "spell_operations",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.678,
+      "diagnostic": []
+    },
+    {
+      "name": "legacy_operation_coverage",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.485,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.314,
+      "diagnostic": []
+    },
+    {
+      "name": "player_components",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.772,
+      "diagnostic": []
+    },
+    {
+      "name": "rpg_progression",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.232,
+      "diagnostic": []
+    },
+    {
+      "name": "spray_channel",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.881,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_combat",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.677,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_systems",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.743,
+      "diagnostic": []
+    },
+    {
+      "name": "joint_interactions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 36.005,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.932,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combo_contacts",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.979,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_enchantment",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.638,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_knowledge",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.442,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_learning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.386,
+      "diagnostic": []
+    },
+    {
+      "name": "campaign_effects",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.967,
+      "diagnostic": []
+    },
+    {
+      "name": "new_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.94,
+      "diagnostic": []
+    },
+    {
+      "name": "fire_combinations",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 16.56,
+      "diagnostic": []
+    },
+    {
+      "name": "rpg_progression_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.567,
+      "diagnostic": []
+    },
+    {
+      "name": "practice_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.857,
+      "diagnostic": []
+    },
+    {
+      "name": "mundane_spray_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.633,
+      "diagnostic": []
+    },
+    {
+      "name": "throw_trajectory_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.459,
+      "diagnostic": []
+    },
+    {
+      "name": "item_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.246,
+      "diagnostic": []
+    },
+    {
+      "name": "support_lines_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 33.303,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.128,
+      "diagnostic": []
+    }
+  ]
+}

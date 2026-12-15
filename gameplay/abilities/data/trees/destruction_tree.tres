@@ -180,10 +180,11 @@ required_knowledge = Array[String]([])
 script = ExtResource("1_tree")
 tree_id = "destruction"
 display_name = "术式与反应"
-description = "火花、脉冲、聚能投射与移行的实践汇入此路；需要觉醒，具体形式仍从知识、材料和现场条件取得。"
+description = "觉醒后，使用火花、震荡、投射、移形或强化喷洒。多阵联动只算一次施法。"
 school = 0
 accent_color = Color(0.94, 0.32, 0.16, 1)
-skill_ids = ["ignite", "pulse", "project", "step", "disperse"]
+skill_ids = ["fireball", "flame_storm", "poison_cloud", "lightning_bolt", "charged_fireball", "ember_orb", "storm_field", "venom_burst", "cinder_volley", "solar_spear", "magma_pool", "thunder_orb", "static_nova", "plague_bolt", "miasma_ring"]
+operation_ids = ["ignite", "pulse", "project", "step", "disperse"]
 perks = [SubResource("Perk_Scorch"), SubResource("Perk_Firestorm"), SubResource("Perk_StormWeb"), SubResource("Perk_DeepFreeze"), SubResource("spell_discipline"), SubResource("element_weaving"), SubResource("projection_rhythm"), SubResource("medium_shelter"), SubResource("phase_practice"), SubResource("reaction_focus"), SubResource("measured_casting")]
 
 practice_schools = Array[int]([0, 4])

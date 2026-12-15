@@ -1,5 +1,6 @@
 class_name CombatExecutor
 extends Node
+signal hit_settled(hit: HitContext, result: HitResult)
 signal damage_applied(source: Node2D, target: Node2D, amount: int)
 signal harmful_contact_applied(source: Node2D,target: Node2D)
 signal defense_resolved(target: Node2D,outcome: Dictionary)
@@ -116,10 +117,9 @@ static func report_hit(caster: Node2D, target: Node2D, damage: int, position: Ve
 	else:
 		_emit_direct(CombatEvent.Type.ON_HIT, caster, target, data, skill)
 	if not context.periodic and result.status_accepted and target_buffs and skill:
-		var harmful:=false
 		for status in skill.contact_statuses:
-			if target_buffs.apply_buff(status,caster,skill) and status.is_harmful(): harmful=true
-		if harmful and instance: instance.harmful_contact_applied.emit(caster,target)
+			if target_buffs.apply_buff(status,caster,skill) and status.is_harmful(): result.harmful_contact_applied=true
+		if result.harmful_contact_applied and instance: instance.harmful_contact_applied.emit(caster,target)
 	if result.damage_accepted and is_instance_valid(target):
 		_apply_damage(target, int(round(context.damage * context.incoming_multiplier)), context.tags, caster)
 		if not context.periodic and skill and skill.weapon_enchantment and not result.blocked and is_instance_valid(health) and not health.is_dead and health.hp<before:
@@ -138,6 +138,8 @@ static func report_hit(caster: Node2D, target: Node2D, damage: int, position: Ve
 	if instance:
 		instance._current_family = previous_family
 		instance._current_hit = previous_hit
+		if result.damage_dealt>0 or result.harmful_contact_applied:
+			instance.hit_settled.emit(context,result)
 		if result.buildup_triggered and is_instance_valid(target): instance.enchantment_triggered.emit(target,skill.weapon_enchantment.status.display_name)
 	return _complete_defense(target,result)
 
@@ -187,6 +189,8 @@ static func report_kill(target: Node2D, overkill: int, position: Vector2) -> voi
 	if not instance:
 		_emit_direct(CombatEvent.Type.ON_KILL, null, target, data, null)
 		return
+	if instance._current_hit and instance._current_hit.target==target:
+		instance._current_hit.lethal=true
 	instance._enforce_emit(CombatEvent.Type.ON_KILL, instance._current_hit.source if instance._current_hit else null, target, data, instance._current_hit.skill if instance._current_hit else null)
 
 

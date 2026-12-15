@@ -29,6 +29,14 @@ var reward_eligible := true
 var restored_inventory := false
 var persistent := true
 var loot_eligible := false
+# Snapshot hostility before a harmful contact can change the relationship.
+func practice_opponent(other: Node2D) -> bool:
+	if not reward_eligible or not is_instance_valid(other) or not "actor_context" in other: return false
+	var peer:=other.get("actor_context") as ActorContext
+	if not peer or peer==self or not peer.reward_eligible or peer.relations!=relations or not relations: return false
+	if "rewards_enabled" in other and not other.rewards_enabled: return false
+	return relations.attitude(peer.id,id)=="hostile"
+
 func world() -> Node:
 	return region.root if region and region.available() else null
 func dispose() -> void:
