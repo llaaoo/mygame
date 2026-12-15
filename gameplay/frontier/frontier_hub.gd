@@ -508,6 +508,7 @@ func _show_journey() -> void:
 			card.add_child(W.button("追踪首次出征",_track_first_expedition))
 		var action: String=entry.get("action","")
 		if action=="equipment":card.add_child(W.button("查看实际穿戴",open.bind("equipment")))
+		elif action=="inventory":card.add_child(W.button("整理随身物品",open.bind("inventory")))
 		elif action=="supplies":card.add_child(W.button("检查与使用补给",open.bind("supplies")))
 		elif action=="progression":card.add_child(W.button("查看属性与Perk",game.open_interface.bind("progression")))
 		elif action=="techniques":card.add_child(W.button("查看武技与连招",game.town_services._open_techniques))

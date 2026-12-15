@@ -15,7 +15,7 @@ static func values(item: EquipmentData) -> Dictionary:
    result.medium_infusion=1; result.medium_infusion_cost=item.casting_profile.medium_infusion_cost
   if item.casting_profile.partial_boon_consumption:
    result.partial_boon_consumption=1; result.partial_boon_mana_cost=item.casting_profile.partial_boon_mana_cost
- var stroke: AttackProfile=item.moveset.attacks[0] if item.moveset and not item.moveset.attacks.is_empty() else item.attack_profile
+ var stroke:=item.opener()
  if stroke:
   result.stroke_stamina=stroke.stamina_cost; result.stroke_impact=stroke.impact; result.stroke_reach=stroke.reach
  return result
@@ -62,8 +62,9 @@ static func render(host: Node,current: EquipmentData,candidate: EquipmentData,co
   var notes: PackedStringArray=[]
   if current and current.moveset and candidate.moveset and current.moveset.weapon_type!=candidate.moveset.weapon_type:
    notes.append("武器类型：%s → %s；连段随武器改变，武技需满足新武器条件。"%[WeaponMoveset.TITLES.get(current.moveset.weapon_type,current.moveset.weapon_type),WeaponMoveset.TITLES.get(candidate.moveset.weapon_type,candidate.moveset.weapon_type)])
-  if candidate.attack_profile and not candidate.attack_profile.ammo_id.is_empty():
-   var ammo:=ItemCatalog.default_catalog().definition(candidate.attack_profile.ammo_id)
-   notes.append("所需弹药："+(ammo.display_name if ammo else candidate.attack_profile.ammo_id))
+  var opener:=candidate.opener()
+  if opener and not opener.ammo_id.is_empty():
+   var ammo:=ItemCatalog.default_catalog().definition(opener.ammo_id)
+   notes.append("所需弹药："+(ammo.display_name if ammo else opener.ammo_id))
   notes.append("涂层留在原武器上，换装不会转移。")
   box.add_child(FoundationWidgets.label("\n".join(notes),12,true))

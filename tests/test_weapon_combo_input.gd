@@ -34,6 +34,21 @@ func run() -> void:
 		var moves:=store.equipment_definition(str(store.equipped("player")[str(EquipmentData.SlotType.RIGHT_HAND)])).moveset
 		var before:=starts.size(); var arrows:=store.count("player","arrow")
 		await press()
+		if id=="river_bow":
+			check(actions.drawing_arrow() and actions.facing.x>.9,"Initial bow direction missed cursor")
+			await aim(actor.position+Vector2(0,150))
+			await frames(2)
+			check(actions.drawing_arrow() and actions.facing.y>.9,"Bow froze aim before release")
+			for tick in range(55):
+				if not actions.drawing_arrow(): break
+				await frames(1)
+			var shots:=game.region_root.get_children().filter(func(node):return node is WeaponArrow)
+			await aim(actor.position+Vector2(150,0))
+			check(shots.size()==1 and is_instance_valid(shots[0]) and shots[0].direction.y>.9 and actions.facing.y>.9,"Released arrow retargeted or ignored corrected aim")
+		elif id=="river_sabre":
+			await aim(actor.position+Vector2(0,150))
+			check(actions.facing.x>.9,"Melee turned after commitment")
+			await aim(actor.position+Vector2(150,0))
 		for index in range(moves.attacks.size()):
 			check(actions.mode=="attack" and actions.combo.current_index==index and starts.size()==before+index+1,"Real mouse did not select the expected stage: %s/%d"%[id,index])
 			check(starts.back().stroke_title==moves.attacks[index].title,"HUD/action facts disagree with the real stroke")
