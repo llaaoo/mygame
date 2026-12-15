@@ -55,7 +55,7 @@ func _draw() -> void:
 			_pipe(Vector2(intake.x,-840),Vector2(-1390,-840),WATER in state)
 			_pipe(Vector2(-1390,-840),Vector2(-1390,spout.y),WATER in state)
 			_pipe(Vector2(-1390,spout.y),spout,WATER in state)
-			_wheel(intake+Vector2(-86,-25),INTAKE in state)
+			_wheel(intake+Vector2(-118,-14),INTAKE in state)
 			_table(sites["demo.cistern.shift"])
 		"river_cistern_depths":
 			if not sites.has_all([GATE,NORTH,SOUTH]): return
@@ -70,7 +70,7 @@ func _draw() -> void:
 				_pipe(point,corner,id in state)
 				_pipe(corner,Vector2(corner.x,side*60),id in state)
 				_gauge(Vector2(corner.x,side*60),id in state)
-				_gauge(point+Vector2(-75,-32),id in state)
+				_gauge(point+Vector2(-102,-6),id in state)
 			_pipe(Vector2(1100,0),gate,WATER in state or LADDER in state)
 			_wheel(gate+Vector2(0,-108),WATER in state or LADDER in state)
 			_shaft()

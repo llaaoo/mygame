@@ -13,6 +13,7 @@ var _steps: Array[int] = []
 var _tones:=0
 var _held: Array[float] = []
 var _label: Label
+var _focused:=false
 var _bus: CombatEventBus
 var presentation: WorldObjectPresentation
 
@@ -135,27 +136,37 @@ func finish(method_id: String) -> bool:
 	if director: director.emit_cue(&"puzzle",global_position,"puzzle:"+spec.id)
 	return true
 
+func interaction_title() -> String:
+	if completed:
+		var result:="已解开" if spec.pickup_claim.is_empty() else "已取件" if part_taken else "可取件"
+		return spec.title+" · "+result
+	var count:=0
+	for step in _steps: count=maxi(count,step)
+	return spec.title+(" · 共鸣%d"%count if count>0 else "")
+
 func _refresh() -> void:
-	var count := 0
-	for step in _steps:
-		count = maxi(count, step)
-	var result := " · 已解开" if spec.pickup_claim.is_empty() else " · 已取件" if part_taken else " · 可取件"
-	_label.text = "[F] " + str(spec.title) + (result if completed else (" · 共鸣%d" % count if count > 0 else ""))
+	# The frontier HUD already owns the target name, key and completion status.
+	# Only the changing surface timer needs a separate in-world readout.
+	_label.text = "" if world_art else "["+InputBindings.label("interact")+"] "+interaction_title()
 	if not completed:
 		for i in range(spec.routes.size()):
 			var route := spec.routes[i]
 			if not route.required_surface.is_empty():
-				_label.text += "\n%s保持 %.1f / %.1f秒" % [SurfaceManager.surface_title(route.required_surface), _held[i], route.hold_seconds]
+				_label.text += ("" if _label.text.is_empty() else "\n")+"%s保持 %.1f / %.1f秒" % [SurfaceManager.surface_title(route.required_surface), _held[i], route.hold_seconds]
 	_update_focus()
 	queue_redraw()
 
 func _update_focus() -> void:
 	if not world_art: return
 	var player:=get_tree().get_first_node_in_group("player") as Player
-	_label.visible=is_instance_valid(player) and player.input_controller.interaction_target()==self
+	var near:=is_instance_valid(player) and player.input_controller.interaction_target()==self
+	if near!=_focused:
+		_focused=near
+		queue_redraw()
+	_label.visible=_focused and not _label.text.is_empty()
 
 func _draw() -> void:
-	if not completed and (not world_art or _label.visible):
+	if not completed and (not world_art or _focused):
 		for route in spec.routes:
 			if route.required_surface.is_empty(): continue
 			var corner := Vector2(SurfaceManager.cell_at(global_position + route.surface_offset)) * 64 - global_position
@@ -165,13 +176,13 @@ func _draw() -> void:
 		if presentation and presentation.has_body_art(): return
 		var tint:=GameUIStyle.SUCCESS if completed else GameUIStyle.GOLD
 		if spec.id=="river.north_beacon":
-			if _label.visible: draw_arc(Vector2.ZERO,38,0,TAU,32,tint,1,true)
+			if _focused: draw_arc(Vector2.ZERO,38,0,TAU,32,tint,1,true)
 			return
 		draw_rect(Rect2(-23,-14,46,34),Color("262f2e"))
 		draw_rect(Rect2(-23,-14,46,11),Color("6d7060"))
 		draw_line(Vector2(-17,5),Vector2(17,5),Color("a69772"),2)
 		draw_arc(Vector2(0,-5),10,0,TAU,24,tint,2,true)
-		if _label.visible: draw_arc(Vector2.ZERO,29,0,TAU,32,tint,1,true)
+		if _focused: draw_arc(Vector2.ZERO,29,0,TAU,32,tint,1,true)
 		return
 	var color := Color(0.4, 0.9, 0.65) if completed else Color(0.8, 0.6, 1.0)
 	draw_circle(Vector2.ZERO, 23, Color(color, 0.18))

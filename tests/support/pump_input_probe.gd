@@ -66,6 +66,8 @@ func chamber(restore: bool) -> void:
 	await repair(first)
 	var other:=game.catalog.fact(second)
 	check(other.title in game.ui.message.text,"First controller lost the other line: "+game.ui.message.text)
+	var control:=station(first) as SpellWorldObject
+	check(control and not control._label.visible and "已解开" in game.frontier_hud.interact.text,"Duplicate or missing controller feedback")
 	await capture("first")
 	if not failures.is_empty():return
 	await move_axis(KEY_W if restore else KEY_S,sign*859)
