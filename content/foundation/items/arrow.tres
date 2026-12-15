@@ -1,10 +1,12 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 [ext_resource type="Script" path="res://gameplay/inventory/data/item_data.gd" id="item"]
+[ext_resource type="Texture2D" path="res://content/art/original/wooden_arrow.svg" id="icon"]
 [resource]
 script = ExtResource("item")
 id = "arrow"
+icon = ExtResource("icon")
 display_name = "木杆箭"
-description = "弓攻击与弓武技每次消耗一支口袋中的箭。工作台用炭材、金属碎料制造。"
+description = "弓攻击与弓武技每次消耗一支口袋中的箭。未附魔时射空，可在射程尽头的空地找回。撞墙或击中目标的箭会损坏。工作台用炭材、金属碎料制造。"
 weight = 0.05
 stackable = true
 max_stack = 99

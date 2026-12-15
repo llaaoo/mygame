@@ -532,7 +532,8 @@ func advance(delta: float) -> void:
 			if not _release_committed and profile.projectile_speed>0 and not input_provider.is_valid() and _friendly_in_lane():
 				cancel("ally_crossed")
 				return
-			if not _commit_weapon_release(): cancel("source_changed"); action_refused.emit("武器、附魔或箭矢来源已改变，攻击取消。"); return
+			var receipt:=RefCounted.new() if not _release_committed and profile.ammo_id=="arrow" and not _enchantment and context.persistent and context.reward_eligible else null
+			if not _commit_weapon_release(receipt): cancel("source_changed"); action_refused.emit("武器、附魔或箭矢来源已改变，攻击取消。"); return
 			var active_delta:=maxf(0,minf(elapsed,profile.windup+profile.active)-maxf(old_elapsed,profile.windup))
 			if profile.step_distance>0: actor.move_and_collide(facing*profile.step_distance*active_delta/profile.active)
 			var after:=elapsed
@@ -540,7 +541,7 @@ func advance(delta: float) -> void:
 			if profile.projectile_speed>0:
 				if not _launched:
 					_launched=true
-					_launch_arrow()
+					_launch_arrow(receipt)
 			else: _scan_contacts()
 			elapsed=after
 		if remaining==0 and mode not in ["aim_item","spray"] and not (mode=="item" and context.item_actions.busy()):
@@ -594,16 +595,19 @@ func _friendly_in_lane() -> bool:
 	var peer:=body.get("actor_context") as ActorContext
 	return peer!=null and context.relations.attitude(context.id,peer.id)=="friendly"
 
-func _launch_arrow() -> void:
+func _launch_arrow(receipt: RefCounted) -> void:
 	var arrow:=WeaponArrow.new(); arrow.context=context; arrow.profile=profile; arrow.direction=facing; arrow.family=_family
 	arrow.damage=ActorCombatModel.weapon_damage(context.actor,profile)
+	arrow.receipt=receipt
+	arrow.generation=context.region.generation
+	arrow.launch_point=context.actor.global_position
 	arrow.enchantment=_enchantment; arrow.release_technique=_release_technique
 	if _enchantment: arrow.tags.append_array(_enchantment.tags)
 	context.region.root.add_child(arrow); arrow.global_position=context.actor.global_position
 
-func _commit_weapon_release() -> bool:
+func _commit_weapon_release(receipt: RefCounted=null) -> bool:
 	if _release_committed: return true
-	if not context.region.available() or not context.items.commit_weapon_release(context.id,attack_weapon_uid,_ammo_uid,_coating_state,_release_technique!=null,profile.ammo_id): return false
+	if not context.region.available() or not context.items.commit_weapon_release(context.id,attack_weapon_uid,_ammo_uid,_coating_state,_release_technique!=null,profile.ammo_id,receipt): return false
 	_release_committed=true; _ammo_uid=""
 	weapon_art.released(_family)
 	if context.facts: context.facts.publish("physical_action_released",context.id,{"family":_family,"weapon_uid":attack_weapon_uid,"motion":profile.motion})
@@ -668,7 +672,7 @@ func _scan_contacts() -> void:
 		if target: contact(target)
 func contact(target: Node2D) -> HitResult:
 	var rejected:=HitResult.new()
-	if mode!="attack" or elapsed<profile.windup or elapsed>profile.windup+profile.active or not is_instance_valid(target) or target==context.actor: return rejected
+	if mode!="attack" or profile.projectile_speed>0 or elapsed<profile.windup or elapsed>profile.windup+profile.active or not is_instance_valid(target) or target==context.actor: return rejected
 	if str(context.items.equipped(context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),""))!=attack_weapon_uid: return rejected
 	var offset:=target.global_position-context.actor.global_position
 	if offset.length()>profile.reach or not offset.is_zero_approx() and facing.dot(offset.normalized())<cos(deg_to_rad(profile.angle_degrees*.5)): return rejected
