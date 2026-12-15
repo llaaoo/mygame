@@ -3,6 +3,7 @@ extends RefCounted
 var game: CampaignGame
 signal save_failed(message: String)
 signal changed
+signal world_choice_committed(choice: ExplorationWorldChoiceData)
 var _save_dirty := false
 var _save_delay := 0.0
 
@@ -189,11 +190,26 @@ func claim_quest(quest: ExplorationQuestData, approach_id: String = "") -> bool:
 	changed.emit()
 	return true
 
+func world_event_reason(entry: ExplorationWorldEventData) -> String:
+	if not entry or game._switching or entry not in game.current_data.events or game.player.health_component.is_dead:
+		return "已经离开设备。"
+	if entry.irreversible:
+		var target:=game.player.input_controller.interaction_target(true) as ExplorationInteractable
+		if not target or target.get_parent()!=game.region_root or target.get_meta("world_event",null)!=entry:
+			return "请回到设备旁再决定。"
+		if game.player.field_work.is_busy(): return "请先结束手里的作业。"
+	var reason:=game.progress.condition_query.claims_reason(entry.required_claims)
+	if not reason.is_empty(): return reason
+	if game.has_hostiles_near(entry.pos): return "附近守卫仍在巡逻，先确保设备周围安全。"
+	return ""
+
 func choose_world_event(entry: ExplorationWorldEventData, choice: ExplorationWorldChoiceData) -> bool:
-	if entry not in game.current_data.events or choice not in entry.choices or game.has_hostiles_near(entry.pos):
-		return false
-	if not game.progress.condition_query.claims_satisfied(entry.required_claims): return false
-	if entry.irreversible and game.progress.claims.has(entry.id): return false
+	if not world_event_reason(entry).is_empty() or not choice or choice not in entry.choices: return false
+	if entry.irreversible:
+		if game.progress.claims.has(entry.id) or game.progress.choices.has(entry.id): return false
+		for option in entry.choices:
+			for id in option.grants_claims:
+				if game.progress.claims.has(id): return false
 	game.progress.choices[entry.id] = choice.id
 	for id in choice.grants_claims:
 		game.progress.claim(id, choice.title, choice.text, [], [])
@@ -202,6 +218,7 @@ func choose_world_event(entry: ExplorationWorldEventData, choice: ExplorationWor
 		for note in game.progress.journal:
 			if note.id == entry.id:
 				note.text = record
+	world_choice_committed.emit(choice)
 	_save_progress()
 	changed.emit()
 	return true

@@ -1,0 +1,78 @@
+extends "res://tests/support/pump_input_probe.gd"
+## Normal AI from a staged dry yard, no extra equipment or supplies.
+func run() -> void:
+	await begin("camp",Vector2(2800,1530))
+	check(not shaft() and not station(CACHE) and not station("demo.restored_water"),"Dry yard leaked a branch")
+	await capture("dry")
+	await examine("demo.wateryard.sign")
+	await move_axis(KEY_S,1644)
+	await move_axis(KEY_A,2318)
+	await travel_to(HALL)
+	if failures.is_empty(): await intake()
+	if failures.is_empty(): await chamber(true)
+	if failures.is_empty(): await retrace()
+	if failures.is_empty(): await reenter(true)
+	await finish()
+
+func intake() -> void:
+	check(game.active_enemies.size()==4 and game.active_enemies.all(func(e):return e.can_process()),"Intake AI missing")
+	await move_axis(KEY_W,-285)
+	await examine("demo.cistern.entry")
+	await move_axis(KEY_S,288)
+	await examine("demo.cistern.supply")
+	await move_axis(KEY_S,555)
+	await tap(KEY_F)
+	var work:=game.player.field_work
+	check(not work.methods.is_empty() and work.methods[0].id.begins_with("fill:dirty_water"),"Old spout already clean")
+	await tap(KEY_ESCAPE)
+	await move_axis(KEY_S,854)
+	await move_axis(KEY_D,1218)
+	await move_axis(KEY_W,810)
+	await tap(KEY_F)
+	await capture("shift")
+	check(game.stories.story_stage("pump_shifts")=="debate","Missing shift")
+	await click("记入日志，继续探索")
+	await move_axis(KEY_W,-653)
+	await repair("demo.cistern.intake")
+	check(count("metal_scrap")==1,"Intake did not consume scrap")
+	await capture("intake")
+	await move_axis(KEY_D,1317)
+	await move_axis(KEY_S,-617)
+	await travel_to(WELL)
+
+func retrace() -> void:
+	var before:=route_length
+	await move_axis(KEY_W,-857)
+	await move_axis(KEY_A,-1336)
+	await move_axis(KEY_S,-15)
+	await travel_to(HALL)
+	if not failures.is_empty(): return
+	await move_axis(KEY_D,1246)
+	await move_axis(KEY_S,852)
+	await move_axis(KEY_A,-1241)
+	await move_axis(KEY_W,589)
+	await tap(KEY_F)
+	var work:=game.player.field_work
+	check(not work.methods.is_empty() and work.methods[0].id.begins_with("fill:clean_water"),"Intake still dirty")
+	await tap(KEY_ESCAPE)
+	await move_axis(KEY_W,8)
+	await move_axis(KEY_A,-1336)
+	await travel_to("camp")
+	if not failures.is_empty(): return
+	await move_axis(KEY_D,2946)
+	await move_axis(KEY_W,1464)
+	print("PUMP restore gate to spout=",route_length-before)
+	check(not station(CACHE) and not shaft() and station("demo.restored_cook")!=null,"Restore branch pooled outcomes")
+	await capture("water")
+	await tap(KEY_F)
+	await tap(KEY_F)
+	await create_timer(1.9).timeout
+	check(count("clean_water")==4,"Spout did not fill waterskin")
+	await move_axis(KEY_D,3110)
+	await tap(KEY_F)
+	var fuel:=count("charcoal")
+	await tap(KEY_F)
+	await create_timer(3.45).timeout
+	check(count("grain")==0 and count("ration")==2 and count("charcoal")==fuel,"Hearth failed to bake or spent extra fuel")
+	await capture("bread")
+	print("PUMP restore water=",count("clean_water")," bread=",count("ration")," fuel=",count("charcoal")," hurt=",hurt," alarms=",alarms)

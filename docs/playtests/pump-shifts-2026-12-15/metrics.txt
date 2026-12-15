@@ -1,0 +1,21 @@
+pump_decision_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PASS pump journey
+pump_contain_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PUMP demo.cistern.lock gate distance=8470.00015258789 hurt=0 alarms=[] water=1 metal=1 cloth=0 fuel=1
+PUMP contain gate to box=1364.00006103516
+PUMP contain coin=12 metal=4 tonic=2 hurt=0 alarms=[]
+PASS pump journey
+pump_restore_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PUMP demo.cistern.cooler gate distance=15752.0001831055 hurt=0 alarms=[] water=1 metal=2 cloth=1 fuel=3
+PUMP restore gate to spout=10246.5000610352
+PUMP restore water=4 bread=2 fuel=3 hurt=0 alarms=[]
+PASS pump journey

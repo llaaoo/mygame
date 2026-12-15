@@ -13,6 +13,12 @@ func _init(owner_game: GrayriverGame) -> void: game=owner_game
 ## The original settlement and the actor's later fate are different facts.
 ## A loaded game can have a settlement without ever recording its method.
 func story_stage(thread: String) -> String:
+ if thread=="pump_shifts":
+  if game.progress.claims.has("demo.water_restored"): return "restore"
+  if game.progress.claims.has("demo.pressure_contained"): return "contain"
+  if game.progress.claims.has("demo.cistern.shift"): return "debate"
+  if game.progress.claims.has("demo.bell.receipt") or game.progress.claims.has("demo.cistern.entry") or game.progress.claims.has("demo.wateryard.sign"): return "lead"
+  return ""
  if thread=="mine_supply":
   if not game.progress.claims.has("river.mine_settled"): return "lead"
   var receipt: Variant=game.progress.choices.get("river.mine_settled","")

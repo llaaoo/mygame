@@ -74,6 +74,7 @@ func run() -> void:
   check(game.current_data.exits.any(func(e): return e.claims_satisfied(game.progress)),"No consumable-free retreat from "+row[0])
  # The final choice cannot be changed for a second consequence/reward.
  var event: ExplorationWorldEventData=game.current_data.events[0]
+ game.player.position=event.pos
  check(game.progress_service.choose_world_event(event,event.choices[1]),"Final choice refused")
  check(not game.progress_service.choose_world_event(event,event.choices[0]) and game.progress.claims.has("demo.pressure_contained") and not game.progress.claims.has("demo.water_restored"),"Mutually exclusive outcomes duplicated")
  # Full water capacity keeps reward remainder in a real source with stable UID.
@@ -101,6 +102,7 @@ func run() -> void:
  check(game.progress_service.claim_quest(finale),"Earned final report refused")
  await frames()
  check(game.progress.claims.has("demo.ending_seen") and is_instance_valid(game.ui.modal),"Final report did not display persistent ending")
+ check(game.progress.journal.any(func(record):return record.id=="demo.ending_seen" and "井梯" in record.title),"Containment falsely reported restored water")
  game.ui.close_modal(); game._save_progress(); await fixture.close(); game=await fixture.boot(true)
  check(game.progress.claims.has("demo.ending_seen") and not game.progress_service.claim_quest(finale),"Ending/reward replayed after reentry")
  await fixture.close()
@@ -111,6 +113,7 @@ func run() -> void:
  await fixture.travel("river_cistern_depths"); clear_fixture()
  event=game.current_data.events[0]
  for id in event.required_claims: game.progress.claims[id]=true
+ game.player.position=event.pos
  check(game.progress_service.choose_world_event(event,event.choices[0]),"Restore branch refused")
  check(not game.current_data.exits[-1].claims_satisfied(game.progress),"Restore branch also received shortcut")
  await fixture.travel("camp")

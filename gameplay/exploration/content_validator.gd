@@ -360,6 +360,9 @@ func validate(catalog: ExplorationContentCatalog) -> Array[String]:
 	# All claims must be collected before checking cross-region exit references.
 	var return_points: Array[Vector2] = []
 	for region in catalog.chapter.regions:
+		for collection in [region.spell_objects,region.survival_stations,region.events,region.exits]:
+			for site in collection:
+				if catalog.conflicting_choices(site.required_claims): _fail(site,"Mutually exclusive prerequisites: "+site.title)
 		for station in region.survival_stations:
 			for id in station.required_claims:
 				if not completion_claims.has(id): _fail(station, "required_claims: unknown facility marker " + id)

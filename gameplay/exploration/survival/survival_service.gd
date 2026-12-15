@@ -166,7 +166,7 @@ func mount(spec: SurvivalStationData) -> void:
 	node.set_meta("survival_station", spec)
 	if spec.kind=="forage": node.harvest_ready_query=harvest_ready.bind(spec.id)
 	node.callback = inspect.bind(node, spec)
-	if spec.kind == "cook":
+	if spec.kind == "cook" and not spec.lit:
 		var marker := Label.new()
 		marker.name = "FuelHint"
 		marker.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -174,8 +174,7 @@ func mount(spec: SurvivalStationData) -> void:
 		marker.position = spec.heat_offset + Vector2(-70, -30)
 		marker.add_theme_font_size_override("font_size", 11)
 		node.add_child(marker)
-		if not spec.lit:
-			SurfaceManager.instance.apply_area(node.global_position + spec.heat_offset, 0, [], "伙房干柴", "oiled", 3600)
+		SurfaceManager.instance.apply_area(node.global_position + spec.heat_offset, 0, [], "伙房干柴", "oiled", 3600)
 
 func mount_rest(node: ExplorationInteractable) -> void:
 	node.set_meta("survival_rest", true)

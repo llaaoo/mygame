@@ -162,6 +162,42 @@ title = "最近还收旧料吗？"
 response = "收。运料车翻在断桥西边，索砾还在等那批货。先去找夹在车辙旁的运料单。要拆自己的甲，先留下身上穿的那件。"
 category = "河谷见闻"
 
+[sub_resource type="Resource" id="pump_lead"]
+script = ExtResource("topic")
+id = "pump_lead"
+title = "东岸井口怎么封住了？"
+response = "「套管裂了，只剩一截铜。先去进水大厅东南找麦生的交接簿，别急着替他动总闸。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "lead"
+
+[sub_resource type="Resource" id="pump_debate"]
+script = ExtResource("topic")
+id = "pump_debate"
+title = "麦生想留下井梯。"
+response = "「葵倒下那天，他把担架竖起来才穿过外廊的弯。把压力封在井下，往后从水场就能直下去。代价是那口灶永远冷着。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "debate"
+
+[sub_resource type="Resource" id="pump_restore"]
+script = ExtResource("topic")
+id = "pump_restore"
+title = "铜套接进了送水管。"
+response = "「那口井再下不得人了，维护箱里的工具也算沉了底。下回走西梯，去进水大厅西墙接壶清水再走。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "restore"
+
+[sub_resource type="Resource" id="pump_contain"]
+script = ExtResource("topic")
+id = "pump_contain"
+title = "竖井通了。"
+response = "「下回带人走水场东南的梯子，能绕开进水大厅。西北那口维护箱归夜班，若还没取走，里头的碎料够补几处缺口。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "contain"
+
 [resource]
 script = ExtResource("profile")
 actor_id = "river.merchant"
@@ -173,4 +209,4 @@ work_position = Vector2(-3280, 2200)
 rest_position = Vector2(-4090, 2670)
 greeting = "先看看要修的是哪件。柜台里的货都是我实有的；你卖来的材料，也会成为排产的原料。"
 familiar_greeting = "是你啊，进来看看新收的货。熟客买货少收一些，店里的余钱和货物仍然有限。"
-topics = [SubResource("ore_ledger"), SubResource("ore_recovered"), SubResource("ore_empty"), SubResource("ore_closed"), SubResource("late_cart"), SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted")]
+topics = [SubResource("ore_ledger"), SubResource("ore_recovered"), SubResource("ore_empty"), SubResource("ore_closed"), SubResource("late_cart"), SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted"), SubResource("pump_lead"), SubResource("pump_debate"), SubResource("pump_restore"), SubResource("pump_contain")]

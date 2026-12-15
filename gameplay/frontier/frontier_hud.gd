@@ -90,9 +90,9 @@ func _process(delta: float) -> void:
 	var fighting:=physical.mode in ["attack","dodge","stagger"] or physical.guarding or physical.counter_remaining>0
 	interact.get_parent().visible=not game.player.ui_blocked and not fighting and is_instance_valid(target) and not game.player.health_component.is_dead and not get_tree().paused and not selecting and game.player.casting.aimed_source().is_empty() and not game.player.skill_manager.combinations.is_busy()
 	if is_instance_valid(target):
-		var title: String=target.title if "title" in target else target.enemy_name if target is Enemy else target.spec.title if target is SpellWorldObject else "调查"
+		var title: String=target.title if "title" in target else target.enemy_name if target is Enemy else target.interaction_title() if target is SpellWorldObject else "调查"
 		interact.text=InputBindings.label("interact")+"  "+title
-		interact.tooltip_text="点击与"+InputBindings.label("interact")+"交互相同；须在目标附近"
+		interact.tooltip_text=title+" · 点击与"+InputBindings.label("interact")+"交互相同；须在目标附近"
 		_layout_prompt()
 func _layout_prompt() -> void:
 	var prompt:=interact.get_parent() as Control

@@ -5,12 +5,18 @@ var regions: Dictionary = {}
 var actions: Dictionary = {}
 var spell_rules: Dictionary = {}
 var equipment: Dictionary = {}
+var _choice_claims: Dictionary = {}
 
 func _init(definition: ExplorationChapterData = null) -> void:
 	chapter = definition if definition else load("res://content/exploration/chapter.tres") as ExplorationChapterData
 	for region in chapter.regions:
 		if region:
 			regions[region.id] = region
+			for event in region.events:
+				if not event or not event.irreversible: continue
+				for option in event.choices:
+					if option:
+						for key in option.grants_claims: _choice_claims[key]=[event.id,option.id]
 	for action in chapter.actions:
 		if action:
 			actions[action.get_id()] = action
@@ -20,6 +26,22 @@ func _init(definition: ExplorationChapterData = null) -> void:
 	for item in chapter.equipment:
 		if item:
 			equipment[item.id] = item
+
+## Locked mechanisms remain discoverable. A mutually exclusive outcome is
+## physically absent until the player commits to that branch.
+func branch_present(required: PackedStringArray, progress: ExplorationProgress) -> bool:
+	for key in required:
+		if _choice_claims.has(key) and not progress.claims.has(key): return false
+	return true
+
+func conflicting_choices(required: PackedStringArray) -> bool:
+	var selected: Dictionary={}
+	for key in required:
+		if not _choice_claims.has(key): continue
+		var pair: Array=_choice_claims[key]
+		if selected.has(pair[0]) and selected[pair[0]]!=pair[1]: return true
+		selected[pair[0]]=pair[1]
+	return false
 
 func fact(id: String) -> Dictionary:
 	# Definitions remain the source of names, locations and prerequisites.
