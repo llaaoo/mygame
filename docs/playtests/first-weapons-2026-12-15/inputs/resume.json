@@ -1,0 +1,14 @@
+[
+  {
+    "label": "开始河谷旅程",
+    "op": "click"
+  },
+  {
+    "capture": "technique",
+    "op": "technique_inspect",
+    "technique": "spear_thrust"
+  },
+  {
+    "op": "quit"
+  }
+]

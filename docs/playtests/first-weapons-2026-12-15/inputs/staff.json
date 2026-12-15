@@ -1,0 +1,126 @@
+[
+  {
+    "label": "开始河谷旅程",
+    "op": "click"
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "capture": "tabs",
+    "label": "交易与整修",
+    "op": "click"
+  },
+  {
+    "capture": "issue",
+    "label": "旧械换领",
+    "op": "click"
+  },
+  {
+    "capture": "confirm",
+    "label": "查看炭芯法杖",
+    "op": "click"
+  },
+  {
+    "capture": "issued",
+    "label": "确认换领并穿戴",
+    "op": "click"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3400.0,
+      1260.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "label": "记入日志，继续探索",
+    "op": "click"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3500.0,
+      900.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3500.0,
+      0.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3260.0,
+      -780.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3350.0,
+      -1200.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "capture": "camp",
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "label": "记入日志，继续探索",
+    "op": "click"
+  },
+  {
+    "capture": "camp-safety",
+    "op": "wait",
+    "seconds": 3.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3060.0,
+      -1200.0
+    ],
+    "tolerance": 12.0
+  },
+  {
+    "capture": "hunt",
+    "label": "hunt",
+    "op": "save"
+  },
+  {
+    "op": "duel",
+    "style": "chain",
+    "target": "river.enemy.camp.forest.3"
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "op": "wait",
+    "seconds": 6.0
+  },
+  {
+    "capture": "end",
+    "label": "result",
+    "op": "save"
+  },
+  {
+    "op": "quit"
+  }
+]
