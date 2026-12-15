@@ -81,7 +81,7 @@ godot --path . res://demos/presentation_lab.tscn
 
 ## 资产与后续美术
 
-复用已保存许可和原始散列的Shade/Puny Characters、Kenney Tiny Town与项目UI素材；没有新增不明来源的网络资源。采集摆动、光照、波纹和粒子预制体为项目原生表现；新增4个短WAV为原创确定性合成，CC0，可商业使用，见[声音来源与散列](../content/presentation/sounds/SOURCE_NOTICE.md)。这些声音是集成样本，未冒充环境录音、音乐或完整拟音库。
+复用已保存许可和原始散列的Shade/Puny Characters、Kenney Tiny Town与项目UI素材；没有新增不明来源的网络资源。采集摆动、光照、波纹和粒子预制体为项目原生表现；最初的 4 个短 WAV 和遗钟墓新增的 3 个钟音均为原创确定性合成，按 CC0 授权，可商业使用，见[声音来源与散列](../content/presentation/sounds/SOURCE_NOTICE.md)。这些声音是集成样本，未冒充环境录音、音乐或完整拟音库。
 
 后续可在上述资源边界补充开箱/门/升降机构帧、采集与制造身体动作、区域环境音与音乐、独立装备美术、骨骼混合和镜头叙事。现有基座支持接入；当前没有宣称已制作所有专用动画、复杂过场导演、天气玩法或完整音频混音工程。完整美术库与目标设备profile仍需逐步制作和验收。
 

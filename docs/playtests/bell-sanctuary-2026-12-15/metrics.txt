@@ -1,0 +1,6 @@
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+BELL hall distance=11231.0002441406 hp=100 alarms=[] water=4
+BELL chord distance=16175.5002746582 hp=100 alarms=[] coin=8 powder=1
+PASS sanctuary: live movement, unawakened supplies, clean water, cots, silent tuning, wrong note, reentry

@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "revision": "542ea81aa78eb689d06584bce07a43b0c3302007",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 180.0,
+  "requested": [
+    "content",
+    "maps",
+    "content_preflight",
+    "grayriver_routes",
+    "grayriver_demo",
+    "world_feedback",
+    "world_depth_territory",
+    "bell_sanctuary",
+    "bell_sanctuary_input",
+    "watch_signal_input",
+    "presentation_system",
+    "field_outpost",
+    "survival_world",
+    "survival_rest",
+    "element_world",
+    "field_work",
+    "grayriver_content",
+    "visual_interface",
+    "ui_vertical_input",
+    "playtest_iteration",
+    "input_bindings",
+    "controls_workflow",
+    "keyboard_casting",
+    "unified_quickslots"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.554,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.527,
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.637,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_routes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.332,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_demo",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 30.05,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.871,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_territory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.083,
+      "diagnostic": []
+    },
+    {
+      "name": "world_feedback",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.698,
+      "diagnostic": []
+    },
+    {
+      "name": "presentation_system",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.882,
+      "diagnostic": []
+    },
+    {
+      "name": "field_outpost",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.373,
+      "diagnostic": []
+    },
+    {
+      "name": "bell_sanctuary",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.412,
+      "diagnostic": []
+    },
+    {
+      "name": "survival_world",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.975,
+      "diagnostic": []
+    },
+    {
+      "name": "survival_rest",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.771,
+      "diagnostic": []
+    },
+    {
+      "name": "element_world",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 4.58,
+      "diagnostic": []
+    },
+    {
+      "name": "playtest_iteration",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.433,
+      "diagnostic": []
+    },
+    {
+      "name": "bell_sanctuary_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 90.766,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_signal_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 76.828,
+      "diagnostic": []
+    },
+    {
+      "name": "field_work",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 4.478,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.258,
+      "diagnostic": []
+    },
+    {
+      "name": "visual_interface",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.201,
+      "diagnostic": []
+    },
+    {
+      "name": "ui_vertical_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 32.462,
+      "diagnostic": []
+    },
+    {
+      "name": "input_bindings",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 0.367,
+      "diagnostic": []
+    },
+    {
+      "name": "controls_workflow",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.815,
+      "diagnostic": []
+    },
+    {
+      "name": "keyboard_casting",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.938,
+      "diagnostic": []
+    },
+    {
+      "name": "unified_quickslots",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 32.256,
+      "diagnostic": []
+    }
+  ]
+}
