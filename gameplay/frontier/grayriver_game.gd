@@ -313,10 +313,10 @@ func _service_feedback(fact: Dictionary) -> void:
 	if not definition: return
 	var title:=player.skill_manager.combinations.supplies.title(definition.recipe.output_id)
 	var producer:=session.conversations.catalog.profile(definition.actor_id)
-	var text:="%s已制成%s ×%d · 返回整修铺购买。"%[producer.character.title if producer else "店家",title,definition.recipe.output_count]
+	var text:="%s已制成%s ×%d · 返回整修铺购买。"%[producer.character.title if producer else "店家",title,definition.output_count()]
 	var suffix:="货品属于店家；价格和余量以实际库存为准。"
 	if session.producer_reason(definition.actor_id)=="producer_dead":
-		text="本批%s ×%d已完成并留在生产者遗骸中；未完成的排产已经终止。"%[title,definition.recipe.output_count]
+		text="本批%s ×%d已完成并留在生产者遗骸中；未完成的排产已经终止。"%[title,definition.output_count()]
 		suffix="可搜刮实际遗骸，物品不会转移到另一商人。"
 	progress_service.record_service_result("service.production."+definition.id,"本批完工："+title,WorldTime.instance.stamp()+"\n"+text+suffix)
 	ui.queue_notice(text)

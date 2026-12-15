@@ -70,7 +70,21 @@ func run() -> void:
 	for note in legacy.regions.camp.discoveries:
 		if note.id=="material_handbook": inherited=note
 	var handbook:=catalog.fact("river.handbook").definition as ExplorationDiscoveryData
-	check(inherited!=null and handbook.materials==inherited.materials and handbook.actions.has("water_call"),"Validated template assembly changed existing inherited materials or knowledge")
+	check(inherited!=null and inherited.materials.crystal==6 and handbook.actions.has("water_call"),"Template source was mutated or lost inherited knowledge")
+	var lake:=catalog.fact("river.frost").definition as ExplorationDiscoveryData
+	var mine:=catalog.fact("river.storm").definition as ExplorationDiscoveryData
+	var total:=handbook.materials.duplicate()
+	for note in [lake,mine]:
+		for key in note.materials: total[key]=total.get(key,0)+note.materials[key]
+	var budget:=inherited.materials.duplicate()
+	budget.crystal+=3
+	budget.storm_dust+=3
+	check(total==budget and handbook.materials.crystal==1 and not handbook.materials.has("frost_salt"),"Chapter overrides changed the material budget or bypassed early scarcity")
+	var plain:=original.duplicate(true)
+	for note in plain.regions[0].notes:
+		if note.id=="river.handbook": note.erase("materials")
+	var unmodified:=ExplorationContentCatalog.new(GrayriverDefinition.build_from_data(plain))
+	check(unmodified.fact("river.handbook").definition.materials==inherited.materials,"Missing chapter override no longer inherits the original recipe samples")
 	var public_build:=GrayriverDefinition.build()
 	check(not public_build.has_meta("preflight_errors") and public_build.regions.size()==chapter.regions.size(),"File-based builder differs from validated in-memory assembly")
 	# The editor's current-cell entry must preserve catalog errors before it

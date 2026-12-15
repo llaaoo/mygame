@@ -38,8 +38,7 @@ func run() -> void:
 	check(martial.snapshot() == before_knowledge, "Reading either route granted martial knowledge")
 	for id in before_equipment:
 		check(store.count("player", id) == before_equipment[id], "Reading route hints granted equipment or money: " + str(id))
-	# The handbook retains its existing inherited material reward; this check
-	# isolates equipment/money/knowledge rather than deleting that original budget.
+	# The chapter supplies a starter sample. Its distribution is checked by content_preflight.
 	var slots := game.player.skill_manager.shortcuts.snapshot()
 	var offer := TrainingCatalog.default_catalog().offer("blade_breaker")
 	check(offer != null and offer.costs == {"coin": 8} and offer.requirements.is_empty(), "Optional first blade course changed its existing price or added a route gate")

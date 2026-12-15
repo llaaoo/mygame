@@ -13,6 +13,10 @@ func _init(owner_game: GrayriverGame) -> void: game=owner_game
 ## The original settlement and the actor's later fate are different facts.
 ## A loaded game can have a settlement without ever recording its method.
 func story_stage(thread: String) -> String:
+ if thread=="mine_supply":
+  if not game.progress.claims.has("river.mine_settled"): return "lead"
+  var receipt: Variant=game.progress.choices.get("river.mine_settled","")
+  return receipt if receipt in ["recovered","empty"] else "closed"
  if thread!="road_grain": return ""
  var progress:=game.progress
  var settled:=progress.claims.has(BRIDGE)
@@ -94,7 +98,7 @@ func inspect(enemy: Enemy) -> bool:
  match person.key:
   "bridge": text=_keeper_dialogue(enemy,settled)
   "mine":
-   text="芮克承认欠货，交易仍只取自他的剩余行囊。" if settled else "芮克守着导电晶石。「欠货账我认。拿账来，有剩的就交一枚。另换一枚要两份烤饼。装备是我自己的，不在货单里。」"
+   text="「账上的事清了。还有余砂的话，两份烤饼换一袋。」" if settled else "芮克攥着袋口。「拿矿工的账来，有剩的我就还一袋晶砂。另一袋是我的工钱，两份烤饼换。矛和甲不在货单里。」"
   "veteran":
    text="赫铎不再执行封锁令，其他守卫和领主仍需你亲自处理。" if settled else "赫铎仍在执行多年前的封锁令。「没有名册，我不能认你。带来档案窖名册，我会卸下岗哨责任。若你坚持动手，等我无力再战时，我也会认输。」"
  text+="\n\n当前穿戴与剩余物资：\n"
@@ -111,7 +115,7 @@ func inspect(enemy: Enemy) -> bool:
    "veteran":
     buttons.append({"title":"出示档案窖名册","disabled":not game.progress.claims.has("river.dossier"),"callback":act.bind(enemy,"evidence")})
     buttons.append({"title":"接受认输，停止交战","disabled":enemy.health_component.hp>enemy.health_component.max_hp*.35,"callback":act.bind(enemy,"surrender")})
- if person.key=="mine": buttons.append({"title":"两份烤饼换一枚剩余晶石","disabled":game.survival.supplies.count("ration")<2 or carried.materials.get("crystal",0)<1,"callback":act.bind(enemy,"trade")})
+ if person.key=="mine": buttons.append({"title":"两份烤饼换一份晶砂","disabled":not game.survival.supplies.can_pay({"ration":2}) or not enemy.skill_manager.combinations.supplies.can_pay({"crystal":1}),"callback":act.bind(enemy,"trade")})
  buttons.append({"title":"离开","callback":game.ui.close_modal})
  if enemy.story_truce: buttons.append({"title":"结束停战，准备交战","callback":act.bind(enemy,"fight")})
  game.ui.show_panel(enemy.enemy_name+" · 交涉",text,buttons)
@@ -172,6 +176,9 @@ func act(enemy: Enemy, method: String) -> bool:
    game.progress.choices[BRIDGE]=method
    record="洛恩收下你的一份烤饼，答应放行。" if method=="food" else "洛恩看过运料单上的押记，答应放行。你保留了运料单。"
    record+=" 灰苇客栈的苇娘一直在等消息。"
+  elif person.key=="mine":
+   game.progress.choices[person.claim]="empty" if reward.is_empty() else "recovered"
+   record="芮克认了账，袋里已没有晶砂可交。" if reward.is_empty() else "芮克按账交出一份晶砂。可自留修复承梁，或到萨芙的整修铺查看霜盐用料。"
   game.progress.claim(person.claim,person.title,record,[],[])
   enemy.story_truce=true
   enemy._revenge_target=null

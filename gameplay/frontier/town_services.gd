@@ -15,6 +15,7 @@ var _selling := true
 var _selected_uid := ""
 var _trade_quantity: SpinBox
 var _quantity_value := 1
+var _quoted_revisions: Array[int]=[]
 func service_title(owner_id: String,fallback: String) -> String:
 	var profile:=game.session.conversations.catalog.profile(owner_id)
 	return profile.character.title if profile else fallback
@@ -56,7 +57,7 @@ func total_price(uid: String,buying: bool,quantity: int) -> int:
 	if not item or quantity<1:return 0
 	var rule: Dictionary=market.demand.get(item.definition_id,{}) if market else {}
 	if buying or rule.is_empty():return base*quantity
-	var wanted:=clampi(int(rule.target)-game.session.inventory.count(market.actor_id,item.definition_id),0,quantity)
+	var wanted:=clampi(int(rule.target)-game.session.inventory.clean_count(market.actor_id,item.definition_id),0,quantity)
 	return base*quantity+wanted*int(rule.premium)
 func price(uid: String,buying: bool) -> int:return total_price(uid,buying,1)
 func affordable(uid: String,buying: bool,quantity: int,funds: int) -> int:
@@ -71,7 +72,9 @@ func transact(uid: String,selling: bool,quantity := 1) -> OperationResult:
 	var store:=game.session.inventory
 	var item:=store.item(uid)
 	if not item or item.definition_id=="coin": return OperationResult.reject("不可交易")
-	return store.trade_instance(market.actor_id if selling else "player","player" if selling else market.actor_id,uid,quantity,total_price(uid,not selling,quantity))
+	var result:=store.trade_instance(market.actor_id if selling else "player","player" if selling else market.actor_id,uid,quantity,total_price(uid,not selling,quantity))
+	if result.accepted and market.production_services: game.session.production.advance()
+	return result
 func preview_trade(uid: String,selling: bool,quantity: int) -> OperationResult:
 	if not reason().is_empty(): return OperationResult.reject(reason())
 	var store:=game.session.inventory
@@ -86,7 +89,7 @@ func _item_button(text: String,action: Callable,operation: String,uid: String,di
 	button.set_meta("actor_id",market.actor_id)
 	button.set_meta("item_uid",uid)
 	return button
-func show(selling := true) -> void:
+func show(selling := true,filter_id := "",order_id := "") -> void:
 	if not reason().is_empty(): game.ui.notify(reason()); return
 	_selling=selling
 	_selected_uid=""; _quantity_value=1
@@ -100,14 +103,44 @@ func show(selling := true) -> void:
 		tab.set_meta("actor_id",market.actor_id)
 		tab.set_meta("trade_mode","sell" if selling_tab else "buy")
 		_screen.tabs.add_child(tab)
-	if market.production_services: _screen.tabs.add_child(W.button("店内排产",show_production))
+	if market.production_services: _screen.tabs.add_child(W.button("店内排产",show_production.bind(order_id)))
+	if not filter_id.is_empty(): _screen.search.text=game.session.inventory.definitions[filter_id].display_name
 	_screen.search.text_changed.connect(func(query: String): _rows(query))
 	var hint:=W.label(("交易库存有限；装备先卸下再整修。整修保留同一件实物，涂层不会重置。" if market.equipment_services else "交易库存和店家钱袋有限；此店不提供拆解、强化或排产。")+(" 熟客购买减价10%，出售原价。" if game.session.relations.disposition(market.actor_id,"player")>=10 else " 与店主交谈、履行委托可获得熟客买价。"),12,true)
 	hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_screen.footer.add_child(hint)
+	var timer:=Timer.new()
+	timer.wait_time=.25
+	timer.autostart=true
+	_screen.add_child(timer)
+	timer.timeout.connect(_refresh_quote.bind(_screen))
 	game.ui.show_view(service_title(market.actor_id,"整修铺"),_screen)
-	_rows("")
+	_rows(_screen.search.text)
+func _revisions() -> Array[int]:
+	var store:=game.session.inventory
+	var result: Array[int]=[]
+	for owner in ["player",market.actor_id]:
+		for suffix in [".pack",".pocket",".gear"]:
+			result.append(store.container_revision(owner+suffix))
+	return result
+
+func _refresh_quote(view: ExpeditionScreen) -> void:
+	if view!=_screen or _quoted_revisions==_revisions(): return
+	var focus:=view.get_viewport().gui_get_focus_owner()
+	var action:=str(focus.get_meta("ui_action","")) if focus else ""
+	var uid:=str(focus.get_meta("item_uid","")) if focus else ""
+	var editing:=is_instance_valid(_trade_quantity) and focus==_trade_quantity.get_line_edit()
+	_rows(view.search.text)
+	if editing and is_instance_valid(_trade_quantity): _trade_quantity.get_line_edit().grab_focus()
+	elif not action.is_empty() and not uid.is_empty():
+		for button in view.find_children("*","Button",true,false):
+			if button.get_meta("ui_action","")==action and button.get_meta("item_uid","")==uid and not button.disabled:
+				button.grab_focus()
+				break
+
 func _rows(query: String) -> void:
+	_quoted_revisions=_revisions()
+	_trade_quantity=null
 	W.clear(_screen.rows); W.clear(_screen.detail)
 	var store:=game.session.inventory
 	_screen.status.text="随身河谷币 %d · 店家河谷币 %d · 金属碎料 %d"%[store.count("player","coin"),store.count(market.actor_id,"coin"),store.count("player","metal_scrap")]
@@ -138,7 +171,7 @@ func _detail(uid: String) -> void:
 	_screen.detail.add_child(W.label(data.description+"\n"+store.state_text(uid),14,true))
 	if _selling and market.demand.has(item.definition_id):
 		var demand: Dictionary=market.demand[item.definition_id]
-		_screen.detail.add_child(W.label("店内需求：目标%d，当前%d；缺额内每件额外%d币，整叠按缺额分段计价。"%[demand.target,store.count(market.actor_id,item.definition_id),demand.premium],14,true))
+		_screen.detail.add_child(W.label("店内需求：目标%d，当前%d；缺额内每件额外%d币，整叠按缺额分段计价。"%[demand.target,store.clean_count(market.actor_id,item.definition_id),demand.premium],14,true))
 	var worn:=_selling and store.locate(uid)=="player.gear"
 	if worn:
 		_screen.detail.add_child(W.label("这件装备仍在身上。先卸下，属性变化和背包空间按正常换装规则检查。",14,true))
@@ -192,6 +225,10 @@ func _refit(uid: String,path: String) -> void:
 	if result.accepted:game._save_progress()
 	_rows(_screen.search.text)
 func _request(method: String,uid: String) -> void:
+	if _quoted_revisions!=_revisions():
+		_refresh_quote(_screen)
+		game.ui.notify("货品或钱袋已有变化，请核对新报价。")
+		return
 	var focused:=_screen.get_viewport().gui_get_focus_owner()
 	var focus_text: String=focused.text if focused is Button else ""
 	var item:=game.session.inventory.item(uid)
@@ -255,53 +292,25 @@ func _requirements_hint(offer: LearningOffer) -> String:
 	if not refused.is_empty() and refused!="已学会": parts.append(refused)
 	return "\n"+"；".join(parts) if not parts.is_empty() else ""
 
-func show_production() -> void:
+func show_production(focus_id := "") -> void:
 	if not market or not market.production_services: return
 	if not reason().is_empty(): game.ui.notify(reason()); return
 	game.session.production.advance()
-	var screen:=preload("res://gameplay/foundation/ui/expedition_screen.tscn").instantiate() as ExpeditionScreen
-	screen.get_node("Navigation/Caption").text="店内排产"
-	screen.search.placeholder_text="搜索配方或原料…"
-	screen.status.text="原料与成品属于店家 · 可出售采集材料供货，再购买成品"
-	screen.footer.add_child(W.button("回到整修铺",show.bind(false)))
-	var live_rows: Array[Dictionary]=[]
-	for definition in game.session.production.catalog.entries:
-		if definition.actor_id!=market.actor_id: continue
-		var title:=game.player.skill_manager.combinations.supplies.title(definition.recipe.output_id)
-		var card:=W.card(screen.rows,title+" ×%d"%definition.recipe.output_count,"每批%.0f小时"%definition.work_hours)
-		var input_label:=W.label("",14,true); card.add_child(input_label)
-		var label:=W.label("",14,true); card.add_child(label)
-		var button:=W.button("",Callable()); card.add_child(button)
-		button.pressed.connect(func(): _production_request(definition.id,bool(button.get_meta("cancel_order",false))))
-		var row: Dictionary={"id":definition.id,"title":title,"label":label,"button":button,"inputs":input_label,"host":card.get_parent(),"search":title+game.player.skill_manager.combinations.supplies.describe_cost(definition.recipe.inputs)}
-		live_rows.append(row); _refresh_production_row(row)
-	screen.search.text_changed.connect(func(query: String):
-		for row in live_rows: row.host.visible=query.is_empty() or str(row.search).contains(query))
-	var timer:=Timer.new(); timer.wait_time=1; timer.autostart=true; screen.add_child(timer)
-	timer.timeout.connect(func():
-		for row in live_rows: _refresh_production_row(row))
-	screen.detail.add_child(W.label("排产不预扣原料、不预留货品。工期完成时检查店内库存并加工；缺料或满库会等候，恢复后重新计工期。停止不会扣原料；已完成成品留在店内。休息推进工期，离线不推进，不会补满货物或生成河谷币。",14,true))
-	game.ui.show_view(service_title(market.actor_id,"整修铺")+" · 店内排产",screen)
-func _refresh_production_row(row: Dictionary) -> void:
-	var state:=game.session.production.status(row.id)
-	var definition:=game.session.production.catalog.definition(row.id)
-	var inputs: PackedStringArray=[]
-	for key in definition.recipe.inputs:
-		inputs.append("%s ×%d（店存%d）"%[game.player.skill_manager.combinations.supplies.title(key),definition.recipe.inputs[key],game.session.inventory.count(definition.actor_id,key)])
-	row.inputs.text="原料："+" · ".join(inputs)
-	var detail: String="未排产"
-	if state.scheduled:
-		detail="等候原料/库容；恢复后重新计工期" if state.blocked else "剩余%.1f小时 · %d批"%[state.remaining*WorldTime.instance.time_scale/3600.0,state.batches]
-	if not str(state.reason).is_empty(): detail+=" · "+str({"materials":"缺少配方原料","capacity":"成品库容不足","producer_dead":"生产者已死亡，排产终止"}.get(state.reason,state.reason))
-	row.label.text="店存%d · "%state.stock+detail
-	row.button.text="停止排产" if state.scheduled else "安排一批 · "+str(row.title)
-	row.button.set_meta("cancel_order",state.scheduled)
-	row.button.disabled=state.reason=="producer_dead"
-func _production_request(id: String,cancel_order: bool) -> void:
+	var screen:=preload("res://gameplay/frontier/workshop_screen.gd").new()
+	var view:=screen.build(self,focus_id)
+	game.ui.show_view(service_title(market.actor_id,"整修铺")+" · 店内排产",view)
+
+func production_request(id: String,cancel_order: bool) -> void:
+	if not market or not market.production_services: return
 	if not reason().is_empty(): game.ui.notify(reason()); return
-	if cancel_order: game.session.production.cancel(id)
+	var production:=game.session.production
+	var definition:=production.catalog.definition(id)
+	if not definition or definition.actor_id!=market.actor_id: return
+	if cancel_order:
+		if not production.cancel(id): return
+		game.ui.notify("已停止排产。")
 	else:
-		var result:=game.session.production.start(id)
-		game.ui.notify("已安排一批，完成后返回整修铺购买。" if result.accepted else "未排产："+result.reason)
-	if cancel_order: game.ui.notify("已停止排产。")
-	game._save_progress(); show_production()
+		var result:=production.start(id)
+		if not result.accepted: game.ui.notify("未排产："+result.reason); return
+		game.ui.notify("已登记，补齐原料并腾出库位后开工。" if production.status(id).blocked else "已开工，完成后可到货架购买。")
+	game._save_progress()

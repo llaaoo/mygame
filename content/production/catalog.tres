@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ProductionCatalog" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="ProductionCatalog" load_steps=10 format=3]
 [ext_resource type="Script" path="res://gameplay/foundation/data/production_catalog.gd" id="catalog"]
 [ext_resource type="Script" path="res://gameplay/foundation/data/production_definition.gd" id="def"]
 [ext_resource type="Resource" path="res://content/production/arrows.tres" id="arrows"]
@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://content/production/hide_bindings.tres" id="hide_bindings"]
 [ext_resource type="Resource" path="res://content/production/fang_ward.tres" id="fang_ward"]
 [ext_resource type="Resource" path="res://content/production/gland_venom.tres" id="gland_venom"]
+[ext_resource type="Resource" path="res://content/production/frost_salt.tres" id="frost_salt"]
 [resource]
 script = ExtResource("catalog")
-entries = Array[ExtResource("def")]([ExtResource("hide_bindings"), ExtResource("fang_ward"), ExtResource("gland_venom"), ExtResource("arrows"), ExtResource("fire_stone"), ExtResource("guard_tonic")])
+entries = Array[ExtResource("def")]([ExtResource("frost_salt"), ExtResource("hide_bindings"), ExtResource("fang_ward"), ExtResource("gland_venom"), ExtResource("arrows"), ExtResource("fire_stone"), ExtResource("guard_tonic")])
