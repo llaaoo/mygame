@@ -374,11 +374,18 @@ func _queue(action: Action) -> OperationResult:
 	_buffer=action.copy_intent()
 	_buffer_time=RECOVERY_INPUT_BUFFER_SECONDS if mode=="attack" and profile and elapsed>=profile.windup+profile.active else INPUT_BUFFER_SECONDS
 	return OperationResult.reject("buffered")
+func drawing_arrow() -> bool:
+	return mode=="attack" and profile and profile.projectile_speed>0 and not _launched and elapsed<profile.windup
+
 func cancel_weapon_hold() -> void:
 	_weapon_hold.clear()
 func _weapon_gesture(edge: Action) -> OperationResult:
 	var phase:=str(edge.params.weapon_gesture)
 	if phase=="cancel": cancel_weapon_hold(); return OperationResult.success()
+	if phase=="draw_aim":
+		# Only the shooter can correct the line, and only until the release tick.
+		if drawing_arrow() and edge.direction.length_squared()>.01: facing=edge.direction.normalized()
+		return OperationResult.success()
 	if phase=="aim":
 		if _weapon_hold.is_empty(): return OperationResult.reject("unpaired_release")
 		_weapon_hold.request.direction=edge.direction

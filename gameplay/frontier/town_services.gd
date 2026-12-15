@@ -103,6 +103,11 @@ func show(selling := true,filter_id := "",order_id := "") -> void:
 		tab.set_meta("actor_id",market.actor_id)
 		tab.set_meta("trade_mode","sell" if selling_tab else "buy")
 		_screen.tabs.add_child(tab)
+	var issue:=preload("res://gameplay/frontier/expedition_exchange.gd").new(self)
+	if issue.available():
+		# Signal callables do not keep a RefCounted offer alive.
+		_screen.set_meta("exchange",issue)
+		_screen.tabs.add_child(W.button("旧械换领",issue.show))
 	if market.production_services: _screen.tabs.add_child(W.button("店内排产",show_production.bind(order_id)))
 	if not filter_id.is_empty(): _screen.search.text=game.session.inventory.definitions[filter_id].display_name
 	_screen.search.text_changed.connect(func(query: String): _rows(query))

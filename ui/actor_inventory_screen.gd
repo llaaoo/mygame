@@ -413,10 +413,13 @@ func _show_detail() -> void:
   if _binding_open: _binding_picker(item,definition)
  _action("更多",func(): _more_open=not _more_open; _show_detail())
  if definition is EquipmentData: _action("比较",func(): _compare_open=not _compare_open; _show_detail())
+ var held:=session.inventory.equipment_definition(str(session.inventory.equipped(actor.actor_context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),"")))
+ var pocket_action:=location.ends_with(".pack") and ((held and held.opener() and held.opener().ammo_id==definition.id) or (definition.use_profile and not definition.use_profile.technique_id.is_empty()))
+ if pocket_action: _action("移至口袋",_transfer_selected)
  # Main actions are outside the reading scroll; management stays deliberate.
  if _more_open:
   if not location.ends_with(".gear"):
-   _details.add_child(FoundationWidgets.button("移至口袋" if location.ends_with(".pack") else "移至背包",_transfer_selected))
+   if not pocket_action: _details.add_child(FoundationWidgets.button("移至口袋" if location.ends_with(".pack") else "移至背包",_transfer_selected))
    if item.quantity>1: _details.add_child(FoundationWidgets.button("拆分所选数量",func(): _result(actions.split(selected,_amount()))))
   _details.add_child(FoundationWidgets.button("丢弃所选数量",func(): _drop_quantity(_amount())))
   _details.add_child(FoundationWidgets.button("丢弃整叠",_drop_quantity.bind(item.quantity)))

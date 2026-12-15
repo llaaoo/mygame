@@ -286,6 +286,7 @@ func duel(style: String,enemy_id: String) -> String:
 	var defeats_before:=game.progress.deaths
 	var start:=active_time
 	var damage_before:=damage_taken
+	var min_stamina:=game.player.actor_context.actions.stamina.current
 	var next_attack:=0.0
 	var next_technique:=0.0
 	var guard_until:=0.0
@@ -331,6 +332,25 @@ func duel(style: String,enemy_id: String) -> String:
 		var use_field:=style=="combo" and not fields.is_empty()
 		var distance:=game.player.global_position.distance_to(foe.global_position)
 		var actions:=game.player.actor_context.actions
+		if style=="chain":
+			# Do not close all the way into melee with a long weapon. Use
+			# actual reach, manual light taps and no automatic dodges.
+			min_stamina=minf(min_stamina,actions.stamina.current)
+			var strike:=actions.next_attack_profile()
+			var approach:=distance>strike.reach*.9
+			move_input((foe.position-game.player.position).normalized() if approach else Vector2.ZERO)
+			if not approach and not actions.busy() and active_time>=next_attack:
+				if not strike.ammo_id.is_empty() and game.session.inventory.ready_uid("player",strike.ammo_id).is_empty():
+					# A final shot can still be in flight when recovery ends.
+					if game.region_root.get_children().any(func(node):return node is WeaponArrow and node.context==game.player.actor_context):
+						await physics_frame
+						continue
+					duel_error="out_of_ammunition"
+					break
+				await trial_strike()
+				next_attack=active_time+.1
+			await physics_frame
+			continue
 		if style=="counter":
 			var threat:=foe.actor_context.actions.attack_observation() if foe.can_see(game.player) else {}
 			if not threat.is_empty() and threat.heavy and float(threat.windup)>0 and int(threat.serial)!=last_guard_serial and distance<=float(threat.reach)+30 and not actions.busy():
@@ -377,6 +397,7 @@ func duel(style: String,enemy_id: String) -> String:
 	trial_guard(false)
 	var end:=active_time
 	last_duel={"style":style,"target":enemy_id,"seconds":end-start,"wall_seconds":float(Time.get_ticks_usec()-int(before.wall_usec))/1000000,"damage_taken":damage_taken-damage_before,"before":before,"after":snapshot(),"killed":bool(target_outcome.died) and game.progress.deaths==defeats_before}
+	if style=="chain": last_duel["min_stamina"]=min_stamina
 	last_duel["observed_target_statuses"]=observed_statuses
 	write_json("duel_"+style+".json",last_duel)
 	write_json("duel_"+style+"_"+enemy_id.validate_filename()+".json",last_duel)

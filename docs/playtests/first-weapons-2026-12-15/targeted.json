@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "revision": "cc93070105b1520aa6b8a057482eb32008ffdacc",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "gut_domain",
+    "content",
+    "content_preflight",
+    "first_expedition_loop",
+    "exchange_input",
+    "foundation_inventory",
+    "inventory_lifecycle",
+    "inventory_stability",
+    "save_sections_game",
+    "frontier_expedition",
+    "frontier_projects",
+    "grayriver_content",
+    "grayriver_journey",
+    "grayriver_routes",
+    "grayriver_loot",
+    "combat_learning",
+    "weapon_actions",
+    "weapon_combos",
+    "weapon_combo_input",
+    "weapon_combo_contacts",
+    "weapon_hold_input",
+    "weapon_art_input",
+    "weapon_response_input",
+    "npc_interaction_input",
+    "mine_supply_input",
+    "immersive_ui_input",
+    "world_coherence"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.7,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.324,
+      "diagnostic": []
+    },
+    {
+      "name": "gut_domain",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.638,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_inventory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.873,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.492,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.761,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_routes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.873,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.879,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_loot",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.09,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.775,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_learning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.538,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combos",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.334,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combo_contacts",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.336,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.253,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.028,
+      "diagnostic": []
+    },
+    {
+      "name": "exchange_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.359,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_stability",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.085,
+      "diagnostic": []
+    },
+    {
+      "name": "frontier_expedition",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.306,
+      "diagnostic": []
+    },
+    {
+      "name": "frontier_projects",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.434,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.703,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.84,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combo_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 31.053,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_hold_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 106.02,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_art_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 61.981,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_response_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.861,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interaction_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.806,
+      "diagnostic": []
+    },
+    {
+      "name": "mine_supply_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 24.756,
+      "diagnostic": []
+    },
+    {
+      "name": "immersive_ui_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.769,
+      "diagnostic": []
+    }
+  ]
+}

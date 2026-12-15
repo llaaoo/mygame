@@ -33,6 +33,10 @@ enum SlotType {
 @export var world_color := Color("b6b9ae")
 
 
+func opener() -> AttackProfile:
+	return moveset.attacks[0] if moveset and not moveset.attacks.is_empty() else attack_profile
+
+
 func get_icon_texture() -> Texture2D:
 	if icon:
 		return icon

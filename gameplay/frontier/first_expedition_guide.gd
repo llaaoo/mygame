@@ -120,16 +120,12 @@ func rows() -> Array[Dictionary]:
  var store:=game.session.inventory
  var progress:=game.progress
  var reported:=progress.claims.has("quest."+QUEST)
- var armed:=has_weapon()
+ var weapon:=main_hand()
  var food:=0
  for id in ["ration","broth"]: food+=store.count("player",id)
  var water:=store.count("player","clean_water")
  var cloth:=store.clean_count("player","cloth")
  var cloth_source:=cloth_goal()
- var learned:=game.player.actor_context.martial.learned.has("blade_breaker")
- var offer:=game.town_services.training.offer("blade_breaker")
- var coins:=store.count("player","coin")
- var course_reason:=TechniqueLearning.reason(offer,game.player.actor_context)
  var health:=game.player.health_component
  var needs:=game.survival.needs
  var quest_data:=quest()
@@ -137,10 +133,10 @@ func rows() -> Array[Dictionary]:
  var result: Array[Dictionary]=[
   {"id":"handbook","title":"了解这趟远征","done":progress.claims.has("river.handbook"),"detail":"手册记录北路、手工压印和返程。未觉醒也可完成；首次调查会学到真实配方。","goal":fact_goal("river.handbook","读行路手册")},
   {"id":"pack","title":"领取一次性离镇补给","done":progress.claims.has("river.pack"),"detail":"回收短刀、口粮与水只领一次，返镇不会补满。","goal":fact_goal("river.pack","领取离镇口粮旧械包")},
-  {"id":"weapon","title":"穿戴主手武器","done":armed,"detail":InputBindings.menu_help("O打开穿戴。左键短按轻击、长按重击；右键格挡，别把体力全部花在进攻。工具小刀不是战斗武器。"),"action":"equipment"},
+  _weapon_row(weapon),
   {"id":"provisions","title":"检查可携补给","done":food>0 and water>0,"detail":"实有餐食%d份、清水%d份。N使用或放入口袋，K绑定快捷键；需要安全处站定使用。放下的背包不算可用补给。"%[food,water],"action":"supplies"},
   {"id":"cloth","title":"留出手工检修材料","done":progress.claims.has(PRESS) or cloth>0,"detail":"压印台已修复。" if progress.claims.has(PRESS) else "手工检修要留 1 份布，可用 %d 份。%s"%[cloth,cloth_source.get("title","")],"goal":cloth_source},
-  {"id":"training","title":"可选：向训练师学习破势斩","done":learned,"optional":true,"detail":("已学会。K查看连招：轻→重后，在窗口内Ctrl+左键手动接招；不花MP，不占快捷槽。" if learned else "课程8币，现有%d币。%s。萨芙收炭屑2付8币；也可交艾妲草药2得6币、交客栈苇娘谷物1得2币。都是有限的实物交换，留好自己需要的材料；课程不是出发条件。"%[coins,course_reason if not course_reason.is_empty() else "已满足学习条件，当值时当面购买"]),"goal":npc_goal(game.town_services.training.actor_id,"找当值训练师学习武技（可选）"),"action":"techniques","links":funding_links() if not learned and coins<8 else []},
+  _training_row(weapon),
   {"id":"expedition","title":"北路调查与手工修复","done":complete,"detail":"从西侧读猎营记录，在安全空地整备再接敌。档案窖可随时撤回，借书架分开应对；受伤先撤退补给，不必连续打完所有敌人。东侧压印台用布料1检修，再取名册。","goal":game.guidance.next_step(quest_data) if quest_data else {}},
   {"id":"report","title":"带成果返镇报告","done":reported,"detail":"取得记录不等于交付；回镇报告首次出征，获得原有1属性点，不要求觉醒。","goal":game.guidance.report_goal()},
   {"id":"growth","title":"把成果变成下一程能力","done":reported and game.player.stats_component.attribute_points==0 and game.player.mastery_manager.get_available_perk_points()==0,"detail":InputBindings.menu_help("现有%d属性点、%dPerk点。P查看实际加点效果与前置；学会的武技仍需K核对连招配置。没有点数也可通过训练和装备成长。"%[game.player.stats_component.attribute_points,game.player.mastery_manager.get_available_perk_points()]),"action":"progression"},
@@ -168,8 +164,9 @@ func town_goal() -> Dictionary:
    if not progress.claims.has(id):
     goal=fact_goal(id,"读行路手册" if id=="river.handbook" else "领取离镇口粮旧械包")
     break
- if goal.is_empty() and not has_weapon():
-  goal={"title":InputBindings.menu_help("O穿戴主手武器，再出发"),"region":"","known":true,"navigate":false}
+ if goal.is_empty():
+  var hint:=_missing_weapon(main_hand())
+  if not hint.is_empty(): goal={"title":InputBindings.menu_help(hint),"region":"","known":true,"navigate":false}
  if goal.is_empty() and (store.count("player","ration")+store.count("player","broth")==0 or store.count("player","clean_water")==0):
   goal={"title":InputBindings.menu_help("N检查可携食水，Tab查看补给途径"),"region":"","known":true,"navigate":false}
  if goal.is_empty() and not game.player.actor_context.magic.awakened:
@@ -182,12 +179,85 @@ func town_goal() -> Dictionary:
  if not goal.is_empty():goal["journey"]=true
  return goal
 
-func has_weapon() -> bool:
+func main_hand() -> EquipmentData:
  var store:=game.session.inventory
- var uid: String=str(store.equipped("player").get(str(EquipmentData.SlotType.RIGHT_HAND),""))
- var item:=store.item(uid)
- var data:=store.definitions.get(item.definition_id) as EquipmentData if item else null
- return data!=null and (data.attack_profile!=null or data.moveset!=null)
+ var uid:=str(store.equipped("player").get(str(EquipmentData.SlotType.RIGHT_HAND),""))
+ return store.equipment_definition(uid)
+
+func _missing_weapon(weapon: EquipmentData) -> String:
+ var store:=game.session.inventory
+ if not weapon or not weapon.opener(): return "O穿戴主手武器，再出发"
+ var ammo:=weapon.opener().ammo_id
+ if ammo.is_empty() or not store.ready_uid("player",ammo).is_empty(): return ""
+ var name:=str(store.definitions[ammo].display_name)
+ if store.count("player",ammo)>0: return "I将%s从背包移至口袋"%name
+ if store.count_in("player.pack",ammo)>0: return "取回装有%s的背包"%name
+ return "口袋缺%s，先补给或按O换装"%name
+
+func _weapon_row(weapon: EquipmentData) -> Dictionary:
+ var missing:=_missing_weapon(weapon)
+ var text:=missing
+ var title:="穿戴主手武器"
+ var action:="equipment"
+ if weapon and weapon.opener():
+  var stroke:=weapon.opener()
+  var actions:=game.player.actor_context.actions
+  title=weapon.display_name+" · "+("可以出发" if missing.is_empty() else "缺少弹药")
+  text="左键短按轻击、长按重击。"+("右键格挡。" if actions.can_guard() else "无法格挡，留体力闪避。")
+  text+=" 起手体力 %.1f。"%actions.attack_stamina_cost(stroke)
+  if weapon.moveset: text+="\n"+weapon.moveset.description
+  if not stroke.ammo_id.is_empty():
+   var store:=game.session.inventory
+   text+="\n口袋%s ×%d。%s"%[store.definitions[stroke.ammo_id].display_name,store.count_in("player.pocket",stroke.ammo_id),missing]
+   if not missing.is_empty():
+    action="inventory"
+   if store.count_in("player.pocket",stroke.ammo_id)<=2:
+    var supplies:=game.survival.supplies
+    for recipe: CraftingRecipe in supplies.crafting_recipes.values():
+     if recipe.output_id==stroke.ammo_id and supplies.knows_recipe(recipe.id):
+      text+=" 工作台制%d支需%s。"%[supplies.craft_output(recipe),supplies.describe_cost(recipe.inputs)]
+      break
+  var market:=game.town_services.market
+  if market and weapon.id==market.issue_weapon and preload("res://gameplay/frontier/expedition_exchange.gd").new(game.town_services).available():
+   text+="\n交卷前可到整修铺看一次旧械换领。"
+ return {"id":"weapon","title":title,"done":missing.is_empty(),"detail":InputBindings.menu_help(text),"action":action}
+
+func _training_row(weapon: EquipmentData) -> Dictionary:
+ var trainer:=game.town_services.training
+ var context:=game.player.actor_context
+ var kind:=weapon.moveset.weapon_type if weapon and weapon.moveset else ""
+ var row:={"id":"training","title":"可选 · 武技","optional":true,"done":false,"action":"techniques","detail":"穿上主手武器可查看对应课程。"}
+ if not trainer:
+  row.detail="当地没有武技课程，可留意旅途中找到的武技书。"
+  return row
+ for offer in trainer.offers:
+  var technique:=offer.technique
+  if technique.weapon_type!=kind: continue
+  row.title="可选 · "+technique.title
+  row.done=context.martial.learned.has(technique.id)
+  if row.done:
+   row.detail=InputBindings.menu_help("已学会，K 编组一条连招后才能接招。")
+   for choice in context.martial.route_choices():
+    if choice.technique==technique.id and context.martial.route_equipped(technique.id,choice.route):
+     row.detail=InputBindings.menu_help("已学会 · %s　%s，收招后 %.1f 秒内 Ctrl+左键接招。K 查看其他连招。"%[choice.title,choice.definition.describe(),choice.definition.window])
+     break
+   return row
+  var store:=game.session.inventory
+  for source in store.actor_containers("player"):
+   for item in store.entries(source):
+    var data:=store.definitions[item.definition] as ItemData
+    if data.use_profile and data.use_profile.technique_id==technique.id:
+     row.detail=InputBindings.menu_help("已带%s。按 I %s，读完消耗此书，省下学费。"%[data.display_name,"使用一份" if source=="player.pocket" else "移至口袋后使用"])
+     row.action="inventory"
+     return row
+  var reason:=TechniqueLearning.reason(offer,context)
+  row.detail="课程需"+game.survival.supplies.describe_cost(offer.costs)+"。"+(reason if not reason.is_empty() else "当值时可向训练师学习。")
+  row.goal=npc_goal(trainer.actor_id,"向训练师学习"+technique.title)
+  if store.clean_count("player","coin")<int(offer.costs.get("coin",0)):
+   row.detail+=" 可问镇民还有哪些差事。"
+   row.links=funding_links()
+  return row
+ return row
 
 func funding_links() -> Array[Dictionary]:
  var result: Array[Dictionary]=[]

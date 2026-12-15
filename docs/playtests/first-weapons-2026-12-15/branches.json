@@ -1,0 +1,274 @@
+{
+  "seed_sha256": "2cc8745758d9a63963fa7e945c41682b72662f4d681ab1512b6f3f8e1b5d7373",
+  "initial_hand": [
+    {
+      "definition": "river_sabre",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.119"
+    }
+  ],
+  "target": "river.enemy.camp.forest.3",
+  "finished": [
+    {
+      "weapon": "river_sabre",
+      "uid": "item.119",
+      "shop_arrows": 24,
+      "arrows_before": 0,
+      "arrows_after": 0,
+      "camp_distance": 757.3,
+      "start_distance": 466.8,
+      "target_hp_after": 0,
+      "killed": true,
+      "simulation_s": 3.633,
+      "wall_s": 3.884,
+      "damage_taken": 37,
+      "hp_after": 63,
+      "min_stamina": 48.8,
+      "damage_total_after_wait": 52,
+      "hp_after_wait": 48,
+      "mp_after": 0,
+      "experience": 80,
+      "strokes": [
+        "横斩",
+        "返刃",
+        "进步直刺",
+        "横斩"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 18,
+        "weapon.player.2": 20,
+        "weapon.player.3": 10,
+        "weapon.player.4": 12
+      }
+    },
+    {
+      "weapon": "river_spear",
+      "uid": "item.10",
+      "shop_arrows": 24,
+      "arrows_before": 0,
+      "arrows_after": 0,
+      "camp_distance": 760.6,
+      "start_distance": 464.2,
+      "target_hp_after": 0,
+      "killed": true,
+      "simulation_s": 3.313,
+      "wall_s": 3.517,
+      "damage_taken": 20,
+      "hp_after": 80,
+      "min_stamina": 46.3,
+      "damage_total_after_wait": 20,
+      "hp_after_wait": 81,
+      "mp_after": 0,
+      "experience": 80,
+      "strokes": [
+        "探距刺",
+        "递进刺",
+        "贯身长刺"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 21,
+        "weapon.player.2": 10,
+        "weapon.player.3": 29
+      }
+    },
+    {
+      "weapon": "river_staff",
+      "uid": "item.11",
+      "shop_arrows": 24,
+      "arrows_before": 0,
+      "arrows_after": 0,
+      "camp_distance": 756.6,
+      "start_distance": 466.2,
+      "target_hp_after": 0,
+      "killed": true,
+      "simulation_s": 4.34,
+      "wall_s": 4.536,
+      "damage_taken": 37,
+      "hp_after": 63,
+      "min_stamina": 40.5,
+      "damage_total_after_wait": 49,
+      "hp_after_wait": 51,
+      "mp_after": 0,
+      "experience": 80,
+      "strokes": [
+        "开门扫",
+        "杖尾顶",
+        "回身推扫",
+        "开门扫"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 15,
+        "weapon.player.2": 14,
+        "weapon.player.3": 18,
+        "weapon.player.4": 13
+      }
+    },
+    {
+      "weapon": "river_bow",
+      "uid": "item.12",
+      "shop_arrows": 16,
+      "arrows_before": 8,
+      "arrows_after": 0,
+      "camp_distance": 763.0,
+      "start_distance": 469.5,
+      "target_hp_after": 0,
+      "killed": true,
+      "simulation_s": 8.983,
+      "wall_s": 9.226,
+      "damage_taken": 0,
+      "hp_after": 100,
+      "min_stamina": 14.5,
+      "damage_total_after_wait": 0,
+      "hp_after_wait": 100,
+      "mp_after": 0,
+      "experience": 80,
+      "strokes": [
+        "稳弦射",
+        "续弦快射",
+        "稳弦射",
+        "稳弦射",
+        "续弦快射",
+        "稳弦射",
+        "续弦快射",
+        "稳弦射"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 18,
+        "weapon.player.2": 16,
+        "weapon.player.5": 6,
+        "weapon.player.7": 6,
+        "weapon.player.8": 14
+      }
+    }
+  ],
+  "earlier_attempts": {
+    "locked_aim": {
+      "weapon": "river_bow",
+      "uid": "item.12",
+      "shop_arrows": 18,
+      "arrows_before": 6,
+      "arrows_after": 0,
+      "camp_distance": 758.0,
+      "start_distance": 468.6,
+      "target_hp_after": 26,
+      "killed": false,
+      "simulation_s": 7.576,
+      "wall_s": 7.648,
+      "damage_taken": 0,
+      "hp_after": 100,
+      "min_stamina": 41.8,
+      "damage_total_after_wait": null,
+      "hp_after_wait": null,
+      "mp_after": 0,
+      "experience": 25,
+      "strokes": [
+        "稳弦射",
+        "续弦快射",
+        "稳弦射",
+        "稳弦射",
+        "续弦快射",
+        "稳弦射"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 18,
+        "weapon.player.2": 16
+      }
+    },
+    "adjustable_aim": {
+      "weapon": "river_bow",
+      "uid": "item.12",
+      "shop_arrows": 18,
+      "arrows_before": 6,
+      "arrows_after": 0,
+      "camp_distance": 757.8,
+      "start_distance": 466.7,
+      "target_hp_after": 2,
+      "killed": false,
+      "simulation_s": 7.34,
+      "wall_s": 7.362,
+      "damage_taken": 0,
+      "hp_after": 100,
+      "min_stamina": 39.7,
+      "damage_total_after_wait": null,
+      "hp_after_wait": null,
+      "mp_after": 0,
+      "experience": 25,
+      "strokes": [
+        "稳弦射",
+        "续弦快射",
+        "稳弦射",
+        "稳弦射",
+        "续弦快射",
+        "稳弦射"
+      ],
+      "damage_by_attack": {
+        "weapon.player.1": 18,
+        "weapon.player.2": 16,
+        "weapon.player.5": 6,
+        "weapon.player.6": 18
+      }
+    }
+  },
+  "spear_after_reload": {
+    "gear": [
+      {
+        "definition": "river_spear",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.10"
+      }
+    ],
+    "pack": [
+      {
+        "definition": "river_sabre",
+        "properties": {
+          "coating": {
+            "expires_at": 103.109467959596,
+            "id": "poison_rag"
+          }
+        },
+        "quantity": 1,
+        "uid": "item.31"
+      },
+      {
+        "definition": "river_coat",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.32"
+      }
+    ],
+    "martial": {
+      "learned": {
+        "spear_thrust": true
+      },
+      "ready_at": {},
+      "routes": {
+        "spear:light/heavy": [
+          "spear_thrust/power",
+          "spear_thrust/power_followup"
+        ],
+        "spear:light/light": [
+          "spear_thrust/flow"
+        ]
+      }
+    },
+    "date": "第1天 09:17",
+    "experience": 80,
+    "pocket": {
+      "ash": 2,
+      "charcoal": 7,
+      "crystal": 1,
+      "resin": 2,
+      "sap": 6,
+      "storm_dust": 3,
+      "ration": 3,
+      "grain": 3,
+      "herb": 2,
+      "clean_water": 4,
+      "cloth": 5
+    },
+    "receipt": true,
+    "loot_empty": true
+  }
+}

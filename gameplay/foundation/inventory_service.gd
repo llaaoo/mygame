@@ -651,6 +651,44 @@ func state_text(uid: String) -> String:
 		return upgrade+(" · " if not upgrade.is_empty() else "")+"%s · 剩余%.0f秒"%[definition.display_name if definition else "涂层",float(entry.properties.coating.expires_at)-clock_seconds]
 	return upgrade
 
+## Exact exchanges use the two existing slots. Accompanying ammunition must
+## fit the pocket in the same transaction, even when both packs are full.
+func trade_worn(actor: String,partner: String,worn: String,stock: String,ammo_count: int,apply: bool) -> OperationResult:
+	var current:=equipment_definition(worn)
+	var incoming:=equipment_definition(stock)
+	if actor==partner or not current or not incoming or current.slot_type!=incoming.slot_type: return OperationResult.reject("not_owned")
+	var gear:=actor+".gear"
+	var source:=locate(stock)
+	if equipped(actor).get(str(current.slot_type))!=worn or locate(worn)!=gear or source!=partner+".pack" or not is_attached(source): return OperationResult.reject("not_owned")
+	for uid in [stock,worn]:
+		if item(uid).properties.has("stolen_from"): return OperationResult.reject("赃物不可交易，先归还或赔偿")
+	var scratch:=_scratch([actor,partner])
+	var old:=scratch._instance(worn)
+	var new_item:=scratch._instance(stock)
+	var stock_list: Array=scratch._containers[source].items
+	var equipped_list: Array=scratch._containers[gear].items
+	stock_list[stock_list.find(new_item)]=old
+	equipped_list[equipped_list.find(old)]=new_item
+	scratch._index(source,old)
+	scratch._index(gear,new_item)
+	scratch._containers[gear].equipped[str(current.slot_type)]=stock
+	var ammo:=incoming.opener().ammo_id if incoming.opener() else ""
+	if ammo_count<0 or (ammo_count>0 and ammo.is_empty()): return OperationResult.reject("invalid_quantity")
+	var needed:=ammo_count
+	for container in scratch.actor_containers(partner):
+		for row in scratch.entries(container):
+			if needed==0: break
+			if row.definition!=ammo or row.properties.has("stolen_from"): continue
+			var transfer:=scratch.commit(scratch.preview(container,actor+".pocket",row.uid,mini(needed,row.quantity)))
+			if not transfer.accepted: return transfer
+			needed-=transfer.moved
+	if needed>0: return OperationResult.reject("店里的弹药不足。")
+	if apply:
+		_adopt(scratch,[actor,partner])
+		_publish("trade_committed",actor,{"partner":partner,"given_uid":worn,"received_uid":stock,"ammunition":ammo_count})
+		_publish("equipment_changed",actor,{"uid":stock,"slot":current.slot_type})
+	return OperationResult.success(1)
+
 ## A specific instance changes owner, including its coating, doses and upgrade level.
 ## Work on a private inventory first; observers see only the final atomic state.
 func preview_trade_instance(buyer: String,seller: String,uid: String,quantity: int,price: int) -> OperationResult:

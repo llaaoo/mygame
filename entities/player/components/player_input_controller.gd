@@ -55,7 +55,13 @@ func poll_universal_actions() -> Array[Action]:
 
 	# Mouse edges preserve complete taps inside one physics tick. The executor owns hold time.
 	if tactical:
-		if not selecting and not _attack_suppressed: actions.append_array(_weapon_edges)
+		if not selecting and not _attack_suppressed:
+			if player.actor_context.actions.drawing_arrow() and not _pointer_over_interface():
+				var aim:=Action.melee(player)
+				aim.direction=player.get_mouse_direction()
+				aim.params["weapon_gesture"]="draw_aim"
+				actions.append(aim)
+			actions.append_array(_weapon_edges)
 		_weapon_edges.clear()
 	# Legacy non-tactical entry retains its press-driven attack.
 	# 左键始终提出武器攻击，法术使用独立键位。
