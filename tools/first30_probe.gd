@@ -260,11 +260,22 @@ func trial_guard(pressed: bool) -> void:
 	_trial_guard=pressed
 	var event:=InputEventMouseButton.new();event.position=root.get_mouse_position();event.button_index=MOUSE_BUTTON_RIGHT;event.pressed=pressed
 	Input.parse_input_event(event);Input.flush_buffered_events()
-func trial_strike(heavy := false,art := false) -> void:
+func trial_strike(heavy := false,art := false,draw_target: Enemy=null) -> void:
 	if art: key_event(KEY_CTRL,true)
 	var event:=InputEventMouseButton.new();event.position=root.get_mouse_position();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=true;event.ctrl_pressed=art
 	Input.parse_input_event(event);Input.flush_buffered_events()
-	if heavy: await create_timer(.36).timeout
+	if draw_target:
+		# Follow the current visible body, without predicting movement or adjusting game state.
+		var since:=active_time
+		while active_time-since<1.5:
+			await physics_frame
+			if not is_instance_valid(draw_target) or draw_target.health_component.is_dead:break
+			aim(draw_target.global_position)
+			var hold:=game.player.actor_context.actions.weapon_hold_view()
+			if float(hold.get("progress",0))>=1:break
+			if hold.is_empty() and active_time-since>.1:break
+		event.position=root.get_mouse_position()
+	elif heavy: await create_timer(.36).timeout
 	else: await physics_frame
 	event=event.duplicate();event.pressed=false;Input.parse_input_event(event);Input.flush_buffered_events()
 	if art:key_event(KEY_CTRL,false)
@@ -275,6 +286,7 @@ func duel(style: String,enemy_id: String) -> String:
 		if str(enemy.get_meta("frontier_claim",""))==enemy_id: foe=enemy; break
 	if not foe: return "target_missing"
 	if paused or game.player.ui_blocked: return "menu_open"
+	if style=="draw" and game.player.actor_context.actions.next_attack_profile(true).projectile_speed<=0:return "bow_not_equipped"
 	if style=="martial" and game.player.actor_context.martial.learned.is_empty(): return "weapon_art_not_learned"
 	if style=="martial":
 		var context:=game.player.actor_context
@@ -332,11 +344,11 @@ func duel(style: String,enemy_id: String) -> String:
 		var use_field:=style=="combo" and not fields.is_empty()
 		var distance:=game.player.global_position.distance_to(foe.global_position)
 		var actions:=game.player.actor_context.actions
-		if style=="chain":
+		if style in ["chain","draw"]:
 			# Do not close all the way into melee with a long weapon. Use
-			# actual reach, manual light taps and no automatic dodges.
+			# actual reach, manual taps or full draws and no automatic dodges.
 			min_stamina=minf(min_stamina,actions.stamina.current)
-			var strike:=actions.next_attack_profile()
+			var strike:=actions.next_attack_profile(style=="draw")
 			var approach:=distance>strike.reach*.9
 			move_input((foe.position-game.player.position).normalized() if approach else Vector2.ZERO)
 			if not approach and not actions.busy() and active_time>=next_attack:
@@ -347,7 +359,9 @@ func duel(style: String,enemy_id: String) -> String:
 						continue
 					duel_error="out_of_ammunition"
 					break
-				await trial_strike()
+				if style=="draw":
+					if actions.stamina.current>=actions.attack_stamina_cost(strike):await trial_strike(false,false,foe)
+				else:await trial_strike()
 				next_attack=active_time+.1
 			await physics_frame
 			continue
@@ -397,7 +411,7 @@ func duel(style: String,enemy_id: String) -> String:
 	trial_guard(false)
 	var end:=active_time
 	last_duel={"style":style,"target":enemy_id,"seconds":end-start,"wall_seconds":float(Time.get_ticks_usec()-int(before.wall_usec))/1000000,"damage_taken":damage_taken-damage_before,"before":before,"after":snapshot(),"killed":bool(target_outcome.died) and game.progress.deaths==defeats_before}
-	if style=="chain": last_duel["min_stamina"]=min_stamina
+	if style in ["chain","draw"]: last_duel["min_stamina"]=min_stamina
 	last_duel["observed_target_statuses"]=observed_statuses
 	write_json("duel_"+style+".json",last_duel)
 	write_json("duel_"+style+"_"+enemy_id.validate_filename()+".json",last_duel)

@@ -25,7 +25,7 @@ func tick(delta: float) -> void:
 	_observation_age+=delta
 	if actor.actor_context:
 		var observation:=actor.actor_context.actions.attack_observation()
-		if not observation.is_empty() and int(observation.serial)!=_own_serial:
+		if not observation.is_empty() and not observation.get("drawing",false) and int(observation.serial)!=_own_serial:
 			_own_serial=int(observation.serial)
 			var strike:=actor.actor_context.actions.profile
 			_offense_cooldown=strike.windup+strike.active+strike.recovery+_tempo.attack_pause
@@ -50,20 +50,21 @@ func choose(target: Node2D) -> Array[Action]:
 		var visible:=actor.can_see(target)
 		if visible: actor._last_seen_position=target.global_position
 		if not visible:
+			_observed_serial=-1
 			actions.guarding=false
 			if actor.actor_context.region.navigation: return [Action.move(actor.actor_context.region.navigation.direction(actor.position,actor._last_seen_position if actor._last_seen_position.is_finite() else actor.position),actor)]
 			return result
 		var observation:=target_context.actions.attack_observation() if target_context else {}
-		if observation.is_empty(): _observed_serial=-1
+		var threatened: bool=_threatens(observation,target) and (observation.get("drawing",false) or float(observation.windup)>0)
+		if not threatened: _observed_serial=-1
 		elif target.get_instance_id()!=_observed_target or int(observation.serial)!=_observed_serial:
 			_observed_target=target.get_instance_id(); _observed_serial=int(observation.serial); _observation_age=0
-		var threatened:=_threatens(observation,target)
-		if threatened and float(observation.windup)>0 and _observation_age<_tempo.reaction_delay:
+		if threatened and _observation_age<_tempo.reaction_delay:
 			actions.movement=Vector2.ZERO
 			return result
 		if _guard_remaining>0 and actions.can_guard() and actions.stamina.current>20:
 			return [_guard(target)]
-		if threatened and _observation_age>=_tempo.reaction_delay and _defense_cooldown<=0 and float(observation.windup)>0 and actions.stamina.current>28:
+		if threatened and _observation_age>=_tempo.reaction_delay and _defense_cooldown<=0 and actions.stamina.current>28:
 			_defense_cooldown=_tempo.defense_interval
 			if observation.heavy:
 				var side:=_safe_side(target)
@@ -227,13 +228,8 @@ func _threatens(observation: Dictionary,target: Node2D) -> bool:
 ## Same collision mask and owner resolution as a real arrow; queries spend nothing.
 func shot_lane_clear(target: Node2D,origin:=Vector2.INF) -> bool:
 	var start:=actor.global_position if not origin.is_finite() else origin
-	var query:=PhysicsRayQueryParameters2D.create(start,target.global_position,11,[actor.get_rid()])
-	query.collide_with_areas=true
-	var hit:=actor.get_world_2d().direct_space_state.intersect_ray(query)
-	if hit.is_empty(): return true
-	var body:=hit.collider as Node2D
-	if body and not body.has_method("take_damage"): body=body.owner as Node2D
-	return body==target
+	var hit:=WeaponArrow.trace(actor,start,target.global_position)
+	return hit.is_empty() or hit.target==target
 
 func _safe_side(target: Node2D,seek_lane:=false) -> Vector2:
 	var toward:=actor.global_position.direction_to(target.global_position)

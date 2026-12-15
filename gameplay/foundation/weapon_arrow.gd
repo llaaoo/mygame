@@ -11,15 +11,23 @@ var travelled := 0.0
 var damage := 0
 var enchantment: WeaponEnchantment
 var release_technique: MartialTechnique
+## Sight, AI and flight all stop at the same first surface, including hurt areas.
+static func trace(shooter: CollisionObject2D,start: Vector2,end: Vector2) -> Dictionary:
+	var query:=PhysicsRayQueryParameters2D.create(start,end,11,[shooter.get_rid()])
+	query.collide_with_areas=true
+	var hit:=shooter.get_world_2d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var body:=hit.collider as Node2D
+		if body and not body.has_method("take_damage"): body=body.owner as Node2D
+		hit["target"]=body if body and body.has_method("take_damage") else null
+	return hit
+
 func _physics_process(delta: float) -> void:
 	if not context or not is_instance_valid(context.actor) or not context.region.available(): queue_free(); return
 	var distance:=minf(profile.reach-travelled,profile.projectile_speed*delta)
-	var query:=PhysicsRayQueryParameters2D.create(global_position,global_position+direction*distance,11,[context.actor.get_rid()])
-	query.collide_with_areas=true
-	var hit:=get_world_2d().direct_space_state.intersect_ray(query)
+	var hit:=trace(context.actor,global_position,global_position+direction*distance)
 	if not hit.is_empty():
-		var target:=hit.collider as Node2D
-		if target and not target.has_method("take_damage"): target=target.owner as Node2D
+		var target:=hit.target as Node2D
 		if target and target.has_method("take_damage"):
 			var skill:=SkillData.new(); skill.id="weapon_arrow"; skill.tags=tags.duplicate(); skill.contact_statuses=statuses.duplicate()
 			skill.requires_magic=false

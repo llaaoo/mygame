@@ -118,6 +118,20 @@ func run() -> void:
 	check(brain.shot_lane_clear(player),"Clear firing lane was rejected")
 	choices=brain.choose(player)
 	check(choices.size()==1 and choices[0].action_type==Action.ActionType.MELEE,"Shooter did not resume once the firing lane cleared")
+	# A late ally crossing the fixed lane aborts before the arrow is spent.
+	var shot:=Action.melee(foe);shot.direction=Vector2.RIGHT
+	check(defense.try_action(shot).accepted,"Clear shot failed to start")
+	ally.position=base+Vector2(100,0);await frames()
+	defense.advance(defense.profile.windup+.01)
+	check(not defense.busy() and defense.stamina.current<100 and store.count(foe.actor_context.id,"arrow")==arrows,"Late ally crossing spent ammo, refunded commitment or left archer stuck")
+	ally.position+=Vector2(0,150);await frames()
+	defense.stamina.current=100
+	check(defense.try_action(shot).accepted,"Archer did not recover after interrupted lane")
+	defense.advance(defense.profile.windup+.01)
+	check(store.count(foe.actor_context.id,"arrow")==arrows-1,"Clear shot did not spend its actual arrow")
+	defense.cancel()
+	for node in game.region_root.get_children():
+		if node is WeaponArrow:node.queue_free()
 	# No false defense against a visible heavy strike facing away from the observer.
 	if store.find_owned(foe.actor_context.id,"river_sabre").is_empty(): store.receive(foe.actor_context.id,"river_sabre",1)
 	store.equip(foe.actor_context.id,store.find_owned(foe.actor_context.id,"river_sabre"))
@@ -127,6 +141,26 @@ func run() -> void:
 	check(actions.try_action(away).accepted,"Away-facing heavy refused")
 	brain=EnemyCharacterBrain.new(foe); brain.choose(player); brain.tick(.3); choices=brain.choose(player)
 	check(not choices.any(func(action): return action.action_type in [Action.ActionType.DODGE,Action.ActionType.GUARD]),"AI defended against a windup pointed away from it")
+	# A visible drawn bow can bait a dodge. No peek into an uncommitted tap.
+	foe.position=base;player.position=base+Vector2(260,0)
+	store.receive("player","river_bow",1);store.receive_into("player.pocket","arrow",2)
+	store.equip("player",store.find_owned("player","river_bow"))
+	actions.cancel();actions.stamina.current=100;defense.cancel();defense.stamina.current=100
+	await frames()
+	var edge:=Action.melee(player);edge.direction=Vector2.LEFT;edge.params={"weapon_gesture":"begin"}
+	check(actions.try_action(edge).accepted,"Could not begin bow draw")
+	actions.advance(.2)
+	check(actions.attack_observation().is_empty(),"AI read an uncommitted input")
+	actions.advance(.25)
+	var seen:=actions.attack_observation()
+	brain=EnemyCharacterBrain.new(foe)
+	check(seen.get("drawing",false) and brain.choose(player).is_empty(),"Enemy ignored its reaction time")
+	brain.tick(.3);choices=brain.choose(player)
+	check(choices.size()==1 and choices[0].action_type==Action.ActionType.DODGE,"Visible draw did not invite a delayed lateral dodge")
+	edge.params.weapon_gesture="release"
+	check(actions.try_action(edge).accepted and actions.attack_observation().serial==seen.serial and is_equal_approx(actions.profile.windup,.45),"Release lost observation or deducted wrong time")
+	actions.cancel()
+	check(actions.ready_ammunition()==2 and actions.attack_observation().is_empty(),"Interrupted draw spent ammunition or kept telling the AI")
 	await fixture.close()
 	if failures.is_empty(): print("PASS counterplay: collision footwork, bounded control, qualified coating, tactical hazard movement, real firing lanes and directional observation")
 	quit(0 if failures.is_empty() else 1)
