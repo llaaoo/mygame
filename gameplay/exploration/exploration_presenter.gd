@@ -81,27 +81,59 @@ func _approach_evidence(approach: ExplorationQuestApproachData) -> String:
 	return "现场凭据齐备" if missing.is_empty() else "还需：" + "、".join(missing)
 
 func _show_world_event(entry: ExplorationWorldEventData) -> void:
-	var prerequisite := game.progress.condition_query.claims_reason(entry.required_claims)
-	if not prerequisite.is_empty():
-		game.ui.notify(prerequisite)
+	var reason:=game.progress_service.world_event_reason(entry)
+	if not reason.is_empty():
+		game.ui.notify(reason)
 		return
-	if game.has_hostiles_near(entry.pos):
-		game.ui.notify("附近守卫仍在巡逻，先确保设备周围安全。")
+	if entry.irreversible:
+		_show_commitment(entry)
 		return
 	var selected: String = game.progress.choices.get(entry.id, "")
 	var text: String = entry.text + "\n\n"
 	var buttons: Array[Dictionary] = []
 	for choice in entry.choices:
 		text += choice.title + ("（当前）" if selected == choice.id else "") + "\n" + choice.text + "\n\n"
-		buttons.append({"title": choice.title, "disabled": selected == choice.id or entry.irreversible and not selected.is_empty(), "callback": _choose_world_event.bind(entry, choice)})
-	text += "此决定不可撤销；设施与路线从下次进入区域生效。" if entry.irreversible else "只能维持一条水路；可以回来改道。效果从下一次进入区域生效，不会重新生成已清场的敌人。"
+		buttons.append({"title": choice.title, "disabled": selected == choice.id, "callback": _choose_world_event.bind(entry, choice)})
+	text += "只能维持一条水路；可以回来改道。效果从下一次进入区域生效，不会重新生成已清场的敌人。"
 	buttons.append({"title": "稍后决定", "callback": game.ui.close_modal})
 	game.ui.show_panel(entry.title, text, buttons)
 
+func _show_commitment(entry: ExplorationWorldEventData, pending: ExplorationWorldChoiceData=null) -> void:
+	var reason:=game.progress_service.world_event_reason(entry)
+	if not reason.is_empty():
+		game.ui.close_modal()
+		game.ui.notify(reason)
+		return
+	var selected: String=game.progress.choices.get(entry.id,"")
+	if game.progress.claims.has(entry.id) or not selected.is_empty():
+		var result:="决定已经生效。"
+		for choice in entry.choices:
+			if choice.id==selected: result=choice.title+"\n\n"+choice.text
+		game.ui.show_panel(entry.title,result,[{"title":"离开","callback":game.ui.close_modal}],false,Vector2(700,320))
+		return
+	if pending:
+		game.ui.show_panel(pending.title,pending.text+"\n\n一旦确认，将永久失去另一条路。",[
+			{"title":"返回比较","callback":_show_commitment.bind(entry)},
+			{"title":"确认 · "+pending.title,"callback":_choose_world_event.bind(entry,pending)}],false,Vector2(700,390))
+		return
+	var text:=entry.text
+	var buttons: Array[Dictionary]=[]
+	for choice in entry.choices:
+		text+="\n\n"+choice.title+"\n"+choice.text
+		buttons.append({"title":choice.title,"callback":_show_commitment.bind(entry,choice)})
+	buttons.append({"title":"稍后决定","focused":true,"callback":game.ui.close_modal})
+	game.ui.show_panel(entry.title,text,buttons,false,Vector2(820,510))
+
 func _choose_world_event(entry: ExplorationWorldEventData, choice: ExplorationWorldChoiceData) -> void:
 	if not game.progress_service.choose_world_event(entry, choice):
+		var reason:=game.progress_service.world_event_reason(entry)
+		game.ui.close_modal()
+		game.ui.notify(reason if not reason.is_empty() else "决定已失效，请重新查看。")
 		return
 	game.ui.close_modal()
+	if game.region_id!="cistern" or entry.id!="waterworks_choice":
+		game.ui.notify(choice.title+" · "+choice.text)
+		return
 	game.ui.notify("水路已改道，通往营地的检修梯已开启。")
 	if not game.region_root.has_node("WaterworksShortcut"):
 		var shortcut := game._add_interaction("检修梯：返回营地", Vector2(0, 300), func(): game.request_travel("camp"), "passage")

@@ -77,7 +77,7 @@ func _draw() -> void:
 		if not game.progress.claims.has("place."+place.id):continue
 		var p:=project(GrayriverDefinition.vector(place.pos))
 		draw_circle(p,4,GameUIStyle.GOLD)
-		draw_string(font,p+Vector2(6,-5),place.title,HORIZONTAL_ALIGNMENT_LEFT,-1,13,GameUIStyle.TEXT_MAIN)
+		draw_string(font,p+Vector2(6,-5),game.landmark_title(place),HORIZONTAL_ALIGNMENT_LEFT,-1,13,GameUIStyle.TEXT_MAIN)
 	for door in game.catalog.regions.camp.exits:
 		if not game.catalog.regions[door.target].map_scene or not game.guidance.known("camp",door.pos): continue
 		var p:=project(door.pos)

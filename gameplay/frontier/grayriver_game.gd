@@ -158,16 +158,17 @@ func _process(delta: float) -> void:
 			for point in definition.landmarks:
 				if player.position.distance_to(GrayriverDefinition.vector(point.pos))<420 and not progress.claims.has("place."+point.id):
 					progress.claims["place."+point.id]=true
-					ui.notify("发现："+point.title+InputBindings.menu_help(" · M地图，J记录"))
+					ui.notify("发现："+landmark_title(point)+InputBindings.menu_help(" · M地图，J记录"))
 					_queue_save()
 	if progress.claims.has("quest.river_warden") and not progress.completed:
 		progress.completed=true
 		_save_progress()
 		ui.notify("旧监狱封锁已解除。镇中巡河悬赏仍在等待烽堡、遗钟与泵站的调查结果。")
 	if progress.claims.has("quest.river_demo_finale") and not progress.claims.has("demo.ending_seen"):
-		progress.claim("demo.ending_seen", "灰河谷：水声重归", "巡河调查完成。仍可返回遗迹收集遗漏物资与处理支线。", [], [])
+		var restored:=progress.claims.has("demo.water_restored")
+		var outcome:="东岸的灶又生起了火。挑水的扁担挂上了墙。井梯和维护箱沉进了水里。" if restored else "压力封在井下。担架可以从东岸沿井梯下去，挑水的人还要走原路。"
+		progress.claim("demo.ending_seen", "灰河谷：水声重归" if restored else "灰河谷：留下的井梯", outcome, [], [])
 		_save_progress()
-		var outcome := "清水重新流向东岸，泵站外的取水处与柴灶已经启用。" if progress.claims.has("demo.water_restored") else "压力被封存在井下，维护竖井已成为通往东岸的捷径。"
 		ui.show_panel("灰河谷 / 巡河终章", outcome+"\n\n已踏足地点 %d · 已交付委托 %d · 倒下次数 %d\n\n你可以继续探索，或在系统菜单保存并退出。" % [progress.visited.size(), quests.filter(func(q: ExplorationQuestData): return progress.claims.has("quest."+q.id)).size(), progress.deaths], [{"title":"继续在河谷行路", "callback":ui.close_modal}])
 func show_map() -> void:
 	var root:=VBoxContainer.new()
@@ -184,10 +185,17 @@ func show_map() -> void:
 	root.add_child(row)
 	ui.show_view("行路图",root,"map")
 
+func landmark_title(point: Dictionary) -> String:
+	if point.id=="wateryard":
+		match stories.story_stage("pump_shifts"):
+			"restore": return "东岸 · 清水与柴灶"
+			"contain": return "东岸 · 维护竖井"
+	return point.title
+
 func discovered_places() -> String:
 	var text:=""
 	for point in definition.landmarks:
-		if progress.claims.has("place."+point.id): text+=point.title+" · "+point.description+"\n"
+		if progress.claims.has("place."+point.id): text+=landmark_title(point)+" · "+point.description+"\n"
 	for region: ExplorationRegionData in catalog.regions.values():
 		if region.map_scene and not region.open_field and progress.visited.has(region.id): text+=region.title+" · 镇中室内地点\n"
 	return text
@@ -271,6 +279,8 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 			var person: Dictionary=GrayriverStories.PEOPLE[id]
 			progress.claim(person.claim,person.title,"先前旅程已以战斗结束这段纠纷。",[],[])
 	super._change_region(destination,arrival)
+	if destination in ["camp","river_cistern","river_cistern_depths"]:
+		preload("res://gameplay/frontier/pump_scenery.gd").new().mount(self)
 	if destination in ["river_bell","river_bell_depths"]:
 		preload("res://gameplay/frontier/sanctuary_scenery.gd").new().mount(self)
 	if destination!="camp": residents.mount()

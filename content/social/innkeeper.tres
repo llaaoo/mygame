@@ -99,6 +99,42 @@ title = "断桥那边已经不拦路了"
 response = "「路上能过人了就好。那天的事我没看见，账上也没写清。我只把你带回的这句话记下。」"
 category = "旧驿路"
 
+[sub_resource type="Resource" id="pump_lead"]
+script = ExtResource("topic")
+id = "pump_lead"
+title = "东岸还在挑水吗？"
+response = "「葵每过一道弯就往桶柄上割一刀。三十七刀，后来她握不住了。想帮她，去泵站东南角的交班桌看看。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "lead"
+
+[sub_resource type="Resource" id="pump_debate"]
+script = ExtResource("topic")
+id = "pump_debate"
+title = "葵想把水送到灶边。"
+response = "「你见过那双手了？白天挑水，夜里下井。要我选，我就给她留个能接水、能烙饼的地方。可别替麦生答应，那把井梯救过人。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "debate"
+
+[sub_resource type="Resource" id="pump_restore"]
+script = ExtResource("topic")
+id = "pump_restore"
+title = "水送到东岸了。"
+response = "「好，明早就不用再催她出门了。记住那座场子，西边装水，东边灶里常年留火。你带一把谷粮过去就能烙饼。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "restore"
+
+[sub_resource type="Resource" id="pump_contain"]
+script = ExtResource("topic")
+id = "pump_contain"
+title = "我留下了那把井梯。"
+response = "「那就把扁担再缠一层布吧。井下的人好走了，挑水的人还得走原路。大厅旧水口接来的浑水，记得带炭屑去锅边煮。」"
+category = "东岸水路"
+story_thread = "pump_shifts"
+story_stage = "contain"
+
 [resource]
 script = ExtResource("profile")
 actor_id = "river.innkeeper"
@@ -111,4 +147,4 @@ work_position = Vector2(160, -80)
 rest_position = Vector2(440, 30)
 greeting = "进来歇歇脚。想买些吃喝，还是问问客床和寄存箱？"
 familiar_greeting = "又回来了。你的寄存物还在原处，先看看要补些什么。"
-topics = [SubResource("late_cart"), SubResource("road_food"), SubResource("road_evidence"), SubResource("road_death"), SubResource("road_conflict"), SubResource("road_unknown"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand")]
+topics = [SubResource("late_cart"), SubResource("road_food"), SubResource("road_evidence"), SubResource("road_death"), SubResource("road_conflict"), SubResource("road_unknown"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand"), SubResource("pump_lead"), SubResource("pump_debate"), SubResource("pump_restore"), SubResource("pump_contain")]

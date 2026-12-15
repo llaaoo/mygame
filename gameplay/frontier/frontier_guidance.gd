@@ -113,6 +113,10 @@ func overworld_point(region: String) -> Vector2:
 		var exits: Array[ExplorationExitData] = game.catalog.regions[region].exits
 		if exits.is_empty(): break
 		var passage := exits[0]
+		# Prefer unlocked direct access from the valley over the original stairs.
+		for entrance in game.catalog.regions.camp.exits:
+			if entrance.target==region and not entrance.required_claims.is_empty() and entrance.claims_satisfied(game.progress):
+				return entrance.pos
 		if passage.target == "camp": return passage.arrival
 		region = passage.target
 	return Vector2.ZERO

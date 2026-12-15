@@ -122,6 +122,7 @@ func _bootstrap() -> void:
 	session.notify=ui.notify
 	progress_service.save_failed.connect(ui.notify)
 	progress_service.changed.connect(presenter._update_objective)
+	progress_service.world_choice_committed.connect(_mount_choice_sites)
 	ui.travel_requested.connect(request_travel)
 	retreat = ExpeditionRetreat.new(self)
 	ui.retreat_requested.connect(retreat.begin)
@@ -290,27 +291,9 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 	for entry in current_data.discoveries:
 		_add_discovery(entry)
 	for entry in current_data.events:
-		_add_interaction(entry.title, entry.pos, _show_world_event.bind(entry), "mechanism")
-	for spec in current_data.spell_objects:
-		var object := SpellWorldObject.new()
-		object.world_art=rules.world_interaction_art
-		object.spec = spec
-		object.position = spec.pos
-		object.completed = progress.claims.has(spec.id)
-		object.part_taken = not spec.pickup_claim.is_empty() and progress.claims.has(spec.pickup_claim)
-		object.eligibility = field_sites.reason.bind(object)
-		object.completion_handler = field_sites.complete_route.bind(object)
-		object.solved.connect(_on_spell_object_solved)
-		if not spec.work_methods.is_empty():
-			object.inspected.connect(field_sites.on_inspected.bind(object))
-		else:
-			object.inspected.connect(presenter.inspect_puzzle)
-		region_root.add_child(object)
-		for chime in spec.chimes:
-			var bell:=preload("res://gameplay/exploration/chime_interaction.gd").new()
-			bell.mount(self,object,chime)
-	for entry in current_data.exits:
-		_add_interaction(entry.title, entry.pos, _use_exit.bind(entry), "passage")
+		var device:=_add_interaction(entry.title, entry.pos, _show_world_event.bind(entry), "mechanism")
+		device.set_meta("world_event",entry)
+	_mount_choice_sites()
 	if destination == "camp" and progress.cleared.has("gate"):
 		_add_interaction("捷径：重卫关隘", Vector2(0, 280), func(): request_travel("gate"), "passage")
 	if destination == "camp" and catalog.regions.has("cistern") and progress.choices.has("waterworks_choice"):
@@ -330,6 +313,40 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 		presentation.enter_region(region_root,environment)
 	region_changed.emit(destination)
 	_save_progress()
+
+func _mount_choice_sites(choice: ExplorationWorldChoiceData=null) -> void:
+	if choice:
+		if choice.grants_claims.is_empty(): return
+		builder.mount_available_stations()
+	for spec in current_data.spell_objects:
+		if choice and not _unlocked_by(spec.required_claims,choice): continue
+		if not catalog.branch_present(spec.required_claims,progress): continue
+		var object := SpellWorldObject.new()
+		object.world_art=rules.world_interaction_art
+		object.spec = spec
+		object.position = spec.pos
+		object.completed = progress.claims.has(spec.id)
+		object.part_taken = not spec.pickup_claim.is_empty() and progress.claims.has(spec.pickup_claim)
+		object.eligibility = field_sites.reason.bind(object)
+		object.completion_handler = field_sites.complete_route.bind(object)
+		object.solved.connect(_on_spell_object_solved)
+		if not spec.work_methods.is_empty():
+			object.inspected.connect(field_sites.on_inspected.bind(object))
+		else:
+			object.inspected.connect(presenter.inspect_puzzle)
+		region_root.add_child(object)
+		for chime in spec.chimes:
+			var bell:=preload("res://gameplay/exploration/chime_interaction.gd").new()
+			bell.mount(self,object,chime)
+	for entry in current_data.exits:
+		if choice and not _unlocked_by(entry.required_claims,choice): continue
+		if not catalog.branch_present(entry.required_claims,progress): continue
+		_add_interaction(entry.title, entry.pos, _use_exit.bind(entry), "passage")
+
+func _unlocked_by(required: PackedStringArray,choice: ExplorationWorldChoiceData) -> bool:
+	for id in choice.grants_claims:
+		if id in required: return true
+	return false
 
 func _use_exit(entry: ExplorationExitData) -> void:
 	if not entry.claims_satisfied(progress):
@@ -420,6 +437,10 @@ func _on_spell_object_solved(spec: SpellPuzzleData) -> void:
 				if not exit.camp_return_title.is_empty(): camp_direct = true
 		var message := spec.completion_text if not spec.completion_text.is_empty() else "机关已解开，物资已保留在现场或收入行囊。"
 		if not unlocked.is_empty(): message += "\n捷径已开启："+"、".join(unlocked)+("；营地可直达此处。" if camp_direct else "；使用现场出口通行。")
+		for device in current_data.events:
+			if spec.id not in device.required_claims: continue
+			var reason:=progress.condition_query.claims_reason(device.required_claims)
+			message+="\n"+(reason if not reason.is_empty() else device.title+"已就绪 · "+ExplorationContentCatalog.compass(device.pos-spec.pos)+"方向")
 		var reports := progress_service.quest_feedback(spec.id)
 		if not reports.is_empty(): message += "\n"+reports
 		ui.notify(message)

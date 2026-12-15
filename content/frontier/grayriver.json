@@ -351,7 +351,7 @@
             2100,
             1400
           ],
-          "text": "向东南进入沉水泵站。水面导电，木架可切断视线；操作机关前先清理附近敌人。入口侧有取水口，污染未处理前只出未净化水。"
+          "text": "往东南下石阶就是泵站。再往东有座空水场。沿河一里地，挑水的人总得绕过去。\n\n工区排污泵管的是湿地。这里这截断管，得进沉水泵站才能接上。"
         },
         {
           "id": "demo.wateryard.sign",
@@ -360,7 +360,7 @@
             2800,
             1530
           ],
-          "text": "沉水总闸恢复供水后，这里开放清水口和常明柴灶；如果封存压力，则维护储备箱可以取用，井下竖井也成为捷径。这里不会同时提供两种后果。"
+          "text": "葵用粉笔记着挑水的趟数。第三十七趟，后面只剩半道白印。\n\n「水送上来，就在这里生火烙饼。若还要留井梯，别拆走那只修理箱，里头有给下一班人的工钱。」\n\n泵站正门在西南。"
         },
         {
           "id": "river.fieldcraft.warning",
@@ -731,12 +731,12 @@
         },
         {
           "id": "demo.maintenance_cache",
-          "title": "封压后保住的维护箱",
+          "title": "夜班的维护箱",
           "pos": [
             2976,
             1376
           ],
-          "hint": "封压后可用：手动开箱3秒；或冲击震开。",
+          "hint": "用随身工具撬开搭扣，或以冲击震开。",
           "routes": [
             {
               "steps": [
@@ -760,7 +760,7 @@
           "required_claims": [
             "demo.pressure_contained"
           ],
-          "completion_text": "维护储备已取出；箱子不会在重进时补满。"
+          "completion_text": "拿走夜班留下的修理料和工钱。箱底有行小字。「扳手挂回原处。」"
         }
       ],
       "facilities": [
@@ -952,6 +952,22 @@
           ],
           "required_claims": [],
           "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+        },
+        {
+          "title": "沿维护竖井下到压力井",
+          "pos": [
+            3240,
+            1660
+          ],
+          "target": "river_cistern_depths",
+          "arrival": [
+            1310,
+            805
+          ],
+          "required_claims": [
+            "demo.pressure_contained"
+          ],
+          "locked_message": "维护竖井没有通行条件。"
         }
       ],
       "encounters": [
@@ -2754,7 +2770,7 @@
     {
       "id": "river_cistern",
       "title": "沉水泵站 / 进水大厅",
-      "description": "湿地与木架构成两条通路。进水轮修好后可下井；后门仍能退出。",
+      "description": "西墙午餐柜里有检修件。循白钉沿外廊走，别在潮湿的中庭久留。",
       "entry": [
         -1250,
         0
@@ -2803,53 +2819,63 @@
           "id": "river_cistern.1",
           "pos": [
             -370,
-            500
+            435
           ],
           "character": "watch_archer",
           "profile": "hunter",
-          "group": "river_cistern.1"
+          "group": "river_cistern.1",
+          "tactics": "pump_post"
         },
         {
           "id": "river_cistern.2",
           "pos": [
             340,
-            -580
+            -395
           ],
           "character": "sluice_alchemist",
           "profile": "sentry",
-          "group": "river_cistern.2"
+          "group": "river_cistern.2",
+          "tactics": "pump_post"
         },
         {
           "id": "river_cistern.3",
           "pos": [
-            930,
-            210
+            860,
+            55
           ],
           "character": "guard",
           "profile": "guard",
-          "group": "river_cistern.3"
+          "group": "river_cistern.3",
+          "tactics": "pump_post"
         },
         {
           "id": "river_cistern.4",
           "pos": [
-            1060,
-            730
+            580,
+            570
           ],
           "character": "hunter",
           "profile": "hunter",
-          "group": "river_cistern.4"
+          "group": "river_cistern.4",
+          "tactics": "pump_post"
         }
       ],
       "notes": [
         {
           "id": "demo.cistern.entry",
-          "title": "泵站值班规程",
+          "title": "钉在门背的换班条",
           "pos": [
             -1250,
             -300
           ],
-          "text": "入口安全区只到西侧木架前。中央水面会导电；远程敌人可以用木架遮挡。进水轮可用冰→冲击解卡，也可花废金属2修理6秒。修完才能下压力井。取水口未复水前产出未净化水，须用锅煮净。",
+          "text": "七号，别再从中庭抄近路。水里走电，护管人还认旧哨线。沿西墙往南拿午餐柜里的工具，看见白钉就贴外墙走。东南交班桌上有我写的那一半。\n\n进水轮在东北。两片金属碎料就能垫平轮齿，也可以先冻住再敲。修好轮子才下得了井。\n\n十一号 · 麦生",
           "leads": [
+            {
+              "claim": "demo.cistern.supply"
+            },
+            {
+              "claim": "demo.cistern.shift"
+            },
             {
               "claim": "demo.cistern.intake"
             }
@@ -2863,23 +2889,25 @@
             -1250,
             300
           ],
-          "text": "有人把食物与检修件留在同一格。整理背包后再拿。",
+          "text": "最后一块饼。麦生把自己的那块也包给挑水的人了。别把旁边那袋谷粮扔了，东岸若能开灶，够再烙一张。",
           "materials": {
             "metal_scrap": 3,
             "cloth": 1,
-            "ration": 2,
-            "charcoal": 2
+            "ration": 1,
+            "charcoal": 2,
+            "grain": 1
           }
         },
         {
           "id": "demo.cistern.shift",
-          "title": "两班交接记录",
+          "title": "两班人的交接簿",
           "pos": [
-            1120,
-            740
+            1220,
+            790
           ],
-          "text": "复水会冲毁维护竖井，封压则永久停掉这段供水。总闸在下层最东端，控制器分别位于南北两侧；决定前始终可以撤离。",
-          "requires_clear": true
+          "text": "七号 · 葵\n「把水接到东岸吧。上回挑到第三十七趟，我就倒在了路上。苇娘说，水一到，她就能在场里支锅了。」\n\n十一号 · 麦生\n「最后一段铜套只能套一根管。水走上管就会冲垮井梯。下回再有人走不动，还要我背他绕过两层哨岗吗？萨芙，把井梯和修理箱留下吧。」\n\n签字的地方空着。沿东墙向北是进水轮。",
+          "requires_clear": true,
+          "reading_margin": 64
         }
       ],
       "puzzles": [
@@ -2890,7 +2918,7 @@
             1184,
             -672
           ],
-          "hint": "冰→冲击；或废金属2检修6秒。",
+          "hint": "用金属碎料两片垫平轮齿，或先冻住再冲击。",
           "routes": [
             {
               "steps": [
@@ -2913,7 +2941,7 @@
             "frost_salt": 1
           },
           "required_claims": [],
-          "completion_text": "进水轮转动，北侧楼梯可下到压力井。"
+          "completion_text": "轮齿重新咬合。东侧楼梯通往压力井。总闸还没动，水还没有送出去。"
         }
       ],
       "exits": [
@@ -2945,7 +2973,7 @@
           "required_claims": [
             "demo.cistern.intake"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "先让西北边的进水轮转起来。"
         }
       ],
       "stations": [
@@ -2957,7 +2985,8 @@
             -1250,
             570
           ],
-          "clean": false
+          "clean": false,
+          "cleaned_by_claim": "demo.water_restored"
         }
       ],
       "patches": [
@@ -2975,7 +3004,7 @@
     {
       "id": "river_cistern_depths",
       "title": "沉水泵站 / 压力井",
-      "description": "南北两组控制器可任意顺序处理。总闸的两种结局会永久改变东岸设施与路线。",
+      "description": "七号管降温，十一号管松锁。两头都卸了压，才能到东墙扳总闸。",
       "entry": [
         -1250,
         0
@@ -3034,43 +3063,46 @@
         {
           "id": "river_cistern_depths.1",
           "pos": [
-            -170,
-            -610
+            -125,
+            -420
           ],
           "character": "sluice_alchemist",
           "profile": "sentry",
-          "group": "river_cistern_depths.1"
+          "group": "river_cistern_depths.1",
+          "tactics": "pump_post"
         },
         {
           "id": "river_cistern_depths.2",
           "pos": [
-            450,
-            600
+            380,
+            360
           ],
           "character": "watch_archer",
           "profile": "hunter",
-          "group": "river_cistern_depths.2"
+          "group": "river_cistern_depths.2",
+          "tactics": "pump_post"
         },
         {
           "id": "river_cistern_depths.3",
           "pos": [
-            1060,
+            590,
             0
           ],
-          "character": "watch_captain",
+          "character": "pump_foreman",
           "profile": "guard",
-          "group": "river_cistern_depths.3"
+          "group": "river_cistern_depths.3",
+          "tactics": "pump_post"
         }
       ],
       "notes": [
         {
           "id": "demo.cistern.warning",
-          "title": "压力井操作牌",
+          "title": "井壁上的两张工牌",
           "pos": [
             -1250,
             -300
           ],
-          "text": "请先清理两侧控制器附近的敌人。北侧过热：用水降温或花清水1、布料1检修；南侧锁紧：用火→冲击或花废金属1、炭屑1检修。每项手工作业6秒，会被伤害打断。总闸只接受两项都完成后的明确选择。",
+          "text": "北管 · 七号葵\n冷却套发烫，拿一份清水浸一条布裹上，或用水引。\n\n南管 · 十一号麦生\n锈锁要用一片金属碎料和一份炭屑，或先烧热再敲开。\n\n备件在西南。先去哪头都成。沿白钉贴墙绕，避开中廊的守工。两边的压力针都落下，才可去东墙选管。没想好就从西梯走。",
           "leads": [
             {
               "claim": "demo.cistern.cooler"
@@ -3088,7 +3120,7 @@
             -1120,
             570
           ],
-          "text": "只取需要的数量，剩余物资仍保存在来源中。",
+          "text": "两只水壶，一壶留给北管，一壶留给赶路人。掉在箱底的炭屑也能用。",
           "materials": {
             "clean_water": 2,
             "cloth": 1,
@@ -3101,12 +3133,12 @@
       "puzzles": [
         {
           "id": "demo.cistern.cooler",
-          "title": "过热的北侧控制器",
+          "title": "七号北管 · 冷却套",
           "pos": [
             544,
             -736
           ],
-          "hint": "水；或清水1、布料1降温检修6秒。",
+          "hint": "用清水一份和布料一份包扎，或以水降温。",
           "routes": [
             {
               "steps": [
@@ -3127,16 +3159,16 @@
           ],
           "materials": {},
           "required_claims": [],
-          "completion_text": "北侧控制器降温，总闸还需要南侧锁扣。"
+          "completion_text": "北管的蒸汽散了，七号针落到底。"
         },
         {
           "id": "demo.cistern.lock",
-          "title": "紧闭的南侧锁扣",
+          "title": "十一号南管 · 锈锁",
           "pos": [
             544,
             736
           ],
-          "hint": "火→冲击；或废金属1、炭屑1检修6秒。",
+          "hint": "用金属碎料一片、炭屑一份撬开，或先加热再冲击。",
           "routes": [
             {
               "steps": [
@@ -3158,7 +3190,7 @@
           ],
           "materials": {},
           "required_claims": [],
-          "completion_text": "南侧锁扣松开。两侧就绪后，到东侧总闸决定河谷水路。"
+          "completion_text": "南管的锁销滑进槽里，十一号针落到底。"
         }
       ],
       "exits": [
@@ -3184,24 +3216,24 @@
           ],
           "target": "camp",
           "arrival": [
-            3000,
-            1200
+            3240,
+            1760
           ],
           "required_claims": [
             "demo.pressure_contained"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "竖井只在封压后通行。"
         }
       ],
       "events": [
         {
           "id": "demo.cistern.decision",
-          "title": "沉水总闸：不可撤销的决定",
+          "title": "沉水总闸 · 最后一截铜套",
           "pos": [
             1280,
             0
           ],
-          "text": "最后的水压只能送向一条旧管线。现在可以先返回，不必立即决定。恢复供水会在东岸开放清水取水口与可用柴灶；永久封压会开放本层直接通往东岸的维护竖井，并保住维护储备。两项互斥，无法反复领取。",
+          "text": "两只压力针都落了。铜套只够接一条管，压进齿槽就拔不出来了。",
           "irreversible": true,
           "required_claims": [
             "demo.cistern.cooler",
@@ -3211,7 +3243,7 @@
             {
               "id": "restore",
               "title": "恢复东岸供水",
-              "text": "返回东岸取水场，下次进入河谷时清水口和柴灶可用。维护竖井被水冲毁。",
+              "text": "东岸水场有清水和常明柴灶，大厅旧水口也能取清水。井梯和维护箱会被冲毁，沿西梯原路离开。",
               "grants_claims": [
                 "demo.water_restored"
               ]
@@ -3219,7 +3251,7 @@
             {
               "id": "contain",
               "title": "永久封存压力",
-              "text": "本层东南维护竖井成为返回东岸的捷径；取水场维护箱可用，但不会恢复供水。",
+              "text": "东南竖井立即通往东岸，往后也能从水场下井。维护箱保住了。旧水口仍出浑水，东岸不能开灶。",
               "grants_claims": [
                 "demo.pressure_contained"
               ]
@@ -3336,7 +3368,16 @@
         2300,
         1650
       ],
-      "description": "双层远征遗迹；入口可撤退，机关具有施法和手动作业路线。"
+      "description": "沿外墙白钉可绕开中廊的护管人。上层西口随时可以撤离。"
+    },
+    {
+      "id": "wateryard",
+      "title": "东岸取水场",
+      "pos": [
+        3120,
+        1520
+      ],
+      "description": "往西南去泵站正门，井里的铜套只能接一条管。"
     }
   ],
   "roads": [
@@ -3737,7 +3778,7 @@
     {
       "id": "river_cistern_survey",
       "title": "巡河·最后一道水闸",
-      "description": "东岸沉水泵站：修进水轮→下井→分别解除南北控制器→明确决定总闸。复水与封压后果互斥；可先撤退。",
+      "description": "进水大厅东南有两班人的交接簿。修好东北进水轮，下井处理南北两管，去东墙决定供水或封压。未定时可先撤离，铜套压下后无法再改。",
       "required_claims": [
         "demo.cistern.intake",
         "demo.cistern.cooler",

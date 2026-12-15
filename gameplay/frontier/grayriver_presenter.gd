@@ -54,8 +54,3 @@ func journal_text() -> String:
 	text += "\n发现记录\n"
 	for note in game.progress.journal: text += "\n"+note.title+"\n"+game.record_text(note)+"\n"
 	return text
-
-func _choose_world_event(entry: ExplorationWorldEventData, choice: ExplorationWorldChoiceData) -> void:
-	if not game.progress_service.choose_world_event(entry,choice):return
-	game.ui.close_modal()
-	game.ui.notify("决定已记录："+choice.title+"。设施与路线从下一次进入区域生效。")
