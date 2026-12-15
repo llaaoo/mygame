@@ -60,7 +60,7 @@ func observe_damage(_source: Node2D,target: Node2D,amount: int) -> void:
 func observe_defense(target: Node2D,outcome: Dictionary) -> void:
 	if target==game.player: defenses.append({"t":active_time,"outcome":outcome.duplicate(),"hp":game.player.health_component.hp,"stamina":game.player.actor_context.actions.stamina.current})
 func observe_fact(fact: Dictionary) -> void:
-	if fact.source=="player" and (fact.kind in ["physical_action_released","item_action_committed","spray_pulse","technique_learned"] or str(fact.kind).begins_with("magic_") or str(fact.kind).begins_with("awakening")):
+	if fact.source=="player" and (fact.kind in ["physical_action_released","item_action_committed","spray_pulse","ranged_hit","spray_contact","bottle_contact","dodge_evaded","hit_blocked","technique_learned"] or str(fact.kind).begins_with("magic_") or str(fact.kind).begins_with("awakening")):
 		domain_events.append({"t":active_time,"kind":fact.kind,"data":fact.data.duplicate(true)})
 	if fact.kind=="physical_action_started" and fact.source=="player": physical_actions.append({"t":active_time,"data":fact.data.duplicate(true)})
 	if fact.kind=="melee_hit" and fact.source=="player": melee_hits.append({"t":active_time,"data":fact.data.duplicate(true)})
