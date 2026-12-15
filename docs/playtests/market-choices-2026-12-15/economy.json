@@ -1,0 +1,154 @@
+{
+  "revision": "9409b70ab51128b4d50024a70106549b104b3441",
+  "home_sha256": "a16b0a82a40756fbf0c8e1084f71116126726f658e7535cd7179dd75586b0382",
+  "start": {
+    "hp": 100,
+    "coins": 0,
+    "scrap": 0,
+    "arrows": 0,
+    "shop_coins": 160,
+    "shop_scrap": 12,
+    "cloth": 5,
+    "charcoal": 7,
+    "crystal": 1,
+    "gear": [
+      {
+        "definition": "river_bow",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.12"
+      }
+    ]
+  },
+  "reserve": {
+    "after_sha256": "2d04526c58d1a7ede353fce28889b8227daa92536135ba234104f5f5b53abbd2",
+    "reopened": {
+      "hp": 100,
+      "coins": 1,
+      "scrap": 0,
+      "arrows": 6,
+      "shop_coins": 154,
+      "shop_scrap": 11,
+      "cloth": 5,
+      "charcoal": 6,
+      "crystal": 1,
+      "gear": [
+        {
+          "definition": "river_bow",
+          "properties": {
+            "upgrade_level": 1,
+            "upgrade_path": "balanced"
+          },
+          "quantity": 1,
+          "uid": "item.12"
+        }
+      ]
+    },
+    "before_crafting": {
+      "hp": 100,
+      "coins": 1,
+      "scrap": 1,
+      "arrows": 0,
+      "shop_coins": 154,
+      "shop_scrap": 11,
+      "cloth": 5,
+      "charcoal": 7,
+      "crystal": 1,
+      "gear": [
+        {
+          "definition": "river_bow",
+          "properties": {
+            "upgrade_level": 1,
+            "upgrade_path": "balanced"
+          },
+          "quantity": 1,
+          "uid": "item.12"
+        }
+      ]
+    }
+  },
+  "bow": {
+    "after_sha256": "7b5f1e0d8492678db0187ccb2bef9c973f8ca6b7680e6bf25f5bbe09c379ad23",
+    "reopened": {
+      "hp": 100,
+      "coins": 3,
+      "scrap": 0,
+      "arrows": 0,
+      "shop_coins": 152,
+      "shop_scrap": 12,
+      "cloth": 5,
+      "charcoal": 7,
+      "crystal": 1,
+      "gear": [
+        {
+          "definition": "river_bow",
+          "properties": {
+            "upgrade_level": 1,
+            "upgrade_path": "balanced"
+          },
+          "quantity": 1,
+          "uid": "item.12"
+        }
+      ]
+    }
+  },
+  "coat": {
+    "after_sha256": "84a7311a5855e0eb754d96fe2400d19146bddbd23fddfc7cb77910da141a502b",
+    "reopened": {
+      "hp": 98,
+      "coins": 2,
+      "scrap": 0,
+      "arrows": 0,
+      "shop_coins": 153,
+      "shop_scrap": 10,
+      "cloth": 4,
+      "charcoal": 7,
+      "crystal": 0,
+      "gear": [
+        {
+          "definition": "river_bow",
+          "properties": {},
+          "quantity": 1,
+          "uid": "item.12"
+        },
+        {
+          "definition": "river_coat",
+          "properties": {
+            "upgrade_level": 1,
+            "upgrade_path": "mobile"
+          },
+          "quantity": 1,
+          "uid": "item.32"
+        }
+      ]
+    }
+  },
+  "ready": {
+    "after_sha256": "9c36e42dd23e12f9939ab1804af3ab5c68e2e95f540fe30b371b14cdd2ba5d0d",
+    "reopened": {
+      "hp": 100,
+      "coins": 0,
+      "scrap": 1,
+      "arrows": 6,
+      "shop_coins": 160,
+      "shop_scrap": 12,
+      "cloth": 5,
+      "charcoal": 6,
+      "crystal": 1,
+      "gear": [
+        {
+          "definition": "river_bow",
+          "properties": {},
+          "quantity": 1,
+          "uid": "item.12"
+        },
+        {
+          "definition": "river_coat",
+          "properties": {},
+          "quantity": 1,
+          "uid": "item.32"
+        }
+      ]
+    }
+  }
+}

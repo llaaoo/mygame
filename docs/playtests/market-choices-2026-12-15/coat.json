@@ -1,0 +1,70 @@
+[
+  {
+    "label": "开始河谷旅程",
+    "op": "click"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3320.0,
+      2200.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "label": "交易与整修",
+    "op": "click"
+  },
+  {
+    "capture": "options",
+    "label": "驿路短刀 ×1 · 8币",
+    "op": "click"
+  },
+  {
+    "label": "出售一件 · 8币",
+    "op": "click"
+  },
+  {
+    "label": "晶砂 ×1 · 3币",
+    "op": "click"
+  },
+  {
+    "label": "出售一件 · 3币",
+    "op": "click"
+  },
+  {
+    "capture": "compare",
+    "label": "旧驿路皮甲 ×1 · 8币",
+    "op": "click"
+  },
+  {
+    "label": "穿上这件装备",
+    "op": "click"
+  },
+  {
+    "capture": "bill",
+    "label": "查看整修单 · 轻装整修 · 9币",
+    "op": "click"
+  },
+  {
+    "capture": "done",
+    "label": "确认整修 · 支付9币",
+    "op": "click"
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "capture": "after",
+    "label": "after",
+    "op": "save"
+  },
+  {
+    "op": "quit"
+  }
+]
