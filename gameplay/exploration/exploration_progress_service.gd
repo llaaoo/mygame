@@ -178,6 +178,7 @@ func claim_quest(quest: ExplorationQuestData, approach_id: String = "") -> bool:
 	if approach: report += "\n完成方式：" + approach.title + "。" + approach.description
 	if not game.progress.claim("quest." + quest.id, "委托完成：" + quest.title, report, [], []):
 		return false
+	if game.progress.tracked_quest==quest.id: game.progress.tracked_quest=""
 	game.progress.choices["quest." + quest.id] = approach_id if approach else "standard"
 	if approach:
 		for key in approach.grants_claims:game.progress.claims[key]=true

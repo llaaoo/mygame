@@ -111,6 +111,13 @@ repeat_hours = 6.0
 maximum_deliveries = 3
 successor_actor_id = "river.aida"
 conditions = Array[ExtResource("condition")]([SubResource("knows_glands")])
+[sub_resource type="Resource" id="late_cart"]
+script = ExtResource("topic")
+id = "late_cart"
+title = "最近还收旧料吗？"
+response = "收。运料车翻在断桥西边，索砾还在等那批货。先去找夹在车辙旁的运料单。要拆自己的甲，先留下身上穿的那件。"
+category = "河谷见闻"
+
 [resource]
 script = ExtResource("profile")
 actor_id = "river.merchant"
@@ -122,4 +129,4 @@ work_position = Vector2(-3280, 2200)
 rest_position = Vector2(-4090, 2670)
 greeting = "先看看要修的是哪件。柜台里的货都是我实有的；你卖来的材料，也会成为排产的原料。"
 familiar_greeting = "是你啊，之前那批木炭已经收好。熟客买货少收一些，店里的余钱和货物仍然有限。"
-topics = [SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted")]
+topics = [SubResource("late_cart"), SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted")]

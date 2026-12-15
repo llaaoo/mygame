@@ -100,6 +100,22 @@ kind = 1
 category = "服务"
 service = "mediation"
 
+[sub_resource type="Resource" id="name_roll"]
+script = ExtResource("topic")
+id = "name_roll"
+title = "这张名册还管用吗？"
+response = "看这里，赫铎按了手印，接班人那栏却空着。名册能证明谁在当值，可没说谁能撤岗。你若见到他，先让他读完这一页。"
+category = "河谷见闻"
+required_claims = PackedStringArray("river.dossier")
+
+[sub_resource type="Resource" id="dispatch"]
+script = ExtResource("topic")
+id = "dispatch"
+title = "调度令上少了哪一班？"
+response = "北岸那一班。风井落锁以后，就没人送回执了。若要去烽堡，先沿庭院南边的断墙走，别提着灯穿过空地。"
+category = "河谷见闻"
+required_claims = PackedStringArray("demo.dispatch")
+
 [resource]
 script = ExtResource("profile")
 actor_id = "river.aida"
@@ -110,4 +126,4 @@ work_position = Vector2(-2840, 2260)
 rest_position = Vector2(-3820, 2680)
 greeting = "我记下的是行路人亲手做成的事。你想找活干，还是问问这片河谷？"
 familiar_greeting = "又见面了。你为河谷做的事我记着，我愿意把更远处的消息也告诉你，但传闻终究得自己去验证。"
-topics = [SubResource("mediation"), SubResource("analysis"), SubResource("about"), SubResource("quests"), SubResource("routes"), SubResource("town_rooms"), SubResource("herbs"), SubResource("archives"), SubResource("bridge_deed")]
+topics = [SubResource("dispatch"), SubResource("name_roll"), SubResource("mediation"), SubResource("analysis"), SubResource("about"), SubResource("quests"), SubResource("routes"), SubResource("town_rooms"), SubResource("herbs"), SubResource("archives"), SubResource("bridge_deed")]

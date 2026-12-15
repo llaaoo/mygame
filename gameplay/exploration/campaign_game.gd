@@ -80,6 +80,7 @@ func _bootstrap() -> void:
 	progress.condition_query.catalog=catalog
 	session.condition_query=progress.condition_query
 	progress.condition_query.actor_query=session.actor_for_id
+	progress.condition_query.topic_seen=session.conversations.seen
 	progress.condition_query.law=session.law
 	progress.condition_query.fieldcraft=session.fieldcraft;progress.condition_query.knowledge_query=session.knows
 	progress.foundation_status=session.snapshot_read_status

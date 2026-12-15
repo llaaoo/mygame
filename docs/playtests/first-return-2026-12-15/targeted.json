@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "revision": "9e77502d5b26584e72e10bfb371b8a552b1e9c7f",
+  "dirty": null,
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 120.0,
+  "logs": "/tmp/mygame-tests-5_87ch1q",
+  "requested": [
+    "content",
+    "maps",
+    "grayriver_content",
+    "world_feedback",
+    "grayriver_demo",
+    "archive_adventure",
+    "frontier_expedition",
+    "worldview_journey",
+    "first_expedition_loop",
+    "npc_interaction_input",
+    "flow_input",
+    "interface_navigation"
+  ],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.429,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--editor",
+        "--import",
+        "--recovery-mode"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/import.log",
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.539,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tools/validate_mvp_content.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/content.log",
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.374,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tools/validate_maps.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/maps.log",
+      "diagnostic": []
+    },
+    {
+      "name": "world_feedback",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.346,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_world_feedback.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/world_feedback.log",
+      "diagnostic": []
+    },
+    {
+      "name": "archive_adventure",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.4,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_archive_adventure.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/archive_adventure.log",
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_demo",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 31.288,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_grayriver_demo.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/grayriver_demo.log",
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.156,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_grayriver_content.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/grayriver_content.log",
+      "diagnostic": []
+    },
+    {
+      "name": "frontier_expedition",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.419,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_frontier_expedition.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/frontier_expedition.log",
+      "diagnostic": []
+    },
+    {
+      "name": "worldview_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.612,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_worldview_journey.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/worldview_journey.log",
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.23,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_first_expedition_loop.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/first_expedition_loop.log",
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interaction_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.914,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_npc_interaction_input.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/npc_interaction_input.log",
+      "diagnostic": []
+    },
+    {
+      "name": "flow_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 28.953,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_flow_input.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/flow_input.log",
+      "diagnostic": []
+    },
+    {
+      "name": "interface_navigation",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 22.225,
+      "command": [
+        "/usr/local/bin/godot",
+        "--headless",
+        "--path",
+        "/tmp/gr-verify",
+        "--script",
+        "res://tests/test_interface_navigation.gd"
+      ],
+      "log": "/tmp/mygame-tests-5_87ch1q/interface_navigation.log",
+      "diagnostic": []
+    }
+  ],
+  "skipped": [],
+  "complete": true
+}
