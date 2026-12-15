@@ -1,0 +1,204 @@
+{
+  "seed_sha256": "a9c791d0c0fa6c73eec3ec0dae2adca797815ebffd60d5ed6c53b39a1ae50e39",
+  "restocked_sha256": "d1f721394f43dd95010c5ac7adbee071cb53cbc0b54c04b7157b200591d6b6e1",
+  "snapshots": {
+    "start": {
+      "step": 1,
+      "date": "第1天 09:01",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 0,
+      "packed_arrows": 0,
+      "tracker": "追踪委托\n受潮档案压印台\n↗ 23步 · 先到入口",
+      "inventory": {
+        "cloth": 4,
+        "charcoal": 7,
+        "river_sabre": 0,
+        "river_coat": 0,
+        "metal_scrap": 0,
+        "arrow": 0,
+        "ration": 2
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.120": "pack"
+      }
+    },
+    "loot": {
+      "step": 5,
+      "date": "第1天 09:04",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 0,
+      "packed_arrows": 0,
+      "tracker": "追踪委托\n受潮档案压印台\n↗ 23步 · 先到入口",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 7,
+        "river_sabre": 1,
+        "river_coat": 1,
+        "metal_scrap": 0,
+        "arrow": 0,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.28": "pocket",
+        "item.120": "pack",
+        "item.31": "pack",
+        "item.32": "pack"
+      }
+    },
+    "dismantled": {
+      "step": 19,
+      "date": "第1天 09:24",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 0,
+      "packed_arrows": 0,
+      "tracker": "镇中整备\n镇中工作台 · 制作木杆箭\n↗ 15步",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 7,
+        "river_sabre": 0,
+        "river_coat": 1,
+        "metal_scrap": 2,
+        "arrow": 0,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.28": "pocket",
+        "item.120": "pack",
+        "item.32": "pack",
+        "item.123": "pack"
+      }
+    },
+    "crafted": {
+      "step": 25,
+      "date": "第1天 09:30",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 0,
+      "packed_arrows": 6,
+      "tracker": "镇中整备\nI选背包里的木杆箭，整叠换位",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 6,
+        "river_sabre": 0,
+        "river_coat": 1,
+        "metal_scrap": 1,
+        "arrow": 6,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.28": "pocket",
+        "item.120": "pack",
+        "item.32": "pack",
+        "item.123": "pack",
+        "item.124": "pack"
+      }
+    },
+    "swapped": {
+      "step": 28,
+      "date": "第1天 09:33",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 6,
+      "packed_arrows": 0,
+      "tracker": "追踪委托\n受潮档案压印台\n↑ 114步 · 先到入口",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 6,
+        "river_sabre": 0,
+        "river_coat": 1,
+        "metal_scrap": 1,
+        "arrow": 6,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.124": "pocket",
+        "item.120": "pack",
+        "item.32": "pack",
+        "item.123": "pack",
+        "item.28": "pack"
+      }
+    },
+    "saved": {
+      "step": 31,
+      "date": "第1天 09:34",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 6,
+      "packed_arrows": 0,
+      "tracker": "追踪委托\n受潮档案压印台\n↑ 114步 · 先到入口",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 6,
+        "river_sabre": 0,
+        "river_coat": 1,
+        "metal_scrap": 1,
+        "arrow": 6,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.124": "pocket",
+        "item.120": "pack",
+        "item.32": "pack",
+        "item.123": "pack",
+        "item.28": "pack"
+      }
+    },
+    "reopened": {
+      "step": 1,
+      "date": "第1天 09:35",
+      "hp": 100,
+      "mp": 0,
+      "coins": 0,
+      "shop_arrows": 16,
+      "pocket_arrows": 6,
+      "packed_arrows": 0,
+      "tracker": "追踪委托\n受潮档案压印台\n↑ 114步 · 先到入口",
+      "inventory": {
+        "cloth": 5,
+        "charcoal": 6,
+        "river_sabre": 0,
+        "river_coat": 1,
+        "metal_scrap": 1,
+        "arrow": 6,
+        "ration": 3
+      },
+      "uids": {
+        "item.109": "pocket",
+        "item.114": "pocket",
+        "item.124": "pocket",
+        "item.120": "pack",
+        "item.32": "pack",
+        "item.123": "pack",
+        "item.28": "pack"
+      }
+    }
+  },
+  "native_revision": "3668bce03bdf81689ea5e31d830edb75c5926f07"
+}

@@ -1,0 +1,11 @@
+support_lines_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+LINES archive withdrawal at (-445.5, 450.0) hp=100 alarms=[]
+LINES archive search last=(-280.5, 450.0) player=(-495.0, -67.00001) guard=(-123.8685, 185.4216) alarms=["river.enemy.river_archive.river_archive.1"] hp=100
+LINES watch held=(609.5992, -700.6628) after=(564.2195, -698.5733) arrows=8->0 shots=8 hp=100 rag=0 alarms=["river.enemy.river_watch.2"]
+PASS support lines: distant warning, peaceful withdrawal, lost sight, east post, paid volleys and break
+exchange_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+PASS issue: live stock, cancellation, shortages, ready ammunition, equipment and cold load

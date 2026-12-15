@@ -1,0 +1,175 @@
+[
+  {
+    "label": "开始河谷旅程",
+    "op": "click"
+  },
+  {
+    "op": "walk_loot",
+    "target": "river.enemy.camp.forest.3"
+  },
+  {
+    "op": "wait",
+    "seconds": 1.4
+  },
+  {
+    "capture": "loot",
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "key": "T",
+    "op": "key"
+  },
+  {
+    "op": "wait",
+    "seconds": 0.7
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3060.0,
+      -1200.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3350.0,
+      -1200.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3260.0,
+      -780.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3500.0,
+      0.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3500.0,
+      900.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3500.0,
+      2100.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "capture": "home",
+    "label": "home",
+    "op": "save"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3320.0,
+      2200.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "label": "交易与整修",
+    "op": "click"
+  },
+  {
+    "capture": "old-blade",
+    "label": "驿路短刀 ×1 · 8币",
+    "op": "click"
+  },
+  {
+    "capture": "scrap",
+    "label": "拆解 · 获得2金属碎料（销毁这件装备）",
+    "op": "click"
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3300.0,
+      1800.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3110.0,
+      1800.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "capture": "workshop",
+    "label": "木杆箭",
+    "op": "click"
+  },
+  {
+    "capture": "crafted",
+    "label": "加工：木杆箭",
+    "op": "click"
+  },
+  {
+    "capture": "packed",
+    "label": "整理：木杆箭",
+    "op": "click"
+  },
+  {
+    "capture": "picker",
+    "label": "整叠换位",
+    "op": "click"
+  },
+  {
+    "capture": "equipped",
+    "label": "收起布料 ×1",
+    "op": "click"
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "op": "wait",
+    "seconds": 0.5
+  },
+  {
+    "capture": "ammo",
+    "label": "restocked",
+    "op": "save"
+  },
+  {
+    "op": "quit"
+  }
+]
