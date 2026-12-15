@@ -9,7 +9,7 @@ const ENTRY_TYPES := {
 	"clean":TYPE_BOOL,"lit":TYPE_BOOL,"boss":TYPE_BOOL,"optional":TYPE_BOOL,
 	"materials":TYPE_DICTIONARY,"rewards":TYPE_DICTIONARY,"harvest":TYPE_DICTIONARY,
 	"actions":TYPE_ARRAY,"equipment":TYPE_ARRAY,"crafts":TYPE_ARRAY,"leads":TYPE_ARRAY,
-	"required_claims":TYPE_ARRAY,"routes":TYPE_ARRAY,"work":TYPE_ARRAY,"methods":TYPE_ARRAY,
+	"required_claims":TYPE_ARRAY,"routes":TYPE_ARRAY,"chimes":TYPE_ARRAY,"work":TYPE_ARRAY,"methods":TYPE_ARRAY,
 	"assembly":TYPE_DICTIONARY,"choices":TYPE_ARRAY,"paths":TYPE_ARRAY,
 	"presentation_profile":TYPE_STRING,"profile":TYPE_STRING,"character":TYPE_STRING,
 	"tactics":TYPE_STRING,"group":TYPE_STRING,"target":TYPE_STRING,"scene":TYPE_STRING,
@@ -89,6 +89,17 @@ static func validate(raw: Variant, path := "res://content/frontier/grayriver.jso
 			var id: String=encounter.id
 			if id.is_empty() or enemy_ids.has(id): errors.append(field+".encounters[%d].id: missing/duplicate '%s'"%[j,id])
 			enemy_ids[id]=true
+		for j in region.get("puzzles",[]).size():
+			var bells: Array=region.puzzles[j].get("chimes",[])
+			for k in bells.size():
+				var pos:=Vector2(bells[k].pos[0],bells[k].pos[1])
+				var at:=field+".puzzles[%d].chimes[%d].pos"%[j,k]
+				if absf(pos.x)>float(region.size[0])*.5-48 or absf(pos.y)>float(region.size[1])*.5-48:
+					errors.append(at+": outside region")
+				for obstacle in region.get("obstacles",[]):
+					var size:=Vector2(obstacle.size[0],obstacle.size[1])
+					var center:=Vector2(obstacle.position[0],obstacle.position[1])
+					if Rect2(center-size*.5,size).grow(48).has_point(pos): errors.append(at+": inside authored wall")
 		for collection in COLLECTIONS:
 			for j in region.get(collection,[]).size():
 				var point:=Vector2(float(region[collection][j].pos[0]),float(region[collection][j].pos[1]))
@@ -155,6 +166,24 @@ static func _entry(entry: Dictionary, collection: String, field: String, errors:
 			var at:=field+".routes[%d]"%i
 			_types(routes[i],{"id":TYPE_STRING,"required_surface":TYPE_STRING,"hold_seconds":TYPE_FLOAT},at,errors)
 			_strings(routes[i].get("steps",[]),at+".steps",errors)
+	if entry.has("chimes"):
+		var chimes:=_objects(entry.chimes,field+".chimes",errors)
+		if collection!="puzzles" or entry.has("template") or chimes.size()!=PuzzleChime.TONES.size():
+			errors.append(field+".chimes: expected three tones on an inline puzzle")
+		var seen: Dictionary={}
+		var routes: Array=entry.get("routes",[])
+		for i in chimes.size():
+			var at:=field+".chimes[%d]"%i
+			_point(chimes[i].get("pos"),at+".pos",errors)
+			var element: Variant=chimes[i].get("element")
+			if not element is String or not PuzzleChime.TONES.has(element) or seen.has(element):
+				errors.append(at+".element: invalid or duplicate tone")
+			else: seen[element]=true
+		if errors.size()==before:
+			if routes.size()!=1 or not routes[0].get("required_surface","").is_empty() or routes[0].get("steps",[]).size()!=seen.size() or not seen.keys().all(func(tag):return tag in routes[0].steps):
+				errors.append(field+".chimes: tones must match one ordered route")
+			if routes.any(func(r):return r.get("id","")==PuzzleChime.METHOD) or entry.get("work",[]).any(func(w):return w.id==PuzzleChime.METHOD):
+				errors.append(field+".chimes: reserved method ID")
 	if entry.has("leads"):
 		var leads:=_objects(entry.leads,field+".leads",errors)
 		for i in leads.size(): _types(leads[i],{"region":TYPE_STRING,"claim":TYPE_STRING},field+".leads[%d]"%i,errors)

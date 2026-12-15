@@ -306,6 +306,9 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 		else:
 			object.inspected.connect(presenter.inspect_puzzle)
 		region_root.add_child(object)
+		for chime in spec.chimes:
+			var bell:=preload("res://gameplay/exploration/chime_interaction.gd").new()
+			bell.mount(self,object,chime)
 	for entry in current_data.exits:
 		_add_interaction(entry.title, entry.pos, _use_exit.bind(entry), "passage")
 	if destination == "camp" and progress.cleared.has("gate"):

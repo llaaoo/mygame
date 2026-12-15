@@ -299,6 +299,15 @@ func validate(catalog: ExplorationContentCatalog) -> Array[String]:
 		for puzzle in region.spell_objects:
 			if puzzle.presentation_profile:
 				for error in puzzle.presentation_profile.validation_errors(): _fail(puzzle,error)
+			var chime_error:=puzzle.chime_error()
+			if not chime_error.is_empty(): _fail(puzzle,chime_error)
+			for chime in puzzle.chimes:
+				if PuzzleChime.TONES.has(chime.element):
+					var cue:=cues.cue(PuzzleChime.TONES[chime.element].cue)
+					if not cue or not cue.sound or cue.channel!="world": _fail(puzzle,"Missing chime sound")
+				for other in region.interaction_points():
+					if other!=chime and not other is SurfacePatchData and chime.pos.distance_to(other.pos)<PlayerInputController.INTERACT_RANGE*2:
+						_fail(puzzle,"Overlapping chime interaction at "+str(chime.pos))
 			_claim(claims, puzzle.id, puzzle)
 			completion_claims[puzzle.id] = true
 			if not puzzle.pickup_claim.is_empty():

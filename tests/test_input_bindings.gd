@@ -18,6 +18,7 @@ func run() -> void:
 	config.set_value("bindings","skill_6",{"key":KEY_Y})
 	check(config.save(InputBindings.PATH)==OK,"Could not stage isolated binding preferences")
 	InputBindings.install()
+	check(not Input.is_action_just_released("skill_5"),"Installing bindings emitted a shortcut release")
 	for action in InputBindings.KEYS:
 		check(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(),"Missing default input: "+action)
 	for pair in [["skill_5",KEY_H],["skill_6",KEY_Y]]:
@@ -36,6 +37,9 @@ func run() -> void:
 	var before:=InputMap.action_get_events("skill_5").size()
 	InputBindings.install()
 	check(InputMap.action_get_events("skill_5").size()==before,"Repeated scene entries duplicated input events")
+	Input.action_press("skill_5")
+	InputBindings.reset_defaults()
+	check(not Input.is_action_pressed("skill_5"),"Rebinding left a held shortcut stuck")
 	# v2 saved defaults migrate; valid customized E and swapped keys survive together.
 	config=ConfigFile.new(); config.set_value("layout","version",2)
 	config.set_value("bindings","loot_all",{"key":KEY_E})

@@ -29,6 +29,7 @@ func run() -> void:
  check(hud._actor_status.is_visible_in_tree() and hud._actor_status.context==game.player.actor_context,"Combat resource strip never bound to campaign actor")
  check(not game.ui._survival_label.get_parent().visible,"Healthy survival information still occupies the world HUD")
  check(not game.ui._terrain_label.get_parent().visible,"Dry ground information still occupies the world HUD")
+ check(game.player.material_wheel.last_source.is_empty() and not hud.skill_bar._hint_panel.visible,"Starting a game silently selected a shortcut")
  # The approved UI keeps the explicitly selected form visible after the light layer closes.
  var manager:=game.player.skill_manager
  var before_stock:=game.session.inventory.material_amounts("player")

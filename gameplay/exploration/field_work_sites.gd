@@ -32,7 +32,7 @@ func _commit_work(method: FieldWorkMethod, site: SpellWorldObject) -> bool:
 
 func complete(site: SpellWorldObject, method_id: String) -> bool:
 	if not reason(site).is_empty(): return false
-	return game.progress_service.solve_puzzle(site.spec, method_id)
+	return game.progress_service.solve_puzzle(site.spec, method_id, site)
 
 func take_part(site: SpellWorldObject) -> bool:
 	if not is_instance_valid(site) or site.get_parent() != game.region_root or site.spec not in game.current_data.spell_objects or game.player.health_component.is_dead or game.player.global_position.distance_to(site.global_position) > PlayerFieldWork.RANGE: return false

@@ -59,7 +59,8 @@ static func _same(first: InputEvent,second: InputEvent) -> bool:
 static func _apply(bindings: Dictionary) -> void:
 	for action in bindings:
 		if not InputMap.has_action(action): InputMap.add_action(action)
-		Input.action_release(action)
+		# Releasing idle actions creates phantom shortcut edges on the first physics tick.
+		if Input.is_action_pressed(action): Input.action_release(action)
 		InputMap.action_erase_events(action)
 		for event in bindings[action]: InputMap.action_add_event(action,event)
 	revision+=1

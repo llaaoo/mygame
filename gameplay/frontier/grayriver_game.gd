@@ -271,6 +271,8 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 			var person: Dictionary=GrayriverStories.PEOPLE[id]
 			progress.claim(person.claim,person.title,"先前旅程已以战斗结束这段纠纷。",[],[])
 	super._change_region(destination,arrival)
+	if destination in ["river_bell","river_bell_depths"]:
+		preload("res://gameplay/frontier/sanctuary_scenery.gd").new().mount(self)
 	if destination!="camp": residents.mount()
 	# New optional encounters remain available in regions cleared by older saves.
 	if destination != "camp" and progress.cleared.has(destination):
@@ -288,6 +290,17 @@ func _show_quests() -> void:
 	hub.open("quests")
 
 func _on_spell_object_solved(spec: SpellPuzzleData) -> void:
+	if spec.id=="demo.bell.cleanser" and progress.claims.has(spec.id):
+		# Flush only the original seep. Player-created poison, fire and ice survive.
+		var surfaces:=GameRuntime.instance.get_simulation_runtime().get_surface_manager()
+		for patch in current_data.surface_patches:
+			if patch.disabled_by_claim!=spec.id: continue
+			var origin:=region_root.to_global(patch.pos)
+			for cell in surfaces.get_cells_in_radius(origin,patch.radius):
+				if cell!=SurfaceManager.cell_at(origin) and origin.distance_to(Vector2(cell)*64+Vector2(32,32))>patch.radius: continue
+				var medium:=surfaces.get_surface(cell)
+				if medium.state==patch.state and medium.get("source","")=="authored:"+region_id:
+					surfaces.apply_tags(cell,["water"],spec.title)
 	super._on_spell_object_solved(spec)
 	builder.mount_available_stations()
 	for child in region_root.get_children():

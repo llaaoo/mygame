@@ -229,7 +229,7 @@ func discover(entry: ExplorationDiscoveryData) -> bool:
 	changed.emit()
 	return true
 
-func solve_puzzle(spec: SpellPuzzleData, method_id: String = "") -> bool:
+func solve_puzzle(spec: SpellPuzzleData, method_id: String = "", site: SpellWorldObject = null) -> bool:
 	if spec not in game.current_data.spell_objects or game.progress.claims.has(spec.id):
 		return false
 	if not game.progress.condition_query.claims_satisfied(spec.required_claims): return false
@@ -245,6 +245,10 @@ func solve_puzzle(spec: SpellPuzzleData, method_id: String = "") -> bool:
 		if game.player.health_component.is_dead or not game.player.stats_component.meets_requirements(method.required_attributes): return false
 		costs = method.material_costs
 		accepted = true
+	if not spec.chimes.is_empty() and method_id==PuzzleChime.METHOD:
+		if not is_instance_valid(site) or site.spec!=spec or site.get_parent()!=game.region_root or not site.chimes_ready(): return false
+		accepted=true
+		method_title="按残铭敲响三口小钟"
 	var supplies := game.player.skill_manager.combinations.supplies
 	if not accepted or not supplies.can_pay(costs): return false
 	var report := spec.completion_text if not spec.completion_text.is_empty() else spec.hint + "\n机关已解开，材料收入行囊。"

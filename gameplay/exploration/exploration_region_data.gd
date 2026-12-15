@@ -48,6 +48,8 @@ func interaction_points() -> Array[Resource]:
 	points.append_array(events)
 	points.append_array(exits)
 	points.append_array(spell_objects)
+	for puzzle in spell_objects:
+		if puzzle: points.append_array(puzzle.chimes)
 	points.append_array(valves)
 	points.append_array(fixed_props)
 	points.append_array(facilities)

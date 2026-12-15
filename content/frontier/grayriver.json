@@ -2230,7 +2230,7 @@
     {
       "id": "river_bell",
       "title": "遗钟墓道 / 净化侧廊",
-      "description": "长廊毒地可从南侧绕过。先恢复净化架，再打开北侧下行门。",
+      "description": "西南铺位旁有一副断担架。沿南墙找净化架，东北封条下是钟室。",
       "entry": [
         -1250,
         0
@@ -2278,12 +2278,13 @@
         {
           "id": "river_bell.1",
           "pos": [
-            -350,
-            470
+            -310,
+            360
           ],
           "character": "bell_keeper",
           "profile": "hunter",
-          "group": "river_bell.1"
+          "group": "river_bell.1",
+          "tactics": "bell_ward"
         },
         {
           "id": "river_bell.2",
@@ -2293,7 +2294,8 @@
           ],
           "character": "hunter",
           "profile": "hunter",
-          "group": "river_bell.2"
+          "group": "river_bell.2",
+          "tactics": "bell_ward"
         },
         {
           "id": "river_bell.3",
@@ -2303,7 +2305,8 @@
           ],
           "character": "sluice_alchemist",
           "profile": "sentry",
-          "group": "river_bell.3"
+          "group": "river_bell.3",
+          "tactics": "bell_ward"
         },
         {
           "id": "river_bell.4",
@@ -2313,7 +2316,8 @@
           ],
           "character": "guard",
           "profile": "guard",
-          "group": "river_bell.4"
+          "group": "river_bell.4",
+          "tactics": "bell_ward"
         }
       ],
       "notes": [
@@ -2324,7 +2328,7 @@
             -1250,
             -300
           ],
-          "text": "入口这里可整备。毒地在中央长廊，沿南侧可绕行。净化架需要水→火冲洗焚除，或者苦叶2、布料1手工净化6秒。之后再去东北的下行门。法术路线消耗自己的介质，现场作业会被受击打断；不是免费替代。",
+          "text": "石灰下露出半行字。「入夜不收……」有人把末尾凿平，又在底下刻了四个字。「有铺就收。」\n\n药包在门南。避开中央毒沟，往南找担架，再贴南墙东行。守槛人认的是旧界石，看见示警就退。\n\n用苦叶两把、布料一份换掉净化架的滤芯，或先水洗再火烘。沿矮墙东端往北，绕过石柱再向东，东北封条要用一片金属撬开。",
           "leads": [
             {
               "claim": "demo.bell.cleanser"
@@ -2342,7 +2346,7 @@
             -1250,
             300
           ],
-          "text": "保留给仍愿意清理墓道的人。",
+          "text": "三把干苦叶，两卷净布，一小瓶清水和醒神药剂。\n\n「先留两把叶、一卷布给滤芯。剩的布够缝铺位。若水口流绿，别灌进净水囊。」",
           "materials": {
             "herb": 3,
             "cloth": 2,
@@ -2352,15 +2356,28 @@
         },
         {
           "id": "demo.bell.names",
-          "title": "石壁上的无名者",
+          "title": "东壁的工牌拓本",
           "pos": [
             1120,
             730
           ],
-          "text": "失联者曾在此庇护受伤的泵工。名录记载了他们的工牌，而非祭品。",
+          "text": "两块铜牌都被擦得发亮。泵房七号，葵。十一号，麦生。床脚刻着同样的号码。\n\n「葵能自己走了。麦生得有人扶。奥伦去还担架，我替他把这四枚旧币压在墙缝里。」\n\n最后一行换了只手。「别把这两个名字刻到碑上。他们今早已经下井接班了。」",
           "requires_clear": true,
           "materials": {
             "coin": 4
+          }
+        },
+        {
+          "id": "demo.bell.litter",
+          "title": "断担架上的七号铜扣",
+          "pos": [
+            -950,
+            785
+          ],
+          "reading_margin": 36,
+          "text": "抬杆被锯下来补床脚。褥子下压着一片扁铜，背面冲着一个七。另一张铺位刻着十一。\n\n「奥伦说，别熔掉这片铜，东北那道封条还得靠它撬。东南墙留着名字，若有家人来找，记得指给他们看。」",
+          "materials": {
+            "metal_scrap": 1
           }
         }
       ],
@@ -2372,7 +2389,7 @@
             544,
             736
           ],
-          "hint": "依次水→火；或苦叶2、布料1净化6秒。",
+          "hint": "苦叶2、布料1换滤芯，或先水洗后火烘。净化后，中央水口能取清水，西南铺位也能修补。",
           "routes": [
             {
               "steps": [
@@ -2394,7 +2411,7 @@
           ],
           "materials": {},
           "required_claims": [],
-          "completion_text": "净化架恢复，重进本层时中央毒地停止渗出；北侧封条已经可以处理。"
+          "completion_text": "滤芯接住了最后一缕绿沫。中央毒沟退了，水口可以接清水。西南铺位已经能修补。沿矮墙东端往北，绕过石柱，再往东找封条。"
         },
         {
           "id": "demo.bell.seal",
@@ -2403,7 +2420,7 @@
             1184,
             -672
           ],
-          "hint": "火→冲击；或废金属1撬松6秒。",
+          "hint": "先净化南侧滤架。用金属碎料1撬开封条，或先加热再冲击。西南断担架下有片扁铜。",
           "routes": [
             {
               "steps": [
@@ -2426,7 +2443,7 @@
           "required_claims": [
             "demo.bell.cleanser"
           ],
-          "completion_text": "下行门开启。钟下封室保留着泵站工牌的最后回执。"
+          "completion_text": "封条裂开。往东南下几级台阶，钟室西南角还压着一张交班回执。"
         }
       ],
       "exits": [
@@ -2458,7 +2475,7 @@
           "required_claims": [
             "demo.bell.seal"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "左上方的封条还在。先去南墙修净化架，再回来撬开它。"
         }
       ],
       "patches": [
@@ -2472,12 +2489,50 @@
           "duration": 120,
           "disabled_by_claim": "demo.bell.cleanser"
         }
+      ],
+      "stations": [
+        {
+          "id": "demo.bell.spout",
+          "title": "避难所的石槽",
+          "kind": "water",
+          "pos": [
+            -208,
+            32
+          ],
+          "clean": false,
+          "cleaned_by_claim": "demo.bell.cleanser"
+        }
+      ],
+      "facilities": [
+        {
+          "id": "demo.bell.bunks",
+          "title": "七号与十一号铺",
+          "pos": [
+            -1240,
+            705
+          ],
+          "service": "outpost",
+          "requires_clear": false,
+          "required_claims": [
+            "demo.bell.cleanser"
+          ],
+          "description": "先修好南侧净化架。用布料1把旧铺缝好，就能在这里短休一小时。",
+          "assembly": {
+            "id": "bell_bunks",
+            "title": "缝好铺面",
+            "duration": 3,
+            "material_costs": {
+              "cloth": 1
+            }
+          },
+          "completion_text": "换下来的旧布上绣着两个工号。这里又能让赶夜路的人睡上一小时。"
+        }
       ]
     },
     {
       "id": "river_bell_depths",
       "title": "遗钟墓道 / 钟下封室",
-      "description": "环绕石柱可切断术士视线；东西两端留下调音记录和泵工回执。",
+      "description": "西北有残铭，西南有回执。沿南墙找三只小钟，也可直接去东侧钟座校准。",
       "entry": [
         -1250,
         0
@@ -2541,38 +2596,41 @@
           ],
           "character": "sluice_alchemist",
           "profile": "sentry",
-          "group": "river_bell_depths.1"
+          "group": "river_bell_depths.1",
+          "tactics": "bell_ward"
         },
         {
           "id": "river_bell_depths.2",
           "pos": [
-            470,
-            620
+            400,
+            230
           ],
           "character": "bell_keeper",
           "profile": "hunter",
-          "group": "river_bell_depths.2"
+          "group": "river_bell_depths.2",
+          "tactics": "bell_ward"
         },
         {
           "id": "river_bell_depths.3",
           "pos": [
-            1050,
-            120
+            802,
+            116
           ],
           "character": "bell_keeper",
           "profile": "hunter",
-          "group": "river_bell_depths.3"
+          "group": "river_bell_depths.3",
+          "tactics": "bell_ward"
         }
       ],
       "notes": [
         {
           "id": "demo.bell.warning",
-          "title": "调音人的笔录",
+          "title": "断成两半的调音铭",
           "pos": [
             -1250,
             -300
           ],
-          "text": "回声不接受胡乱敲击：先凝霜，再加热，最后冲击。不会这些动作也可用晶砂1、布料1校准6秒。先读南侧回执再去东侧钟座。记录揭示：泵站既可恢复供水，也可永久封压，无法两全。",
+          "text": "「霜落在先，……在后，末了才轮到槌。」缺口正好能嵌下一枚工牌。\n\n钟舌旁刻着音痕。一道低，两道中，三道高。西南回执上拓了缺字。读完再沿南墙找三只小钟，走近敲响，错音会让前面的余响消散。\n\n也可到东面大钟前用晶砂1、布料1校准，或让对应元素依次命中大钟。",
           "leads": [
             {
               "claim": "demo.bell.receipt"
@@ -2590,7 +2648,7 @@
             -1080,
             600
           ],
-          "text": "工牌背面写着：沉水压力井的两个控制器要分别解除，再去总闸决定水路。复水能让东岸取到清水，封压则保留竖井作为捷径。请带回镇中。",
+          "text": "「七号葵、十一号麦生，今晨接回东岸。缺勤两夜记在我名下。请把铺位留给下一班。」签名只剩一个奥字。\n\n纸背拓下半句「……炭火在后」。霜纹三道，炭火一道，槌印两道。大钟旁也能看到音痕。\n\n两班的控制器都要解除，先后不拘。总闸若复水，东岸有水可喝；若封压，留下竖井通路。",
           "materials": {
             "crystal": 2,
             "cloth": 1,
@@ -2606,7 +2664,7 @@
             1248,
             352
           ],
-          "hint": "冰→火→冲击；或晶砂1、布料1校准6秒。",
+          "hint": "先取西南的泵工回执。循残铭敲南侧小钟，或按冰、火、冲击的顺序命中大钟。也能用晶砂1、布料1直接校准。",
           "routes": [
             {
               "steps": [
@@ -2619,7 +2677,7 @@
           "work": [
             {
               "id": "core_work",
-              "title": "手动检修：失调的遗钟",
+              "title": "用晶砂和布垫校准钟舌",
               "duration": 6,
               "material_costs": {
                 "crystal": 1,
@@ -2634,7 +2692,30 @@
           "required_claims": [
             "demo.bell.receipt"
           ],
-          "completion_text": "钟声穿过旧水道，回执被完整译出。下一站：东岸沉水泵站，先修进水轮，再下压力井。"
+          "completion_text": "低沉的回声从东岸传来。七号和十一号都交了班。循旧运送坡回西林，去沉水泵站查两班人的交接。",
+          "chimes": [
+            {
+              "element": "fire",
+              "pos": [
+                695,
+                775
+              ]
+            },
+            {
+              "element": "impact",
+              "pos": [
+                928,
+                620
+              ]
+            },
+            {
+              "element": "ice",
+              "pos": [
+                1170,
+                834
+              ]
+            }
+          ]
         }
       ],
       "exits": [
@@ -2653,7 +2734,7 @@
           "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
         },
         {
-          "title": "旧运尸坡返回西林",
+          "title": "沿担架坡返回西林",
           "pos": [
             1330,
             700
@@ -2666,7 +2747,7 @@
           "required_claims": [
             "demo.bell.core"
           ],
-          "locked_message": "通路尚未接通。先阅读入口说明，处理本层的机关；返回入口始终可撤退。"
+          "locked_message": "钟声还没传来。先取西南的交班回执，再敲小钟或校准北边的大钟。"
         }
       ]
     },
@@ -3246,7 +3327,7 @@
         -4300,
         -900
       ],
-      "description": "双层远征遗迹；入口可撤退，机关具有施法和手动作业路线。"
+      "description": "旧担架的辙痕通向墓道。净化架、两张铺位和一排工号，留下泵工避难的经过。"
     },
     {
       "id": "river_cistern",
@@ -3620,7 +3701,7 @@
     {
       "id": "river_bell_inquiry",
       "title": "巡河·钟下的回执",
-      "description": "西林遗钟墓：净化侧廊→下行门→阅读泵工回执→校准遗钟。沿南侧避开毒地；在安全入口读说明。",
+      "description": "沿南墙恢复净化架，撬开东北封条。下楼读泵工回执，循铭刻敲小钟或到大钟前校准。",
       "required_claims": [
         "demo.bell.cleanser",
         "demo.bell.seal",
@@ -3640,7 +3721,7 @@
     {
       "id": "river_bell_names",
       "title": "遗钟·未被抹掉的名字",
-      "description": "找出墓道东南石壁上的无名者，查明失联巡河员庇护了谁。",
+      "description": "西南铺位上有两个工号。去东南石壁核对名字，查明奥伦送来了谁。",
       "required_claims": [
         "demo.bell.names"
       ],
@@ -3648,7 +3729,10 @@
         "demo.bell.entry"
       ],
       "required_clears": [],
-      "points": 1
+      "points": 1,
+      "discovery_claims": [
+        "demo.bell.litter"
+      ]
     },
     {
       "id": "river_cistern_survey",
