@@ -1,5 +1,19 @@
 # 灰河谷巡河篇章：系统深化与远征内容
 
+## 2026-12-15 巡河路线复测索引
+
+| 路段 | 可验证的选择 |
+|---|---|
+| 河谷镇、旧猎营、返镇 | [首返引导](playtests/first-return-2026-12-15/REPORT.md)、[余毒与战后补给](playtests/ailment-recovery-2026-12-15/REPORT.md)、[四种首战武器](playtests/first-weapons-2026-12-15/REPORT.md) |
+| 客栈、驿路、矿道 | [追欠粮与交涉](playtests/road-grain-2026-12-15/REPORT.md)、[盐锅和欠货账](playtests/mine-supply-2026-12-15/REPORT.md) |
+| 烽堡、遗钟墓、泵站、旧监狱 | [绕哨与点烽](playtests/watch-signal-2026-12-15/REPORT.md)、[避难与钟序](playtests/bell-sanctuary-2026-12-15/REPORT.md)、[分水与检修](playtests/pump-shifts-2026-12-15/REPORT.md)、[北闸与总报告](playtests/prison-reckoning-2026-12-15/REPORT.md) |
+| 继续整备 | [哨兵协同与补箭](playtests/support-lines-2026-12-15/REPORT.md)、[装备交易与整修](playtests/market-choices-2026-12-15/REPORT.md)、[实战成长与关窗保存](playtests/practice-routes-2026-12-15/REPORT.md) |
+| 猎弓 | [长按、点射和遮挡](playtests/bow-draw-2026-12-15/REPORT.md)、[逐箭结算和拾回](playtests/spent-arrows-2026-12-15/REPORT.md) |
+
+以上记录混合了独立新档、战前分档和受控场景。下次完整远征应从未觉醒新档连续走到巡河报告，记录没有测试路点指引时的迷路、耗材短缺、撤退、存读档和交卷时间。另选分档比较觉醒和物品路线。当前没有连续两小时的自然试玩结论。
+
+## 原始目标
+
 2026-11-08（北京时间）。起点 e9c72fbb5537c780f1b39a4cf968c46ac3daa4fe。目标是约两小时的可玩demo；本文区分内容预算、受控验证、正常AI输入复走和未验收项目。
 
 ## 2026-12-15 第一批战利品如何花

@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "revision": "e915b0a518c9c9a61d330dd6a8718a738dbb4dc5",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "gut_domain",
+    "content",
+    "inventory_lifecycle",
+    "weapon_actions",
+    "counterplay",
+    "weapon_enchantment",
+    "weapon_combos",
+    "weapon_combo_contacts",
+    "foundation_combat",
+    "enemy_diversity",
+    "actor_animation",
+    "save_sections_game",
+    "save_system",
+    "bow_draw_input",
+    "support_lines_input"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.409,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.613,
+      "diagnostic": []
+    },
+    {
+      "name": "gut_domain",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.933,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.488,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.95,
+      "diagnostic": []
+    },
+    {
+      "name": "counterplay",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.335,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_enchantment",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.292,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combos",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.991,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combo_contacts",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.894,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_combat",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.635,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_diversity",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.443,
+      "diagnostic": []
+    },
+    {
+      "name": "actor_animation",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.185,
+      "diagnostic": []
+    },
+    {
+      "name": "save_system",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 1.825,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.294,
+      "diagnostic": []
+    },
+    {
+      "name": "bow_draw_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.754,
+      "diagnostic": []
+    },
+    {
+      "name": "support_lines_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 33.615,
+      "diagnostic": []
+    }
+  ]
+}
