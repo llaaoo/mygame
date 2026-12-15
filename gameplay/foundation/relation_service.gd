@@ -12,10 +12,13 @@ func join_affiliation(actor_id: String,id: String) -> bool:
 	_affiliations[actor_id]=id
 	return true
 var facts: GameplayFacts
+func personal_attitude(a: String,b: String) -> String:
+	return str(personal.get(a+"|"+b,""))
+
 func attitude(a: String,b: String) -> String:
 	if a==b: return "friendly"
-	var key:=a+"|"+b
-	if personal.has(key): return personal[key]
+	var override:=personal_attitude(a,b)
+	if not override.is_empty(): return override
 	var fa: String=memberships.get(a,"")
 	var fb: String=memberships.get(b,"")
 	return "friendly" if not fa.is_empty() and fa==fb else str(factions.get(fa+"|"+fb,"neutral"))

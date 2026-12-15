@@ -64,6 +64,7 @@ func _topic_text(entry: NpcTopic) -> String:
 func _rows() -> void:
 	W.clear(_screen.rows)
 	for entry: NpcTopic in conversation.catalog.profile(npc_id).topics:
+		if not conversation.topic_current(entry): continue
 		if not _screen.search.text.is_empty() and not (entry.title+entry.category).contains(_screen.search.text): continue
 		var button:=W.button(_topic_text(entry),_select.bind(entry.id))
 		button.set_meta("topic",entry.id)

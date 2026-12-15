@@ -13,6 +13,7 @@ func adapter_for(id: String) -> TownServices:
 	return _adapters[id]
 func mount() -> void:
 	game.session.conversations.record=game.progress_service.record_service_result
+	game.session.conversations.story_stage=game.stories.story_stage
 	for profile in game.session.conversations.catalog.profiles:
 		if profile.region_id!=game.region_id: continue
 		if profile.market: adapter_for(profile.actor_id).ensure_stock()

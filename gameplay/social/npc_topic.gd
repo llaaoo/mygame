@@ -5,6 +5,10 @@ enum Kind { INFORMATION, SERVICE, FAVOR }
 @export var id := ""
 @export var title := ""
 @export_multiline var response := ""
+## Mutually exclusive entries in a story share a thread. Each has its own
+## permanent topic ID, so hearing one reply never rewrites an earlier visit.
+@export var story_thread := ""
+@export var story_stage := ""
 @export var category := "闲谈"
 @export var kind: Kind = Kind.INFORMATION
 @export var service := ""
@@ -24,6 +28,8 @@ enum Kind { INFORMATION, SERVICE, FAVOR }
 func validation_errors() -> Array[String]:
 	var errors: Array[String]=[]
 	if id.is_empty() or "/" in id or title.is_empty() or response.is_empty() or kind not in Kind.values() or minimum_disposition < -100 or minimum_disposition>100: errors.append("Invalid NPC topic")
+	if story_thread.is_empty()!=story_stage.is_empty() or not story_thread.is_empty() and kind!=Kind.INFORMATION:
+		errors.append("Invalid story topic: "+id)
 	if not is_finite(repeat_hours) or repeat_hours<0 or repeat_hours>72 or maximum_deliveries<1 or maximum_deliveries>20 or maximum_deliveries>1 and repeat_hours<=0:errors.append("Invalid favor cadence: "+id)
 	if not StatsComponent.valid_requirements(required_attributes): errors.append("Invalid dialogue attributes: "+id)
 	for condition in conditions:

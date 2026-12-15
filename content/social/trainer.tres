@@ -47,8 +47,8 @@ payment = {"coin": 3}
 [sub_resource type="Resource" id="bridge_deed"]
 script = ExtResource("topic")
 id = "bridge_deed"
-title = "谈谈与断桥守望者的协议"
-response = "你亲自解决了断桥的纠纷。能留住补给、也能留住性命，这同样是战斗判断。"
+title = "谈谈旧驿路上的纠纷"
+response = "拦路的事我听说了。可巡路靠的是每天有人接班。你要是也想走这条路，先想好，断了粮打算怎么办？"
 category = "河谷成果"
 required_claims = PackedStringArray("river.bridge_settled")
 recognition = 10
