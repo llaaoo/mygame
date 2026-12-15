@@ -8,6 +8,8 @@ func _init() -> void:call_deferred("run")
 func check(ok: bool,message: String) -> void:
 	if not ok:failures.append(message);push_error(message)
 func run() -> void:
+	# Observe the real root close signal without terminating the test runner.
+	auto_accept_quit=false
 	# An actual checked-in historical game save, not a current snapshot relabelled v9.
 	var historic:="res://docs/reviews/senior-first-play-2026-11-08/evidence/final-normal-save_3.sav"
 	var original:=FileAccess.get_file_as_bytes(historic)
@@ -43,13 +45,19 @@ func run() -> void:
 	check(store.receive("player","resin_sprayer",1)==1,"Used item fixture has no real capacity")
 	var uid: String=store.entries("player.pocket").filter(func(row: Dictionary):return row.definition=="resin_sprayer")[0].uid
 	check(store.spend_instance("player",uid,"doses",1) and game.world_storage.transfer(storage,uid,1,storage.id).accepted,"Could not create an actual persistent used instance")
-	game._save_progress()
+	# No frame is allowed for the normal autosave timer before the close request.
+	game.session.facts.publish("ranged_hit","player",{"family":"last.shot"})
+	var pending_mastery:=game.player.mastery_manager.serialize_state()
+	check(game._save_dirty,"Last contact did not queue progress")
+	game.get_window().close_requested.emit()
+	check(not game._save_dirty,"Window close lost the queued save")
 	var expected:=store.entries(storage.id);var private_id:=storage.id
 	var data:=SaveManager.instance.read_extension(3,game.save_section)
 	check(data.foundation.__versions.production==1 and data.foundation.__versions["test.cartography"]==1 and data.foundation["test.cartography"].budget==7,"Actual session modules were not versioned independently")
 	check(data.foundation.inventory.containers.has(private_id) and record.next_uid<=data.foundation.inventory.next_uid,"Upgrade lost real inventory or rewound UID allocation")
 	await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true)
 	check(game.region_id=="river_inn" and game.session.inventory.entries(private_id)==expected and game.session.inventory.item(uid).properties.doses==2,"Actual modular reload changed room/UID/doses")
+	check(game.player.mastery_manager.serialize_state()==pending_mastery,"Cold reload lost the final weapon practice")
 	magic=game.player.actor_context.magic
 	check(magic.awakened and magic.legacy_exempt and magic.hp_cost==0 and is_zero_approx(magic.stamina_cost),"Cold reload lost grandfathered eligibility or applied a new awakening cost")
 	# This module is currently absent, but another ordinary save must retain it.
@@ -62,6 +70,9 @@ func run() -> void:
 	var actor:=game.player;var before:=game.session.inventory.snapshot()
 	game.reload_progress()
 	check(SaveManager.instance.last_read.status==SaveRepository.Status.UNSUPPORTED_VERSION and game.player==actor and game.session.inventory.snapshot()==before,"F9 partially loaded a newer nested module or fell back to an older backup")
+	game._queue_save()
+	game.get_window().close_requested.emit()
+	check(game._save_dirty and FileAccess.get_file_as_bytes("user://save_3.sav")==protected_bytes,"Close overwrote an unsupported slot")
 	check(not SaveManager.instance.save_game(3) and FileAccess.get_file_as_bytes("user://save_3.sav")==protected_bytes,"Autosave overwrote a newer nested module")
 	await fixture.close()
 	if failures.is_empty():print("PASS modular campaign save: actual historical migration, real NPC/service state and persistent used item in interior, unknown nested module retention across re-entry/save, UID allocator and future nested module F9/autosave protection")
