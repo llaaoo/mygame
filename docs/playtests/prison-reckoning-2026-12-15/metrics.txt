@@ -1,0 +1,13 @@
+furnace_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Furnace closed=false warning=0.75s distance=43 HP 70 -> 70
+Furnace closed=true warning=1.4s distance=47 HP 70 -> 70
+PASS furnace: live windups, aimed melee-range warning, sidestep, disengagement
+prison_input
+Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+Prison walk 3845 px, HP 100 -> 100, alarms 0
+PASS prison input: order, retreat, corroboration, damper and report
