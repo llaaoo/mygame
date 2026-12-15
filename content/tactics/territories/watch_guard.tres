@@ -6,4 +6,4 @@ role = 2
 warning_radius = 405.0
 defend_radius = 185.0
 warning_seconds = 1.4
-observation = "挡在同哨弓手前。拉开两人距离或耗尽箭袋，可打散协防。"
+observation = "护住弓手一侧。绕到墙后切断视线，或等箭袋耗尽。"

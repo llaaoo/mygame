@@ -24,7 +24,9 @@ func run() -> void:
 	var archer:=game.session.actor_for_id(EAST) as Enemy
 	var west:=game.session.actor_for_id(WEST) as Enemy
 	var patrol:=game.session.actor_for_id(PATROL) as Enemy
-	guard.actor_context.awareness.provoke(guard.position)
+	game.player.position=Vector2(228,-680)
+	for tick in 3:await physics_frame
+	guard.actor_context.awareness.provoke(game.player.position)
 	check(archer.actor_context.awareness.phase=="search" and west.actor_context.awareness.phase=="quiet","East alarm did not stay within the post")
 	check(game.session.encounters.cover_position(guard.actor_context,game.player).is_finite(),"Armed east archer not covered")
 	check(store.pay(EAST,{"arrow":8},true) and not game.session.encounters.cover_position(guard.actor_context,game.player).is_finite(),"Empty quiver still provides ranged support")

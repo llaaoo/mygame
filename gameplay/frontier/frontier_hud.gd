@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 	var selecting:=is_instance_valid(game.player.material_wheel) and game.player.material_wheel.visible
 	tracker.visible=not selecting and not game.player.ui_blocked
 	time_label.visible=tracker.visible
+	game.ui.show_compass_warning(_distant_warning() if tracker.visible else "")
 	var goal:=game.guidance.current_goal()
 	var orienting:=bool(goal.get("journey",false))
 	tracker.visible=tracker.visible and not goal.is_empty()
@@ -94,6 +95,27 @@ func _process(delta: float) -> void:
 		interact.text=InputBindings.label("interact")+"  "+title
 		interact.tooltip_text=title+" · 点击与"+InputBindings.label("interact")+"交互相同；须在目标附近"
 		_layout_prompt()
+func _distant_warning() -> String:
+	if game.player.health_component.is_dead:return ""
+	var urgent: Enemy
+	var seconds:=INF
+	for enemy: Enemy in game.active_enemies:
+		if not is_instance_valid(enemy) or not enemy.actor_context or enemy.health_component.is_dead:continue
+		var alert:=enemy.actor_context.awareness
+		if not alert or alert.phase!="warning" or alert.warning_remaining()>=seconds:continue
+		# Distant or off-screen warnings cannot rely on the nameplate.
+		var pos:=enemy.get_global_transform_with_canvas().origin
+		var on_screen:=get_viewport().get_visible_rect().grow_individual(-120,-150,-120,-100).has_point(pos)
+		if on_screen and enemy.position.distance_to(game.player.position)<260:continue
+		if not enemy.can_see(game.player):continue
+		urgent=enemy
+		seconds=alert.warning_remaining()
+	if urgent:
+		var angle:=roundi((urgent.position-game.player.position).angle()/(PI/4))
+		var arrow: String=["→","↘","↓","↙","←","↖","↑","↗"][posmod(angle,8)]
+		return "%s  %s示警 · 退开或找遮挡  %.1f秒"%[arrow,urgent.enemy_name,seconds]
+	return ""
+
 func _layout_prompt() -> void:
 	var prompt:=interact.get_parent() as Control
 	var viewport:=get_viewport().get_visible_rect().size

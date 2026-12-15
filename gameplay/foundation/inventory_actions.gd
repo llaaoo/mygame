@@ -37,6 +37,11 @@ func transfer(uid: String,destination: String,quantity: int) -> OperationResult:
  var reason:=str(management_reason.call())
  if not reason.is_empty(): return OperationResult.reject(reason)
  return _finish(store.commit(store.preview(source,destination,uid,quantity)))
+func ready_stack(plan: TransferPlan,stow_uid: String) -> OperationResult:
+ if not _available(): return OperationResult.reject("当前无法整理。")
+ var reason:=str(management_reason.call())
+ if not reason.is_empty(): return OperationResult.reject(reason)
+ return _finish(session.inventory.swap_carried(actor.actor_context.id,plan,stow_uid))
 func split(uid: String,quantity: int) -> OperationResult:
  if not _available(): return OperationResult.reject("当前无法拆分。")
  var reason:=str(management_reason.call())

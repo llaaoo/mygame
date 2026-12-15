@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterTactics" format=3]
+[ext_resource type="Script" path="res://gameplay/encounters/encounter_tactics.gd" id="rules"]
+[resource]
+script = ExtResource("rules")
+role = 1
+warning_radius = 380.0
+defend_radius = 165.0
+warning_seconds = 2.0
+alarm_radius = 350.0
+search_seconds = 4.0
+observation = "退到书架后避开视线。两名守卫靠近时能互相示警。"

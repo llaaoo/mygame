@@ -257,7 +257,8 @@ func _show_detail() -> void:
 				"crafts":
 					var supplies:=game.survival.supplies
 					for id in supplies.crafting_recipes:
-						if supplies.knows_recipe(id): card.add_child(W.label(supplies.title(id)+" ← "+supplies.describe_cost(supplies.crafting_recipes[id].inputs),13,true))
+						var recipe:=supplies.crafting_recipes[id] as CraftingRecipe
+						if supplies.knows_recipe(id): card.add_child(W.label("%s ×%d ← %s"%[supplies.title(recipe.output_id),supplies.craft_output(recipe),supplies.describe_cost(recipe.inputs)],13,true))
 					var target:=game.player.input_controller.interaction_target(true)
 					if target is ExplorationInteractable and target.callback==game.workshop.show_crafts: _detail.add_child(W.button("使用附近工作台",_interact.bind(weakref(target))))
 					else: card.add_child(W.label("靠近工作台后，可按F或点击屏幕中的交互按钮。",13,true))

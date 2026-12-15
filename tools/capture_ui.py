@@ -16,7 +16,7 @@ TESTS = ("ui_vertical_input", "ui_prototype_input", "immersive_ui_input")
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New evidence directory")
-    parser.add_argument("--tests", nargs="+", choices=(*TESTS, "watch_signal_input", "bell_sanctuary_input", "pump_decision_input", "pump_contain_input", "pump_restore_input", "prison_input", "furnace_input", "exchange_input"), default=list(TESTS))
+    parser.add_argument("--tests", nargs="+", choices=(*TESTS, "watch_signal_input", "support_lines_input", "bell_sanctuary_input", "pump_decision_input", "pump_contain_input", "pump_restore_input", "prison_input", "furnace_input", "exchange_input"), default=list(TESTS))
     parser.add_argument("--display", type=int, default=95)
     args = parser.parse_args()
     out = args.output.resolve()

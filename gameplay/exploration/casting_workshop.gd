@@ -161,7 +161,7 @@ func _craft_detail(screen: ExpeditionScreen,id: String) -> void:
 	screen.detail.add_child(action)
 	if supplies.inventory_store:
 		var pocket:=supplies.inventory_store.count(supplies.actor_id,recipe.output_id,false,true)
-		card.add_child(FoundationWidgets.label("当前口袋%d / 背包%d；战斗施法只使用口袋材料。"%[pocket,supplies.count(recipe.output_id)-pocket],14,true))
+		card.add_child(FoundationWidgets.label("当前口袋%d / 背包%d · 战斗只取用口袋里的箭和施法材料。"%[pocket,supplies.count(recipe.output_id)-pocket],14,true))
 		if supplies.count(recipe.output_id)>0: screen.detail.add_child(FoundationWidgets.button("整理："+supplies.title(recipe.output_id),_prepare_output.bind(recipe.output_id)))
 
 func _prepare_output(id: String) -> void:
@@ -177,7 +177,9 @@ func _craft_selected(screen: ExpeditionScreen,id: String) -> void:
 		game._save_progress()
 		var pocket:=supplies.inventory_store.count(supplies.actor_id,recipe.output_id,false,true) if supplies.inventory_store else supplies.count(recipe.output_id)
 		message="制成%s ×%d · 当前口袋%d / 背包%d"%[supplies.title(recipe.output_id),supplies.craft_output(recipe),pocket,supplies.count(recipe.output_id)-pocket]
-		if pocket==0: message+=" · 先点整理，移入口袋后才能用于战斗。"
+		if pocket==0 and supplies.inventory_store:
+			var full:=supplies.inventory_store.space(supplies.actor_id+".pocket",recipe.output_id)==0
+			message+=" · 点整理 → 整叠换位，选一叠收回背包。" if full else " · 点整理 → 移至口袋。"
 	game.ui.notify(message)
 	screen.status.text=message
 	_craft_rows(screen,id,screen.search.text)

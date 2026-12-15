@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "revision": "3668bce03bdf81689ea5e31d830edb75c5926f07",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "gut_domain",
+    "content",
+    "maps",
+    "content_preflight",
+    "map_authoring",
+    "archive_adventure",
+    "world_depth_territory",
+    "watch_evidence",
+    "support_lines_input",
+    "watch_signal_input",
+    "enemy_observation_input",
+    "enemy_phase_input",
+    "enemy_disengagement",
+    "tactical_ai",
+    "enemy_diversity",
+    "counterplay",
+    "combat_tactics",
+    "weapon_actions",
+    "weapon_combos",
+    "actor_animation",
+    "first_expedition_loop",
+    "exchange_input",
+    "foundation_inventory",
+    "inventory_lifecycle",
+    "inventory_stability",
+    "save_sections_game",
+    "grayriver_journey",
+    "grayriver_loot",
+    "immersive_ui_input",
+    "world_coherence"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.363,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.634,
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.532,
+      "diagnostic": []
+    },
+    {
+      "name": "gut_domain",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.638,
+      "diagnostic": []
+    },
+    {
+      "name": "map_authoring",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.23,
+      "diagnostic": []
+    },
+    {
+      "name": "archive_adventure",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.891,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_territory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.034,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_evidence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.038,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.523,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_disengagement",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.582,
+      "diagnostic": []
+    },
+    {
+      "name": "tactical_ai",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.98,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_diversity",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.088,
+      "diagnostic": []
+    },
+    {
+      "name": "counterplay",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.232,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_tactics",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.029,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.131,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combos",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.029,
+      "diagnostic": []
+    },
+    {
+      "name": "actor_animation",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.733,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_inventory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.774,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.138,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.293,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.941,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_loot",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.896,
+      "diagnostic": []
+    },
+    {
+      "name": "support_lines_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 33.003,
+      "diagnostic": []
+    },
+    {
+      "name": "watch_signal_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 76.47,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_observation_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.23,
+      "diagnostic": []
+    },
+    {
+      "name": "enemy_phase_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.75,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 20.769,
+      "diagnostic": []
+    },
+    {
+      "name": "exchange_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.72,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_stability",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.085,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.043,
+      "diagnostic": []
+    },
+    {
+      "name": "immersive_ui_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.415,
+      "diagnostic": []
+    }
+  ]
+}

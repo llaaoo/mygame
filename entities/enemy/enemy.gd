@@ -476,7 +476,11 @@ func _tick_idle_navigation(delta: float) -> void:
 		_suspicion_timer = maxf(0.0, _suspicion_timer - delta)
 
 	if _returning_home:
-		_move_towards_point(_home_position)
+		var destination:=_home_position
+		if actor_context and actor_context.awareness and actor_context.region.navigation and position.distance_to(_home_position)>48:
+			var route:=actor_context.region.navigation.direction(position,_home_position)
+			if not route.is_zero_approx():destination=position+route*40
+		_move_towards_point(destination)
 		if global_position.distance_to(_home_position) <= return_tolerance:
 			_returning_home = false
 			velocity = Vector2.ZERO

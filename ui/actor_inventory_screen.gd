@@ -31,6 +31,7 @@ var _details: VBoxContainer
 var _detail_column: VBoxContainer
 var _detail_actions: GridContainer
 var _binding_host: VBoxContainer
+var _swap_uid := ""
 var _binding_open := false
 var _compare_open := false
 var _compare_return_scroll := 0
@@ -79,7 +80,7 @@ func open(focus := "all",ground := "") -> void:
  if actor.health_component.is_dead or not GameUIStyle.can_open(self): return
  _view_generation+=1
  mode=focus; ground_id=ground; selected=""; selected_slot=-1; container_filter="all"
- _search.text=""; _binding_open=false; _compare_open=false; _more_open=false; _detail_signature.clear(); _last_health=actor.health_component.hp
+ _swap_uid=""; _search.text=""; _binding_open=false; _compare_open=false; _more_open=false; _detail_signature.clear(); _last_health=actor.health_component.hp
  _dirty=true; show(); GameUIStyle.begin_modal(self); _refresh(); _focus_entry.call_deferred()
 func _focus_entry() -> void:
  if not visible: return
@@ -122,6 +123,8 @@ func _input(event: InputEvent) -> void:
  if not visible or not event is InputEventKey or not event.pressed or event.echo or event.keycode!=KEY_ESCAPE: return
  if _damage_warning_time>0:
   close(); get_viewport().set_input_as_handled(); return
+ if not _swap_uid.is_empty():
+  _cancel_swap(); get_viewport().set_input_as_handled(); return
  if _binding_open:
   _binding_open=false; _detail_signature.clear(); _show_detail(); get_viewport().set_input_as_handled(); return
  # Escape dismisses a picker first; otherwise it always returns to combat,
@@ -302,11 +305,7 @@ func _refresh() -> void:
    tile.pressed.connect(_select.bind(row.uid)); tile.activated.connect(_activate); tile.secondary_requested.connect(_context)
    _tiles[row.uid]=tile; _grid.add_child(tile)
   var subtitle: String={"pocket":"随身口袋","pack":"背包","gear":"已穿戴","ground":"地面"}[row.place]
-  for source in QuickslotLoadout.SOURCES:
-   var binding:=actor.skill_manager.shortcuts.binding(source)
-   if binding.get("kind","")=="item" and binding.get("item_id","")==definition.id and (str(binding.get("uid","")).is_empty() or binding.uid==row.uid): subtitle+=" · 已绑定"; break
-  if definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY:
-   subtitle+=" · 瓶%s · %d剂"%[str(row.uid).trim_prefix("item."),int(session.inventory.item(row.uid).properties.get("doses",0))]
+  subtitle+=_carried_suffix(row,definition)
   tile.present(InterfaceIcons.item(definition),definition.display_name,subtitle,"×%d"%row.quantity,_grid_mode)
   tile.tooltip_text=definition.display_name+"\n"+session.inventory.state_text(row.uid)
   GameUIStyle.apply_button(tile,GameUIStyle.GOLD,selected==row.uid)
@@ -361,7 +360,9 @@ func _equipment_permission(item: ItemInstance) -> String:
 func _show_detail() -> void:
  var item:=_selected_item()
  var permission:=_equipment_permission(item)
- var signature: Dictionary={"permission":permission,"uid":selected,"item":item.snapshot() if item else {},"location":session.inventory.locate(selected),"gear":session.inventory.entries(actor.actor_context.id+".gear"),"accessible":session.inventory.actor_containers(actor.actor_context.id),"ground":ground_id,"shortcuts":actor.skill_manager.shortcuts.snapshot(),"binding":_binding_open,"compare":_compare_open or Input.is_key_pressed(KEY_SHIFT),"more":_more_open}
+ if selected!=_swap_uid or not item or session.inventory.locate(selected)!=actor.actor_context.id+".pack" or not session.inventory.is_attached(actor.actor_context.id+".pack"):_swap_uid=""
+ var signature: Dictionary={"swap":_swap_uid,"pocket_revision":session.inventory.container_revision(actor.actor_context.id+".pocket"),"permission":permission,"uid":selected,"item":item.snapshot() if item else {},"location":session.inventory.locate(selected),"gear":session.inventory.entries(actor.actor_context.id+".gear"),"accessible":session.inventory.actor_containers(actor.actor_context.id),"ground":ground_id,"shortcuts":actor.skill_manager.shortcuts.snapshot(),"binding":_binding_open,"compare":_compare_open or Input.is_key_pressed(KEY_SHIFT),"more":_more_open}
+ if not _swap_uid.is_empty():signature["pack_revision"]=session.inventory.container_revision(actor.actor_context.id+".pack")
  if signature==_detail_signature: return
  var was_comparing: bool=_detail_signature.get("uid","")==selected and bool(_detail_signature.get("compare",false))
  var comparing:=bool(signature.compare)
@@ -381,6 +382,9 @@ func _show_detail() -> void:
   return
  var location:=session.inventory.locate(item.uid)
  var definition:=session.inventory.equipment_definition(item.uid) if session.inventory.definitions.get(item.definition_id) is EquipmentData else session.inventory.definitions.get(item.definition_id) as ItemData
+ if not _swap_uid.is_empty():
+  _swap_picker(item,definition)
+  return
  var item_heading:=HBoxContainer.new(); item_heading.add_theme_constant_override("separation",12); _details.add_child(item_heading)
  var words:=VBoxContainer.new(); words.size_flags_horizontal=Control.SIZE_EXPAND_FILL; item_heading.add_child(words)
  var kind: String="装备" if definition is EquipmentData else "补给" if definition.use_profile or SurvivalCatalog.FOODS.has(definition.id) else "材料"
@@ -415,11 +419,13 @@ func _show_detail() -> void:
  if definition is EquipmentData: _action("比较",func(): _compare_open=not _compare_open; _show_detail())
  var held:=session.inventory.equipment_definition(str(session.inventory.equipped(actor.actor_context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),"")))
  var pocket_action:=location.ends_with(".pack") and ((held and held.opener() and held.opener().ammo_id==definition.id) or (definition.use_profile and not definition.use_profile.technique_id.is_empty()))
- if pocket_action: _action("移至口袋",_transfer_selected)
+ var full:=location.ends_with(".pack") and session.inventory.space(actor.actor_context.id+".pocket",definition.id,item.properties)==0
+ if full:_action("整叠换位",_choose_swap.bind(item.uid))
+ elif pocket_action:_action("移至口袋",_transfer_selected)
  # Main actions are outside the reading scroll; management stays deliberate.
  if _more_open:
   if not location.ends_with(".gear"):
-   if not pocket_action: _details.add_child(FoundationWidgets.button("移至口袋" if location.ends_with(".pack") else "移至背包",_transfer_selected))
+   if not pocket_action and not full: _details.add_child(FoundationWidgets.button("移至口袋" if location.ends_with(".pack") else "移至背包",_transfer_selected))
    if item.quantity>1: _details.add_child(FoundationWidgets.button("拆分所选数量",func(): _result(actions.split(selected,_amount()))))
   _details.add_child(FoundationWidgets.button("丢弃所选数量",func(): _drop_quantity(_amount())))
   _details.add_child(FoundationWidgets.button("丢弃整叠",_drop_quantity.bind(item.quantity)))
@@ -501,6 +507,50 @@ func _reason(value: String) -> String:
  return {"capacity":"容器已满，物品保留原处。","invalid_quantity":"数量已变化，请重新选择。","stale_plan":"物品发生变化，请重试。","not_owned":"实物已不在身上。"}.get(value,value)
 func _equip(uid: String) -> void: _result(actions.equip(uid))
 func _drop_quantity(quantity: int) -> void: _result(actions.drop(selected,quantity))
+func _carried_suffix(row: Dictionary,definition: ItemData) -> String:
+ var suffix:=""
+ for source in QuickslotLoadout.SOURCES:
+  var binding:=actor.skill_manager.shortcuts.binding(source)
+  if binding.get("kind","")=="item" and binding.get("item_id","")==definition.id and (str(binding.get("uid","")).is_empty() or binding.uid==row.uid): suffix+=" · 已绑定"; break
+ if definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY:
+  suffix+=" · 瓶%s · %d剂"%[str(row.uid).trim_prefix("item."),int(row.properties.get("doses",0))]
+ return suffix
+
+func _choose_swap(uid: String) -> void:
+ if selected!=uid:return
+ _swap_uid=uid
+ _binding_open=false
+ _detail_scroll.scroll_vertical=0
+ _show_detail()
+
+func _cancel_swap() -> void:
+ _swap_uid=""
+ _show_detail()
+ _restore_action_focus.call_deferred("整叠换位",selected)
+
+func _swap_picker(item: ItemInstance,definition: ItemData) -> void:
+ var store:=session.inventory
+ var owner_id:=actor.actor_context.id
+ var plan:=store.preview(owner_id+".pack",owner_id+".pocket",item.uid,item.quantity)
+ _details.add_child(FoundationWidgets.label("放入口袋 · %s ×%d"%[definition.display_name,item.quantity],17))
+ _details.add_child(FoundationWidgets.label("口袋已满。选一叠收进背包，战斗时无法直接取用。",13,true))
+ for row in store.entries(plan.destination):
+  var source:=store.definitions[row.definition] as ItemData
+  var caption:="收起%s ×%d"%[source.display_name,row.quantity]+_carried_suffix(row,source)
+  var button:=FoundationWidgets.button(caption,_swap.bind(plan,row.uid))
+  button.clip_text=true
+  button.set_meta("item_uid",row.uid)
+  button.set_meta("ui_action","stow_for_swap")
+  button.tooltip_text=caption+"\n"+store.state_text(row.uid)
+  _details.add_child(button)
+ _action("取消换位",_cancel_swap)
+ _restore_action_focus.call_deferred("取消换位",selected)
+
+func _swap(plan: TransferPlan,uid: String) -> void:
+ if _swap_uid!=plan.item_uid or selected!=_swap_uid:return
+ _swap_uid=""
+ _result(actions.ready_stack(plan,uid))
+
 func _transfer_selected() -> void:
  var location:=session.inventory.locate(selected)
  var destination:=actor.actor_context.id+(".pocket" if location.ends_with(".pack") else ".pack")

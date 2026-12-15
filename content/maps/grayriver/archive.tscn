@@ -28,6 +28,9 @@
 
 [ext_resource type="Resource" path="res://content/awakening/archive.tres" id="26_awakening"]
 
+[ext_resource type="Resource" path="res://content/tactics/territories/archive_guard.tres" id="27_sentry"]
+[ext_resource type="Resource" path="res://content/tactics/territories/archive_caster.tres" id="28_scribe"]
+
 [sub_resource type="Resource" id="Resource_3k8nr"]
 script = ExtResource("10_0poi7")
 id = "river_archive"
@@ -40,7 +43,7 @@ script = ExtResource("4_wq16e")
 id = "river.pulse"
 title = "搬运工的震荡记录"
 text = "你已记下震荡知识，尚未觉醒时不能施法。西侧书架遮挡守卫视线，可在这里用武器、食物与涂附整备；北侧可绕行，南侧通正面。东侧受潮压印台可付布料1手工擦拭撬修，不要求魔力；已经觉醒者也可水引→震荡。取得名册并修好压印台后，可到西北旧试感台自愿试感，再决定是否接受长期代价；不接受仍可返镇报告。修好后搬运竖井可返回林地，原入口始终可退。火阵仅供已觉醒者使用，须在安全距离留出射界，书架后会挡射线。"
-intro_text = "已记下震荡知识，不等于觉醒。先借西侧书架整备，北侧可绕行；压印台可付布料1手工清理，修好后开放返程竖井。取得名册后，可自愿调查西北旧试感台；试感不扣属性，也不自动觉醒。原入口始终可撤退。"
+intro_text = "已记下震荡知识，不等于觉醒。守卫示警时，退回书架后就能避开冲突。西侧书架后可整备，北侧可绕行；压印台可付布料1手工清理，修好后开放返程竖井。取得名册后，可自愿调查西北旧试感台；试感不扣属性，也不自动觉醒。原入口始终可撤退。"
 reading_margin = 120.0
 actions = Array[String](["pulse"])
 spell_rules = Array[String](["fire_sigil_pulse"])
@@ -110,6 +113,7 @@ persistent_id = "river_archive.river_archive.1"
 group = "river_archive"
 profile = ExtResource("19_8ffge")
 character = ExtResource("18_hvc1c")
+tactics = ExtResource("27_sentry")
 metadata/persistent_id = "river_archive.river_archive.1"
 metadata/group = "river_archive"
 
@@ -119,6 +123,7 @@ persistent_id = "river_archive.river_archive.2"
 group = "river_archive"
 profile = ExtResource("19_8ffge")
 character = ExtResource("18_hvc1c")
+tactics = ExtResource("27_sentry")
 metadata/persistent_id = "river_archive.river_archive.2"
 metadata/group = "river_archive"
 
@@ -128,6 +133,7 @@ persistent_id = "river_archive.river_archive.3"
 group = "river_archive"
 profile = ExtResource("21_y5pwm")
 character = ExtResource("20_g8ajj")
+tactics = ExtResource("28_scribe")
 metadata/persistent_id = "river_archive.river_archive.3"
 metadata/group = "river_archive"
 

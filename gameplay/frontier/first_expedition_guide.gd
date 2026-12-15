@@ -165,7 +165,17 @@ func town_goal() -> Dictionary:
     goal=fact_goal(id,"读行路手册" if id=="river.handbook" else "领取离镇口粮旧械包")
     break
  if goal.is_empty():
-  var hint:=_missing_weapon(main_hand())
+  var weapon:=main_hand()
+  var hint:=_missing_weapon(weapon)
+  if not hint.is_empty() and weapon and weapon.opener():
+   var recipe:=_ammo_recipe(weapon.opener().ammo_id)
+   if recipe and store.count_in("player.pack",recipe.output_id)==0 and game.survival.supplies.can_pay(recipe.inputs):
+    var output:={recipe.output_id:game.survival.supplies.craft_output(recipe)}
+    if store.preview_craft("player",recipe.inputs,output).accepted:
+     goal=_point("镇中工作台 · 制作"+game.survival.supplies.title(recipe.output_id),"camp",GrayriverGame.WORKBENCH)
+     hint=""
+    else:
+     hint="I先腾出一格，再去工作台制箭"
   if not hint.is_empty(): goal={"title":InputBindings.menu_help(hint),"region":"","known":true,"navigate":false}
  if goal.is_empty() and (store.count("player","ration")+store.count("player","broth")==0 or store.count("player","clean_water")==0):
   goal={"title":InputBindings.menu_help("N检查可携食水，Tab查看补给途径"),"region":"","known":true,"navigate":false}
@@ -190,9 +200,20 @@ func _missing_weapon(weapon: EquipmentData) -> String:
  var ammo:=weapon.opener().ammo_id
  if ammo.is_empty() or not store.ready_uid("player",ammo).is_empty(): return ""
  var name:=str(store.definitions[ammo].display_name)
- if store.count("player",ammo)>0: return "I将%s从背包移至口袋"%name
+ if store.count("player",ammo)>0:
+  var packed:=store.find_owned("player",ammo)
+  if not packed.is_empty() and store.space("player.pocket",ammo,store.item(packed).properties)==0:
+   return "I选背包里的%s，整叠换位"%name
+  return "I将%s从背包移至口袋"%name
  if store.count_in("player.pack",ammo)>0: return "取回装有%s的背包"%name
- return "口袋缺%s，先补给或按O换装"%name
+ return "口袋缺%s，Tab查看补给或按O换装"%name
+
+func _ammo_recipe(ammo: String) -> CraftingRecipe:
+ if ammo.is_empty():return null
+ var supplies:=game.survival.supplies
+ for recipe: CraftingRecipe in supplies.crafting_recipes.values():
+  if recipe.output_id==ammo and supplies.knows_recipe(recipe.id):return recipe
+ return null
 
 func _weapon_row(weapon: EquipmentData) -> Dictionary:
  var missing:=_missing_weapon(weapon)
@@ -213,10 +234,11 @@ func _weapon_row(weapon: EquipmentData) -> Dictionary:
     action="inventory"
    if store.count_in("player.pocket",stroke.ammo_id)<=2:
     var supplies:=game.survival.supplies
-    for recipe: CraftingRecipe in supplies.crafting_recipes.values():
-     if recipe.output_id==stroke.ammo_id and supplies.knows_recipe(recipe.id):
-      text+=" 工作台制%d支需%s。"%[supplies.craft_output(recipe),supplies.describe_cost(recipe.inputs)]
-      break
+    var recipe:=_ammo_recipe(stroke.ammo_id)
+    if recipe:
+     text+=" 工作台制%d支需%s。"%[supplies.craft_output(recipe),supplies.describe_cost(recipe.inputs)]
+     if store.clean_count("player","metal_scrap")<int(recipe.inputs.get("metal_scrap",0)):
+      text+=" 可去整修铺拆解多余装备取金属碎料。"
   var market:=game.town_services.market
   if market and weapon.id==market.issue_weapon and preload("res://gameplay/frontier/expedition_exchange.gd").new(game.town_services).available():
    text+="\n交卷前可到整修铺看一次旧械换领。"
