@@ -1,0 +1,4 @@
+WATCH north contact distance=1331.00006103516 hurt=46 arrows spent=2
+WATCH north retreat distance=2733.50006103516 hurt=46
+WATCH south gate distance including entry note and supply=4268.00021362305 hurt=0 alarms=[]
+WATCH distance to ignition=8948.50036621094 hurt=0 alarms=[] hp=100
