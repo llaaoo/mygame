@@ -1,0 +1,731 @@
+{
+  "launches": [
+    {
+      "phase": "start",
+      "revision": "7fd7841208cdbe507a32ac60fb7f6b36a94a1775",
+      "dirty_files": [],
+      "xdg_before": {
+        "data": false,
+        "config": false,
+        "cache": false
+      },
+      "fresh_requested": true,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    },
+    {
+      "phase": "resume",
+      "revision": "7fd7841208cdbe507a32ac60fb7f6b36a94a1775",
+      "dirty_files": [],
+      "xdg_before": {
+        "data": true,
+        "config": false,
+        "cache": true
+      },
+      "fresh_requested": false,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    },
+    {
+      "phase": "confirm",
+      "revision": "7fd7841208cdbe507a32ac60fb7f6b36a94a1775",
+      "dirty_files": [],
+      "xdg_before": {
+        "data": true,
+        "config": false,
+        "cache": true
+      },
+      "fresh_requested": false,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    }
+  ],
+  "samples": [
+    {
+      "phase": "start",
+      "step": 1.0,
+      "label": "arrival",
+      "clock": 0.483,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 0,
+        "clean_water": 0,
+        "coin": 0,
+        "crystal": 0,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 4.0,
+      "label": "handbook",
+      "clock": 3.767,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 0,
+        "clean_water": 0,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 11.0,
+      "label": "pot",
+      "clock": 10.334,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 13.0,
+      "label": "order",
+      "clock": 12.452,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": [
+        "店存 0 · 等候开工 · 缺料\n晶砂 ×6（店存4）· 还缺 2 · 随身 1\n再收 2 份晶砂，每份加付 1 币"
+      ]
+    },
+    {
+      "phase": "start",
+      "step": 21.0,
+      "label": "entrance",
+      "clock": 37.717,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "river_mine",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 24.0,
+      "label": "proof",
+      "clock": 40.539,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "river_mine",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 29.0,
+      "label": "miner",
+      "clock": 49.307,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "river_mine",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 30.0,
+      "label": "confirmed",
+      "clock": 50.2,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "river_mine",
+      "stock": {
+        "ration": 2,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 2,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 31.0,
+      "label": "paid",
+      "clock": 51.021,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "river_mine",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 3,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 48.0,
+      "label": "acknowledge",
+      "clock": 84.188,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 3,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 50.0,
+      "label": "offer",
+      "clock": 86.333,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 0,
+        "crystal": 3,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 4,
+        "frost_salt": 0,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 51.0,
+      "label": "出售一件 · 3币",
+      "clock": 87.436,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 3,
+        "crystal": 2,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 5,
+        "frost_salt": 0,
+        "coin": 157
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 52.0,
+      "label": "出售一件 · 3币",
+      "clock": 88.333,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "start",
+      "step": 53.0,
+      "label": "working",
+      "clock": 89.253,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": [
+        "店存 0 · 还需2时00分\n晶砂 ×6（店存6）· 已备齐 · 随身 1"
+      ]
+    },
+    {
+      "phase": "start",
+      "step": 55.0,
+      "label": "supply",
+      "clock": 90.017,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 2.0,
+      "label": "loaded",
+      "clock": 91.708,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 4.0,
+      "label": "progress",
+      "clock": 93.173,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 3,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": [
+        "店存 0 · 还需1时56分\n晶砂 ×6（店存6）· 已备齐 · 随身 1"
+      ]
+    },
+    {
+      "phase": "resume",
+      "step": 10.0,
+      "label": "cooked",
+      "clock": 99.384,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 1,
+        "grain": 2,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 13.0,
+      "label": "sleep",
+      "clock": 101.385,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 1,
+        "grain": 2,
+        "clean_water": 4,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 6,
+        "frost_salt": 0,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 16.0,
+      "label": "rested",
+      "clock": 286.034,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 3,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 19.0,
+      "label": "shelf",
+      "clock": 288.609,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 3,
+        "coin": 154
+      },
+      "order": [
+        "店存 3 · 未排产 · 缺料\n晶砂 ×6（店存0）· 还缺 6 · 随身 1\n再收 6 份晶砂，每份加付 1 币"
+      ]
+    },
+    {
+      "phase": "resume",
+      "step": 20.0,
+      "label": "purchase",
+      "clock": 289.517,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 6,
+        "crystal": 1,
+        "frost_salt": 0
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 3,
+        "coin": 154
+      },
+      "order": []
+    },
+    {
+      "phase": "resume",
+      "step": 22.0,
+      "label": "left",
+      "clock": 291.267,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 1
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 2,
+        "coin": 160
+      },
+      "order": [
+        "店存 2 · 未排产 · 缺料\n晶砂 ×6（店存0）· 还缺 6 · 随身 1\n再收 6 份晶砂，每份加付 1 币"
+      ]
+    },
+    {
+      "phase": "resume",
+      "step": 24.0,
+      "label": "return",
+      "clock": 292.02,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 1
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 2,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "confirm",
+      "step": 2.0,
+      "label": "confirmed-stock",
+      "clock": 292.926,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 1
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 2,
+        "coin": 160
+      },
+      "order": []
+    },
+    {
+      "phase": "confirm",
+      "step": 4.0,
+      "label": "real-stock",
+      "clock": 294.279,
+      "hp": 100,
+      "damage": 0,
+      "mp": 0,
+      "normal_ai": true,
+      "region": "camp",
+      "stock": {
+        "ration": 0,
+        "grain": 2,
+        "clean_water": 3,
+        "coin": 0,
+        "crystal": 1,
+        "frost_salt": 1
+      },
+      "merchant": {
+        "crystal": 0,
+        "frost_salt": 2,
+        "coin": 160
+      },
+      "order": [
+        "店存 2 · 未排产 · 缺料\n晶砂 ×6（店存0）· 还缺 6 · 随身 1\n再收 6 份晶砂，每份加付 1 币"
+      ]
+    }
+  ],
+  "resume_reload": {
+    "npc_accounts": true,
+    "items": true,
+    "materials": true,
+    "claims": true,
+    "gear": true,
+    "social": true,
+    "tracked_id": true
+  },
+  "confirm_reload": {
+    "npc_accounts": true,
+    "items": true,
+    "materials": true,
+    "claims": true,
+    "gear": true,
+    "social": true,
+    "tracked_id": true
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "revision": "7fd7841208cdbe507a32ac60fb7f6b36a94a1775",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "requested": [
+    "content",
+    "content_preflight",
+    "production_learning",
+    "world_depth_economy",
+    "world_coherence",
+    "npc_interactions",
+    "frontier_expedition",
+    "grayriver_salvage",
+    "material_recycling",
+    "combat_learning",
+    "mine_supply_input",
+    "extensibility_input",
+    "npc_interaction_input",
+    "followup_fixes",
+    "grayriver_content",
+    "first_expedition_loop"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.2,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.427,
+      "diagnostic": []
+    },
+    {
+      "name": "production_learning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.497,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_economy",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.344,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.494,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.304,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interactions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.192,
+      "diagnostic": []
+    },
+    {
+      "name": "material_recycling",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.428,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_salvage",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.688,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_learning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.542,
+      "diagnostic": []
+    },
+    {
+      "name": "frontier_expedition",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.301,
+      "diagnostic": []
+    },
+    {
+      "name": "mine_supply_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 25.489,
+      "diagnostic": []
+    },
+    {
+      "name": "extensibility_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 20.477,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interaction_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 16.313,
+      "diagnostic": []
+    },
+    {
+      "name": "followup_fixes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.337,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.413,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.882,
+      "diagnostic": []
+    }
+  ]
+}
