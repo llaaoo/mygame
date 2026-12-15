@@ -13,6 +13,7 @@ var boss_name: String:
 		return boss_data.boss_name if boss_data else "Boss"
 
 var _pending_skills: Array[String] = []
+var _engaged := false
 var _skill_timer: float = 0.0
 var _rage_mode: bool = false
 var _triggered_thresholds: Array[float] = []
@@ -50,20 +51,19 @@ func _ready() -> void:
 
 	health_component.health_changed.connect(_check_phase)
 	_setup_boss_skills()
-	call_deferred("_show_boss_bar")
 
 
 func _show_boss_bar() -> void:
-	await get_tree().process_frame
 	var bar := get_tree().get_first_node_in_group("boss_bar")
-	if bar and bar.has_method("show_bar"):
+	if bar:
 		bar.show_bar(self)
 
 
 func _hide_boss_bar() -> void:
+	if not _engaged: return
+	_engaged = false
 	var bar := get_tree().get_first_node_in_group("boss_bar")
-	if bar and bar.has_method("hide_bar"):
-		bar.hide_bar()
+	if bar: bar.hide_bar(self)
 
 
 func _setup_boss_skills() -> void:
@@ -93,7 +93,34 @@ func _setup_boss_skills() -> void:
 
 ## ── Boss AI ──
 
+func _exit_tree() -> void:
+	_hide_boss_bar()
+	super._exit_tree()
+
+
+func _begin_return_home() -> void:
+	_skill_timer = 0.0
+	_pending_skills.clear()
+	_hide_boss_bar()
+	super._begin_return_home()
+
+
 func _on_chase_physics(delta: float) -> void:
+	_advance_boss_combat(delta)
+	super._on_chase_physics(delta)
+
+
+func _on_attack_physics(delta: float) -> void:
+	_advance_boss_combat(delta)
+	super._on_attack_physics(delta)
+
+
+func _advance_boss_combat(delta: float) -> void:
+	var target := _get_current_target()
+	if not target or _is_out_of_leash(target): return
+	if not _engaged:
+		_engaged = true
+		_show_boss_bar()
 	if boss_data and not boss_data.active_skill_id.is_empty():
 		_skill_timer += delta
 		var interval: float = boss_data.active_skill_interval
@@ -105,8 +132,6 @@ func _on_chase_physics(delta: float) -> void:
 
 	if _rage_mode:
 		attack_cooldown = 0.6
-
-	super._on_chase_physics(delta)
 
 
 func _check_phase(_current_hp: int, max_hp: int) -> void:
@@ -135,7 +160,7 @@ func _check_phase(_current_hp: int, max_hp: int) -> void:
 		print("👹 [%s] 进入狂暴模式！" % boss_data.boss_name)
 
 	var bar := get_tree().get_first_node_in_group("boss_bar")
-	if bar and bar.has_method("update_hp"):
+	if _engaged and bar:
 		bar.update_hp(health_component.hp, max_hp)
 
 
@@ -151,10 +176,15 @@ func _cast_skill(skill_id: String) -> void:
 	if not skill:
 		return
 
-	var dir := get_player_direction() if player else Vector2.DOWN
-	var ctx := CastContext.at_position(self, global_position + dir * skill.cast_distance, skill)
+	var target := _get_current_target()
+	if not target: return
+	# Lock the actual ground point, even when a melee opponent is closer than cast range.
+	var offset := (target.global_position - global_position).limit_length(skill.cast_distance)
+	var dir := offset.normalized()
+	var ctx := CastContext.at_position(self, global_position + offset, skill)
 	var size := skill.aoe_visual.radius if skill.aoe_visual else skill.aoe_radius
-	attack_preparation.begin(_get_current_target(), dir, .75, 0, func(): skill_manager.executor.execute(skill, ctx), "aoe", ctx.target_position, size)
+	var windup := boss_data.active_skill_windup if boss_data and skill_id == boss_data.active_skill_id else .75
+	attack_preparation.begin(target, dir, windup, 0, func(): skill_manager.executor.execute(skill, ctx), "aoe", ctx.target_position, size)
 
 func _process(delta: float) -> void:
 	super._process(delta)

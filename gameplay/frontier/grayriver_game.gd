@@ -1,5 +1,6 @@
 class_name GrayriverGame
 extends CampaignGame
+const Prison:=preload("res://gameplay/frontier/prison_reckoning.gd")
 const WatchScenery:=preload("res://gameplay/frontier/watch_scenery.gd")
 const WORKBENCH := Vector2(-3100,1800)
 const TOWN := Rect2(-4600,1100,2400,2200)
@@ -104,6 +105,7 @@ func _spawn_enemy(spec: ExplorationEncounterData, layout: RefCounted, index: int
 	super._spawn_enemy(spec,layout,index,rewards and progress.choices.get("river.rehearsal", "") != "yes")
 	var enemy := active_enemies.back() as Enemy
 	enemy.set_meta("frontier_claim",id)
+	if id==Prison.LORD and progress.claims.has(Prison.DAMPER): Prison.configure(enemy as Boss)
 	enemy.set_meta("frontier_group",spec.get_meta("group",region_id))
 	if not enemy.actor_context: session.bind_actor(enemy,id,{}, {},enemy.rewards_enabled)
 	if not enemy.health_component.is_dead: stories.mount(enemy)
@@ -113,6 +115,7 @@ func _on_enemy_died(enemy: Enemy, generation: int) -> void:
 	stories.died(enemy)
 	if not practice_active: progress.claims[enemy.get_meta("frontier_claim", "river.enemy.unknown")] = true
 	super._on_enemy_died(enemy,generation)
+	if region_id=="river_prison": progress_service.changed.emit()
 	_save_progress()
 func is_at_base() -> bool:
 	return is_instance_valid(player) and rules.is_base(region_id,player.global_position)
@@ -163,13 +166,18 @@ func _process(delta: float) -> void:
 	if progress.claims.has("quest.river_warden") and not progress.completed:
 		progress.completed=true
 		_save_progress()
-		ui.notify("旧监狱封锁已解除。镇中巡河悬赏仍在等待烽堡、遗钟与泵站的调查结果。")
-	if progress.claims.has("quest.river_demo_finale") and not progress.claims.has("demo.ending_seen"):
-		var restored:=progress.claims.has("demo.water_restored")
-		var outcome:="东岸的灶又生起了火。挑水的扁担挂上了墙。井梯和维护箱沉进了水里。" if restored else "压力封在井下。担架可以从东岸沿井梯下去，挑水的人还要走原路。"
-		progress.claim("demo.ending_seen", "灰河谷：水声重归" if restored else "灰河谷：留下的井梯", outcome, [], [])
+		ui.notify("旧监狱封锁已解除。北闸的当值簿归入镇中档案。")
+	# Older saves may have the quest but no copy of the report.
+	if progress.claims.has("quest.river_demo_finale") and Prison.file(self):
 		_save_progress()
-		ui.show_panel("灰河谷 / 巡河终章", outcome+"\n\n已踏足地点 %d · 已交付委托 %d · 倒下次数 %d\n\n你可以继续探索，或在系统菜单保存并退出。" % [progress.visited.size(), quests.filter(func(q: ExplorationQuestData): return progress.claims.has("quest."+q.id)).size(), progress.deaths], [{"title":"继续在河谷行路", "callback":ui.close_modal}])
+		show_closing_report()
+
+func show_closing_report() -> void:
+	for record in progress.journal:
+		if record.id!=Prison.ENDING: continue
+		ui.show_panel("巡河终章 / "+record.title,record.text+"\n\n河谷镇 · 总报告存根　　可在委托的已完成页重读。",[{"title":"继续在河谷行路","callback":ui.close_modal}])
+		return
+
 func show_map() -> void:
 	var root:=VBoxContainer.new()
 	root.add_child(FrontierWidgets.label("滚轮缩放 · 中键/右键拖动 · 左键放置路标 · 暗处为未探索地区",13,true))
@@ -290,6 +298,8 @@ func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void
 		current_data.reserve_interaction_space(layout)
 		for i in range(current_data.encounters.size()):
 			if current_data.encounters[i].optional_encounter: _spawn_enemy(current_data.encounters[i],layout,i)
+	if destination=="river_prison":
+		preload("res://gameplay/frontier/prison_scenery.gd").new().mount(self)
 	loot.mount_region()
 	if not current_data.map_scene or destination=="camp":
 		var scenery:=FrontierScenery.new()
@@ -328,6 +338,10 @@ func record_actor_loot(actor: CharacterBody2D) -> void:
 	loot.record_enemy(actor)
 
 func _service_feedback(fact: Dictionary) -> void:
+	if fact.kind=="quest_reported" and fact.data.quest=="river_demo_finale":
+		# Commit with the reward in the same save. Wait for the quest list to refresh before taking focus.
+		if Prison.file(self): show_closing_report.call_deferred()
+		return
 	if fact.kind=="character_leveled" and fact.source=="player":
 		ui.queue_notice("提升到Lv.%d · +3属性点、+1Perk点 · P查看角色成长"%fact.data.level)
 		return

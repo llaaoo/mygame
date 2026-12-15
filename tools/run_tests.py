@@ -27,7 +27,7 @@ INTEGRATION = [
     "save_sections", "save_sections_game", "town_cells", "town_cells_input", "presentation_system", "presentation_input",
     "actor_animation", "animation_demo_input", "weapon_hold", "weapon_hold_input", "weapon_hold_handover_input", "weapon_art_routes", "weapon_art_input", "martial_followups", "martial_followup_input", "weapon_combos", "weapon_combo_contacts", "weapon_combo_input", "weapon_response", "weapon_response_input", "interface_navigation", "world_feedback", "world_feedback_input", "followup_fixes", "grayriver_demo",
     "spell_form_assist", "contextual_choices", "combat_choices_input", "flow_input",
-    "provision_lifecycle", "production_learning", "mine_supply_input", "watch_evidence", "watch_signal_input", "bell_sanctuary", "bell_sanctuary_input", "pump_decision_input", "pump_contain_input", "pump_restore_input", "extensibility_input",
+    "provision_lifecycle", "production_learning", "mine_supply_input", "watch_evidence", "watch_signal_input", "bell_sanctuary", "bell_sanctuary_input", "pump_decision_input", "pump_contain_input", "pump_restore_input", "prison_reckoning", "prison_input", "furnace_input", "extensibility_input",
     "campaign_effects", "inventory_stability", "new_journey",
     "weapon_enchantment", "enchantment_input",
     "counterplay", "counterplay_input", "counterplay_encounters", "combat_tactics", "tactical_ai", "tactics_input", "system_depth", "weapon_actions", "depth_input",
