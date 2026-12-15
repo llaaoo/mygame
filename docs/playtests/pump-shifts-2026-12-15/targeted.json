@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "revision": "a28780a4ff1ccacc36c195213b6ec85cabe83d76",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "content",
+    "maps",
+    "content_preflight",
+    "grayriver_demo",
+    "grayriver_routes",
+    "grayriver_content",
+    "grayriver_journey",
+    "exploration_content",
+    "survival_world",
+    "survival_rest",
+    "field_work",
+    "world_depth_territory",
+    "npc_interactions",
+    "npc_interaction_input",
+    "world_coherence",
+    "map_authoring",
+    "save_sections_game",
+    "element_world",
+    "world_feedback",
+    "immersive_ui_input",
+    "pump_decision_input",
+    "pump_contain_input",
+    "pump_restore_input"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.099,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.426,
+      "diagnostic": []
+    },
+    {
+      "name": "maps",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.428,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_demo",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 29.747,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_routes",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.874,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 33.665,
+      "diagnostic": []
+    },
+    {
+      "name": "survival_world",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 4.28,
+      "diagnostic": []
+    },
+    {
+      "name": "survival_rest",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.072,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_territory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.578,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interactions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.138,
+      "diagnostic": []
+    },
+    {
+      "name": "exploration_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 29.387,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.391,
+      "diagnostic": []
+    },
+    {
+      "name": "map_authoring",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.025,
+      "diagnostic": []
+    },
+    {
+      "name": "element_world",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.821,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.94,
+      "diagnostic": []
+    },
+    {
+      "name": "world_feedback",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.848,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.854,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_journey",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.754,
+      "diagnostic": []
+    },
+    {
+      "name": "field_work",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 4.577,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interaction_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.915,
+      "diagnostic": []
+    },
+    {
+      "name": "immersive_ui_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.517,
+      "diagnostic": []
+    },
+    {
+      "name": "pump_decision_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 17.968,
+      "diagnostic": []
+    },
+    {
+      "name": "pump_contain_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 63.322,
+      "diagnostic": []
+    },
+    {
+      "name": "pump_restore_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 127.518,
+      "diagnostic": []
+    }
+  ]
+}

@@ -119,3 +119,11 @@
 - 预检会拒绝越界、撞墙、重复音和路线不匹配。装配后检查世界音效、与其他交互点的间距。保留可行走的接近路径，放置后用正常 AI 实走。
 - 敲钟和法术各记临时进度，敲错清空敲击进度，离场或读档从头开始。完成任一路线均使用原机关的前置、奖励和完成记录，不给小钟单独发奖或写存档。
 - 定向复测使用 `python3 tools/run_tests.py --tests content maps content_preflight bell_sanctuary bell_sanctuary_input`。
+
+## 永久选择与现场后果
+
+参考 `demo.cistern.decision`。用 `irreversible` 标明永久事件，通用前置写在 `required_claims`。每个选项用独立的 `grants_claims` 标记该分支，设备、出口与补给站直接依赖这些标记。不要把两个互斥结果同时写成同一设施的前置。内容检查会拒绝这种组合。
+
+- 普通机关的前置尚未满足时可以靠近检查。依赖永久分支的机关和通道只在对应结果生效时装配。当前区域即时补装，异地在进入时读取相同的记录。已有取水点改变水质使用 `cleaned_by_claim`，局部地表仍可能污染或封住取水点。
+- 双向通行要写两端的 `exits` 和 `arrival`，让落点离开交互半径，保留原来的无条件撤离路线。出口列表第一项承担默认返程。地标和人物发言随世界事实变化，不能靠交谈或查看面板提交世界结果。
+- 验证永久选项时，站到真实机关旁经界面比较、返回、确认。让守卫靠近或让角色离开，再试一次确认。用两份隔离新档检查各自的导航、返程和库存余量。定向入口为 `python3 tools/run_tests.py --tests content maps pump_decision_input pump_restore_input pump_contain_input --timeout 220`。
