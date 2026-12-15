@@ -13,7 +13,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 SOUNDS = OUT / "sounds"
 SOUNDS.mkdir(exist_ok=True)
 manifest = []
-for name, frequency, duration in [("tick", 440, .055), ("gather", 620, .15), ("chime", 780, .24), ("impact", 125, .08)]:
+bells = {"bell_low": 220, "bell_mid": 330, "bell_high": 440}
+for name, frequency, duration in [("tick", 440, .055), ("gather", 620, .15), ("chime", 780, .24), ("impact", 125, .08),
+                                  *((key, hz, 1.15) for key, hz in bells.items())]:
     path = SOUNDS / f"{name}.wav"
     rate = 22050
     samples = []
@@ -21,6 +23,10 @@ for name, frequency, duration in [("tick", 440, .055), ("gather", 620, .15), ("c
         t = i / rate
         envelope = min(1, t * 300) * (1 - t / duration) ** 2
         value = .22 * envelope * (math.sin(math.tau * frequency * t) + .2 * math.sin(math.tau * frequency * 2.1 * t))
+        if name in bells:
+            # The clapper strike decays faster than the bronze rim.
+            value = envelope * sum(gain * math.exp(-decay * t) * math.sin(math.tau * frequency * ratio * t)
+                                   for ratio, gain, decay in [(1, .37, 1), (2.02, .22, 2), (2.72, .12, 4), (4.18, .12, 9)])
         samples.append(struct.pack("<h", int(value * 32767)))
     with wave.open(str(path), "wb") as output:
         output.setparams((1, 2, rate, len(samples), "NONE", "not compressed"))
@@ -28,10 +34,10 @@ for name, frequency, duration in [("tick", 440, .055), ("gather", 620, .15), ("c
     manifest.append({"path": str(path.relative_to(ROOT)), "license": "CC0-1.0", "source": "tools/build_presentation_assets.py; original deterministic synthesis, no sampled recordings", "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
 (SOUNDS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-rows = ['[gd_resource type="Resource" script_class="PresentationCatalog" load_steps=21 format=3]',
+rows = ['[gd_resource type="Resource" script_class="PresentationCatalog" load_steps=27 format=3]',
         '[ext_resource type="Script" path="res://gameplay/presentation/presentation_catalog.gd" id="catalog"]',
         '[ext_resource type="Script" path="res://gameplay/presentation/presentation_cue.gd" id="cue"]']
-for name in ["tick", "gather", "chime", "impact"]:
+for name in ["tick", "gather", "chime", "impact", *bells]:
     rows.append(f'[ext_resource type="AudioStream" path="res://content/presentation/sounds/{name}.wav" id="{name}"]')
 ids = []
 for name, sound, channel, radius, priority, color, volume in [
@@ -46,6 +52,7 @@ for name, sound, channel, radius, priority, color, volume in [
     ("defense", "impact", "world", 20, 1, "0.6, 0.8, 0.85", -18),
     ("spell_hit", "impact", "world", 0, 1, "0.94, 0.65, 0.43", -17),
     ("authored_impact", None, "world", 0, 1, "1, 1, 1", -17),
+    *((name, name, "world", 0, 2, "0.87, 0.73, 0.45", -7) for name in bells),
     ("footstep", "impact", "world", 0, 0, "0.8, 0.8, 0.8", -29),
     ("ui_open", "tick", "ui", 0, 0, "1, 1, 1", -22),
     ("ui_confirm", "gather", "ui", 0, 0, "1, 1, 1", -23),

@@ -1,4 +1,4 @@
-extends "res://tests/support/input_scene_probe.gd"
+extends "res://tests/support/expedition_input_probe.gd"
 ## Controlled staging at the west gate. Walk the authored routes on normal AI.
 const Fixture:=preload("res://tests/support/grayriver_fixture.gd")
 const Art:=preload("res://gameplay/frontier/watch_scenery.gd")
@@ -11,11 +11,6 @@ var fixture:=Fixture.new(self)
 var hurt:=0
 var previous:=100
 var alarms: Array[String]=[]
-var route_length:=0.0
-
-func tap(code: Key) -> void:
-	await key(code,true)
-	await key(code,false)
 
 func start(persist: bool) -> void:
 	game=await fixture.boot(persist)
@@ -35,44 +30,8 @@ func start(persist: bool) -> void:
 	await frames()
 	check(game.active_enemies.size()==4 and game.active_enemies.all(func(e):return e.can_process()),"Missing live court roster")
 
-func move_axis(code: Key,limit: float) -> bool:
-	var horizontal:=code in [KEY_A,KEY_D]
-	var direction:=1 if code in [KEY_D,KEY_S] else -1
-	var initial:=game.player.position
-	var event:=InputEventKey.new()
-	event.keycode=code
-	event.physical_keycode=code
-	event.pressed=true
-	Input.parse_input_event(event)
-	Input.flush_buffered_events()
-	var reached:=false
-	for i in 660:
-		await physics_frame
-		var coordinate:=game.player.position.x if horizontal else game.player.position.y
-		if (coordinate-limit)*direction>=0:
-			reached=true
-			break
-		if game.player.health_component.is_dead:break
-	await key(code,false)
-	route_length+=initial.distance_to(game.player.position)
-	check(reached,"Blocked walk from %s toward %s stopped at %s"%[initial,limit,game.player.position])
-	return reached
-
 func stage() -> String:
 	return (game.region_root.get_node("WatchScenery") as Art).signal_stage()
-
-func examine(id: String) -> void:
-	await tap(KEY_F)
-	check(game.progress.claims.has(id),"Could not read "+id+" at "+str(game.player.position))
-	await click("记入日志，继续探索")
-
-func repair(id: String) -> void:
-	await tap(KEY_F)
-	await tap(KEY_F)
-	check(game.player.field_work.is_busy(),"Could not begin "+id+" at "+str(game.player.position))
-	if not game.player.field_work.is_busy():return
-	await create_timer(6.4).timeout
-	check(game.progress.claims.has(id),"Did not finish "+id)
 
 func run() -> void:
 	root.size=Vector2i(1152,648)

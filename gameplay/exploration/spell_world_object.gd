@@ -10,10 +10,32 @@ var part_taken := false
 var eligibility: Callable
 var completion_handler: Callable
 var _steps: Array[int] = []
+var _tones:=0
 var _held: Array[float] = []
 var _label: Label
 var _bus: CombatEventBus
 var presentation: WorldObjectPresentation
+
+func chimes_ready() -> bool:
+	return not spec.chimes.is_empty() and _tones==spec.routes[0].steps.size() and eligible()
+
+func struck_count() -> int:
+	return _tones
+
+func strike(chime: PuzzleChime,actor: Player) -> bool:
+	if not eligible() or chime not in spec.chimes or not is_instance_valid(actor): return false
+	if actor.ui_blocked or actor.health_component.is_dead or actor.field_work.is_busy(): return false
+	var target:=actor.input_controller.interaction_target(true)
+	if not target is ExplorationInteractable or target.get_parent()!=get_parent() or target.position!=chime.pos: return false
+	var order:=spec.routes[0].steps
+	if _tones>=order.size() or chime.element!=order[_tones]:
+		_tones=0
+		return false
+	_tones+=1
+	if chimes_ready() and not finish(PuzzleChime.METHOD):
+		_tones=0
+		return false
+	return true
 
 func _ready() -> void:
 	collision_layer = 0 if completed else 8
@@ -81,6 +103,7 @@ func tick(delta: float) -> void:
 
 func _evaluate_routes(delta: float) -> void:
 	if not eligible():
+		_tones=0
 		for i in range(_steps.size()):
 			_steps[i] = 0
 			_held[i] = 0

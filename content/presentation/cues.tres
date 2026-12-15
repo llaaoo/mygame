@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PresentationCatalog" load_steps=21 format=3]
+[gd_resource type="Resource" script_class="PresentationCatalog" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://gameplay/presentation/presentation_catalog.gd" id="catalog"]
 
@@ -11,6 +11,12 @@
 [ext_resource type="AudioStream" path="res://content/presentation/sounds/chime.wav" id="chime"]
 
 [ext_resource type="AudioStream" path="res://content/presentation/sounds/impact.wav" id="impact"]
+
+[ext_resource type="AudioStream" path="res://content/presentation/sounds/bell_low.wav" id="bell_low"]
+
+[ext_resource type="AudioStream" path="res://content/presentation/sounds/bell_mid.wav" id="bell_mid"]
+
+[ext_resource type="AudioStream" path="res://content/presentation/sounds/bell_high.wav" id="bell_high"]
 
 [sub_resource type="Resource" id="craft"]
 
@@ -230,6 +236,66 @@ priority = 1
 
 volume_db = -17.0
 
+[sub_resource type="Resource" id="bell_low"]
+
+script = ExtResource("cue")
+
+id = &"bell_low"
+
+channel = "world"
+
+tint = Color(0.87, 0.73, 0.45, 1)
+
+duration = 0.5
+
+radius = 0.0
+
+priority = 2
+
+volume_db = -7.0
+
+sound = ExtResource("bell_low")
+
+[sub_resource type="Resource" id="bell_mid"]
+
+script = ExtResource("cue")
+
+id = &"bell_mid"
+
+channel = "world"
+
+tint = Color(0.87, 0.73, 0.45, 1)
+
+duration = 0.5
+
+radius = 0.0
+
+priority = 2
+
+volume_db = -7.0
+
+sound = ExtResource("bell_mid")
+
+[sub_resource type="Resource" id="bell_high"]
+
+script = ExtResource("cue")
+
+id = &"bell_high"
+
+channel = "world"
+
+tint = Color(0.87, 0.73, 0.45, 1)
+
+duration = 0.5
+
+radius = 0.0
+
+priority = 2
+
+volume_db = -7.0
+
+sound = ExtResource("bell_high")
+
 [sub_resource type="Resource" id="footstep"]
 
 script = ExtResource("cue")
@@ -294,4 +360,4 @@ sound = ExtResource("gather")
 
 script = ExtResource("catalog")
 
-cues = Array[ExtResource("cue")]([SubResource("craft"), SubResource("harvest"), SubResource("puzzle"), SubResource("discovery"), SubResource("item"), SubResource("weapon"), SubResource("cast"), SubResource("impact"), SubResource("defense"), SubResource("spell_hit"), SubResource("authored_impact"), SubResource("footstep"), SubResource("ui_open"), SubResource("ui_confirm")])
+cues = Array[ExtResource("cue")]([SubResource("craft"), SubResource("harvest"), SubResource("puzzle"), SubResource("discovery"), SubResource("item"), SubResource("weapon"), SubResource("cast"), SubResource("impact"), SubResource("defense"), SubResource("spell_hit"), SubResource("authored_impact"), SubResource("bell_low"), SubResource("bell_mid"), SubResource("bell_high"), SubResource("footstep"), SubResource("ui_open"), SubResource("ui_confirm")])

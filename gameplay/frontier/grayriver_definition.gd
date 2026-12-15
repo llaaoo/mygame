@@ -159,6 +159,11 @@ static func _build_validated(definition: Dictionary,map_catalog: MapCellCatalog,
 					route.required_surface = route_data.get("required_surface", "")
 					route.hold_seconds = float(route_data.get("hold_seconds", 0))
 					puzzle.routes.append(route)
+				for bell in raw.get("chimes",[]):
+					var chime:=PuzzleChime.new()
+					chime.element=bell.element
+					chime.pos=vector(bell.pos)
+					puzzle.chimes.append(chime)
 				for work_data in raw.get("work", []): puzzle.work_methods.append(work_method(work_data))
 			puzzle.pos = vector(raw.pos)
 			if raw.has("presentation_profile"): puzzle.presentation_profile=load(raw.presentation_profile) as WorldAnimationProfile

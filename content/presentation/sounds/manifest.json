@@ -22,5 +22,23 @@
     "license": "CC0-1.0",
     "source": "tools/build_presentation_assets.py; original deterministic synthesis, no sampled recordings",
     "sha256": "29abe509dd01a9618e3810dc4b62b202067f0cfe99babea87565210b5ea4e4ce"
+  },
+  {
+    "path": "content/presentation/sounds/bell_low.wav",
+    "license": "CC0-1.0",
+    "source": "tools/build_presentation_assets.py; original deterministic synthesis, no sampled recordings",
+    "sha256": "4da8f0bf18984ffefb7a037c9258a8d1c4cda76d053f2af9529f669971644e77"
+  },
+  {
+    "path": "content/presentation/sounds/bell_mid.wav",
+    "license": "CC0-1.0",
+    "source": "tools/build_presentation_assets.py; original deterministic synthesis, no sampled recordings",
+    "sha256": "1709f0989d65eba5df4c0a4b615698f9b53ace02dd2a36697de35e88e4b582a0"
+  },
+  {
+    "path": "content/presentation/sounds/bell_high.wav",
+    "license": "CC0-1.0",
+    "source": "tools/build_presentation_assets.py; original deterministic synthesis, no sampled recordings",
+    "sha256": "3395d19b187b21bdc61e051a1e06cbfc9f44aa9f5295154e15727394513c9ee9"
   }
 ]
