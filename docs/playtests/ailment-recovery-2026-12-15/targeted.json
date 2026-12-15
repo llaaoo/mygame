@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "revision": "f650ee97f79f081a8a02e4bfef2fdc37d93b4a54",
+  "dirty": null,
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "requested": [
+    "ailment_recovery_input",
+    "status_transactions",
+    "survival_needs",
+    "provision_lifecycle",
+    "item_feedback_input",
+    "field_work",
+    "item_actions",
+    "immersive_ui_input",
+    "unified_quickslots",
+    "system_depth",
+    "foundation_combat",
+    "campaign_effects"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.2,
+      "diagnostic": []
+    },
+    {
+      "name": "survival_needs",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 1.668,
+      "diagnostic": []
+    },
+    {
+      "name": "status_transactions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.876,
+      "diagnostic": []
+    },
+    {
+      "name": "system_depth",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.292,
+      "diagnostic": []
+    },
+    {
+      "name": "provision_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.609,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_combat",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 5.782,
+      "diagnostic": []
+    },
+    {
+      "name": "campaign_effects",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.277,
+      "diagnostic": []
+    },
+    {
+      "name": "ailment_recovery_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.837,
+      "diagnostic": []
+    },
+    {
+      "name": "item_feedback_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 19.161,
+      "diagnostic": []
+    },
+    {
+      "name": "field_work",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 4.644,
+      "diagnostic": []
+    },
+    {
+      "name": "item_actions",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.142,
+      "diagnostic": []
+    },
+    {
+      "name": "immersive_ui_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.775,
+      "diagnostic": []
+    },
+    {
+      "name": "unified_quickslots",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 32.601,
+      "diagnostic": []
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "launch": {
+    "revision": "f650ee97f79f081a8a02e4bfef2fdc37d93b4a54",
+    "phase": "final",
+    "xdg_before": {
+      "data": false,
+      "config": false,
+      "cache": false
+    },
+    "fresh_requested": true,
+    "seed_copied": false,
+    "native_exit_code": 0,
+    "xorg_exit_code": 0,
+    "audio": "Dummy: auditory experience unverified"
+  },
+  "samples": [
+    {
+      "step": 32,
+      "seconds": 32.702,
+      "op": "wait",
+      "key": null,
+      "normal_ai": true,
+      "hp": 100,
+      "max_hp": 100,
+      "damage_taken": 0,
+      "ration": 2,
+      "notice": "",
+      "capture": "camp-safety"
+    },
+    {
+      "step": 33,
+      "seconds": 33.905,
+      "op": "walk",
+      "key": null,
+      "normal_ai": true,
+      "hp": 100,
+      "max_hp": 100,
+      "damage_taken": 0,
+      "ration": 2,
+      "notice": ""
+    },
+    {
+      "step": 34,
+      "seconds": 34.188,
+      "op": "save",
+      "key": null,
+      "normal_ai": true,
+      "hp": 100,
+      "max_hp": 100,
+      "damage_taken": 0,
+      "ration": 2,
+      "notice": ""
+    },
+    {
+      "step": 35,
+      "seconds": 37.833,
+      "op": "duel",
+      "key": null,
+      "normal_ai": true,
+      "hp": 64,
+      "max_hp": 100,
+      "damage_taken": 36,
+      "ration": 2,
+      "notice": "发现：苔石林地 · M地图，J记录",
+      "duel": {
+        "target": "river.enemy.camp.forest.3",
+        "damage_taken": 36,
+        "killed": true,
+        "seconds": 3.26064976190474,
+        "style": "basic"
+      }
+    },
+    {
+      "step": 36,
+      "seconds": 38.052,
+      "op": "key",
+      "key": "Escape",
+      "normal_ai": true,
+      "hp": 61,
+      "max_hp": 100,
+      "damage_taken": 39,
+      "ration": 2,
+      "notice": "发现：苔石林地 · M地图，J记录"
+    },
+    {
+      "step": 37,
+      "seconds": 38.231,
+      "op": "key",
+      "key": "7",
+      "normal_ai": true,
+      "hp": 61,
+      "max_hp": 100,
+      "damage_taken": 39,
+      "ration": 2,
+      "notice": "",
+      "capture": "eating"
+    },
+    {
+      "step": 38,
+      "seconds": 40.45,
+      "op": "wait",
+      "key": null,
+      "normal_ai": true,
+      "hp": 65,
+      "max_hp": 110,
+      "damage_taken": 45,
+      "ration": 1,
+      "notice": "完成：使用烤饼"
+    },
+    {
+      "step": 39,
+      "seconds": 40.579,
+      "op": "state",
+      "key": null,
+      "normal_ai": true,
+      "hp": 65,
+      "max_hp": 110,
+      "damage_taken": 45,
+      "ration": 1,
+      "notice": "完成：使用烤饼",
+      "capture": "after-food"
+    },
+    {
+      "step": 40,
+      "seconds": 44.167,
+      "op": "wait",
+      "key": null,
+      "normal_ai": true,
+      "hp": 59,
+      "max_hp": 110,
+      "damage_taken": 51,
+      "ration": 1,
+      "notice": ""
+    },
+    {
+      "step": 41,
+      "seconds": 44.291,
+      "op": "state",
+      "key": null,
+      "normal_ai": true,
+      "hp": 59,
+      "max_hp": 110,
+      "damage_taken": 51,
+      "ration": 1,
+      "notice": "",
+      "capture": "after-poison"
+    },
+    {
+      "step": 42,
+      "seconds": 44.741,
+      "op": "save",
+      "key": null,
+      "normal_ai": true,
+      "hp": 59,
+      "max_hp": 110,
+      "damage_taken": 51,
+      "ration": 1,
+      "notice": ""
+    },
+    {
+      "step": 43,
+      "seconds": 44.775,
+      "op": "quit",
+      "key": null,
+      "normal_ai": true,
+      "hp": 59,
+      "max_hp": 110,
+      "damage_taken": 51,
+      "ration": 1,
+      "notice": ""
+    }
+  ]
+}
