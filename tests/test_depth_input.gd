@@ -54,6 +54,8 @@ func run() -> void:
 	var upgrade_button:=button_by_identity(market_identity("upgrade",uid))
 	if upgrade_button: upgrade_button.text="整修当前实物（动态文案定位回归）"
 	await click_identity(market_identity("upgrade",uid))
+	check(not store.item(uid).properties.has("upgrade_path"),"First refit committed before confirmation")
+	await click_identity(market_identity("confirm_refit",uid))
 	check(store.item(uid).properties.get("upgrade_level",0)==1,"Mouse upgrade did not modify the actual instance")
 	for id in upgrade_cost:
 		check(store.count("player",id)==upgrade_stock[id]-upgrade_cost[id],"Upgrade did not pay the exact "+str(id)+" cost")

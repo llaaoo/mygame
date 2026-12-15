@@ -748,7 +748,7 @@ func _craft(actor: String,costs: Dictionary,outputs: Dictionary,commit_result: b
 		_publish("craft_committed",actor,{"inputs":costs.duplicate(),"outputs":outputs.duplicate()})
 	return OperationResult.success()
 
-func dismantle_instance(actor: String,uid: String) -> OperationResult:
+func dismantle_instance(actor: String,uid: String,apply := true) -> OperationResult:
 	var entry:=item(uid)
 	if entry and entry.properties.has("stolen_from"):return OperationResult.reject("先解决物品归属")
 	if not entry or not definitions.get(entry.definition_id) is EquipmentData or locate(uid) not in actor_containers(actor): return OperationResult.reject("unequip_first")
@@ -758,8 +758,9 @@ func dismantle_instance(actor: String,uid: String) -> OperationResult:
 	scratch._containers[source].items.erase(actual); scratch._unindex(actual); scratch._touch(source)
 	var amount:=dismantle_yield(actor,uid)
 	if scratch.receive(actor,"metal_scrap",amount)!=amount: return OperationResult.reject("capacity")
-	_adopt(scratch,[actor])
-	_publish("equipment_dismantled",actor,{"uid":uid,"scrap":amount})
+	if apply:
+		_adopt(scratch,[actor])
+		_publish("equipment_dismantled",actor,{"uid":uid,"scrap":amount})
 	return OperationResult.success(amount)
 
 func anatomy_outputs(actor: String,part: Dictionary) -> Dictionary:
@@ -788,21 +789,65 @@ func process_anatomy(actor: String,owner_id: String,uid: String,commit_result :=
 	return OperationResult.success(amount)
 
 func upgrade_instance(actor: String,uid: String,path := "") -> OperationResult:
+	return refit_instance(actor,uid,path,"",{},true)
+
+## A reservation protects ingredients for a known recipe during this job only.
+## Count clean, accessible supplies without moving anything at preview time.
+func refit_materials(actor: String,uid: String,path: String,reserve: Dictionary) -> Dictionary:
+	var costs:=upgrade_cost(actor,uid,path)
+	var own: Dictionary={}
+	var buy: Dictionary={}
+	for key: String in costs:
+		if key=="coin":continue
+		var available:=maxi(0,clean_count(actor,key)-int(reserve.get(key,0)))
+		var count:=mini(int(costs[key]),available)
+		if count>0:own[key]=count
+		if count<costs[key]:buy[key]=int(costs[key])-count
+	return {"costs":costs,"own":own,"buy":buy}
+
+## Only missing material can be bought, and only at an explicitly quoted unit price.
+## Use it directly at the bench. No intermediate player slots or partial purchases.
+func refit_instance(actor: String,uid: String,path: String,supplier: String,prices: Dictionary,apply: bool,reserve: Dictionary={}) -> OperationResult:
 	var entry:=item(uid)
 	if entry and entry.properties.has("stolen_from"):return OperationResult.reject("先解决物品归属")
-	if not entry or not definitions.get(entry.definition_id) is EquipmentData or locate(uid) not in actor_containers(actor): return OperationResult.reject("unequip_first")
+	if not entry or not definitions.get(entry.definition_id) is EquipmentData:return OperationResult.reject("not_owned")
+	var slot:=str((definitions[entry.definition_id] as EquipmentData).slot_type)
+	var worn: bool=locate(uid)==actor+".gear" and equipped(actor).get(slot)==uid
+	if not worn and locate(uid) not in actor_containers(actor):return OperationResult.reject("not_owned")
 	var level:=clampi(int(entry.properties.get("upgrade_level",0)),0,3)
 	var chosen:=path if not path.is_empty() else str(entry.properties.get("upgrade_path","balanced"))
 	var refit:=EquipmentRefit.definition(chosen)
 	if not refit or not refit.supports(definitions[entry.definition_id] as EquipmentData):return OperationResult.reject("此装备不适用该整修方向")
 	if level>0 and chosen!=str(entry.properties.get("upgrade_path","balanced")):return OperationResult.reject("整修方向已固定")
 	if level>=3: return OperationResult.reject("maximum_level")
-	var scratch:=_scratch([actor])
-	if not scratch.pay(actor,upgrade_cost(actor,uid,chosen)): return OperationResult.reject("materials")
-	var properties:=entry.properties.duplicate(true); properties.upgrade_level=level+1;properties.upgrade_path=chosen
+	if reserve.has("coin") or not can_pay(actor,reserve):return OperationResult.reject("materials")
+	var pack:=refit_materials(actor,uid,chosen,reserve)
+	var costs: Dictionary=pack.costs
+	var own: Dictionary=pack.own
+	var supplied: Dictionary=pack.buy
+	var purchase:=0
+	if supplied.size()!=prices.size():return OperationResult.reject("stale_plan" if not prices.is_empty() else "materials")
+	for key: String in supplied:
+		if supplier.is_empty() or supplier==actor or not prices.get(key) is int or prices[key]<=0:
+			return OperationResult.reject("materials")
+		purchase+=int(supplied[key])*int(prices[key])
+	own.coin=int(costs.coin)+purchase
+	var owners: Array[String]=[actor]
+	if not supplied.is_empty():owners.append(supplier)
+	var scratch:=_scratch(owners)
+	if not scratch.pay(actor,own):return OperationResult.reject("materials")
+	if not supplied.is_empty():
+		if not scratch.pay(supplier,supplied):return OperationResult.reject("店家备料不足。")
+		if scratch.receive(supplier,"coin",purchase)!=purchase:return OperationResult.reject("payment_capacity")
+	if not apply:return OperationResult.success(level+1)
+	var properties:=entry.properties.duplicate(true)
+	properties.upgrade_level=level+1
+	properties.upgrade_path=chosen
 	scratch.set_properties(uid,properties)
-	_adopt(scratch,[actor])
-	_publish("equipment_upgraded",actor,{"uid":uid,"level":level+1})
+	begin_batch()
+	_adopt(scratch,owners)
+	_publish("equipment_upgraded",actor,{"uid":uid,"level":level+1,"path":chosen,"costs":costs,"supplied":supplied,"supplier":supplier if purchase>0 else "","purchase":purchase})
+	end_batch()
 	return OperationResult.success(level+1)
 
 func equipment_definition(uid: String) -> EquipmentData:
@@ -810,13 +855,25 @@ func equipment_definition(uid: String) -> EquipmentData:
 	var definition:=definitions.get(entry.definition_id) as EquipmentData if entry else null
 	if not definition: return null
 	var level:=clampi(int(entry.properties.get("upgrade_level",0)),0,3)
-	if level==0: return definition
+	return _refitted(definition,level,str(entry.properties.get("upgrade_path","balanced")))
+
+func next_refit(uid: String,path: String) -> EquipmentData:
+	var entry:=item(uid)
+	var definition:=definitions.get(entry.definition_id) as EquipmentData if entry else null
+	var choice:=EquipmentRefit.definition(path)
+	if not definition or not choice or not choice.supports(definition):return null
+	var level:=int(entry.properties.get("upgrade_level",0))
+	if level>=3 or level>0 and path!=str(entry.properties.get("upgrade_path","balanced")):return null
+	return _refitted(definition,level+1,path)
+
+func _refitted(definition: EquipmentData,level: int,path_id: String) -> EquipmentData:
+	if level==0:return definition
 	# Upgrades change instance-derived stats, never shared moveset/affix definitions.
 	var copy:=definition.duplicate() as EquipmentData
 	copy.stat_modifiers=definition.stat_modifiers.duplicate(true)
 	copy.combat_modifiers=definition.combat_modifiers.duplicate(true)
 	copy.display_name+=" +%d"%level
-	var path:=EquipmentRefit.definition(str(entry.properties.get("upgrade_path","balanced")))
+	var path:=EquipmentRefit.definition(path_id)
 	if path and path.id!="balanced":
 		copy.display_name+=" · "+path.title
 		for key in path.stat_per_level:copy.stat_modifiers[key]=float(copy.stat_modifiers.get(key,0))+level*float(path.stat_per_level[key])

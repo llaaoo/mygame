@@ -6,6 +6,7 @@ func check(ok: bool,message: String) -> void:
 	if not ok:failures.append(message);push_error(message)
 func run() -> void:
 	var fixture:=Fixture.new(self);var game:=await fixture.boot(true,true)
+	check_refit_boundaries(game.session.inventory)
 	var store:=game.session.inventory;var domain:=game.session.conversations;var merchant:=TownServices.MERCHANT
 	var npc:=game.session.actor_for_id(merchant) as ServiceNPC;npc.set_physics_process(false);npc.actor_context.actions.set_physics_process(false)
 	game.player.position=npc.position+Vector2(-35,0)
@@ -75,3 +76,39 @@ func run() -> void:
 	await fixture.close()
 	if failures.is_empty():print("PASS economy: knowledge-gated repeat quota/deadline/reentry, stock scarcity bulk pricing, real production, UID specialization/tradeoff/shared combat consumers, named dead-provider estate with finite purse")
 	quit(0 if failures.is_empty() else 1)
+
+func check_refit_boundaries(source: InventoryService) -> void:
+	var store:=InventoryService.new()
+	store.definitions=source.definitions
+	store.rules=source.rules
+	store.ensure_actor("traveller")
+	store.ensure_actor("smith")
+	store.receive("traveller","river_bow",1)
+	var uid:=store.find_owned("traveller","river_bow")
+	check(store.equip("traveller",uid).accepted,"Bow fixture refused")
+	store.receive("traveller","metal_scrap",2)
+	store.receive("traveller","charcoal",1)
+	store.receive("traveller","coin",6)
+	store.receive("smith","metal_scrap",2)
+	var reserve:={"charcoal":1,"metal_scrap":1}
+	var prices:={"metal_scrap":2}
+	var before:=store.snapshot()
+	check(not store.refit_instance("traveller",uid,"balanced","smith",prices,true,reserve).accepted and store.snapshot()==before,"Unpaid work consumed goods")
+	store.receive("traveller","coin",1)
+	var stock:=store.find_owned("smith","metal_scrap")
+	store.set_properties(stock,{"stolen_from":"river.aida"})
+	before=store.snapshot()
+	check(not store.refit_instance("traveller",uid,"balanced","smith",prices,true,reserve).accepted and store.snapshot()==before,"Shop consumed stolen stock")
+	store.set_properties(stock,{})
+	store.receive_into("smith.pocket","river_coat",50)
+	store.receive_into("smith.pack","river_coat",50)
+	before=store.snapshot()
+	var blocked:=store.refit_instance("traveller",uid,"balanced","smith",prices,true,reserve)
+	check(blocked.reason=="payment_capacity" and before==store.snapshot(),"Shop without coin space partially transacted")
+	store.remove_from("smith.pack","river_coat",1)
+	before=store.snapshot()
+	var next:=store.next_refit(uid,"balanced")
+	check(store.refit_instance("traveller",uid,"balanced","smith",prices,false,reserve).accepted and before==store.snapshot(),"Preview spent resources")
+	check(store.refit_instance("traveller",uid,"balanced","smith",prices,true,reserve).accepted,"Could not protect final batch")
+	check(store.can_pay("traveller",reserve) and store.count("traveller","coin")==0 and store.count("smith","coin")==2 and store.count("smith","metal_scrap")==1,"Lost last ingredients or overpaid supplier")
+	check(store.equipment_definition(uid).stat_modifiers==next.stat_modifiers and store.next_refit(uid,"control")==null,"Prediction diverged or specialization changed")

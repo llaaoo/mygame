@@ -1,0 +1,72 @@
+[
+  {
+    "label": "开始河谷旅程",
+    "op": "click"
+  },
+  {
+    "op": "walk",
+    "point": [
+      -3320.0,
+      2200.0
+    ],
+    "tolerance": 14.0
+  },
+  {
+    "key": "F",
+    "op": "key"
+  },
+  {
+    "label": "交易与整修",
+    "op": "click"
+  },
+  {
+    "capture": "options",
+    "label": "驿路短刀 ×1 · 8币",
+    "op": "click"
+  },
+  {
+    "capture": "scrap",
+    "label": "拆解 · 获得2金属碎料",
+    "op": "click"
+  },
+  {
+    "label": "确认拆解 · 取回2金属碎料",
+    "op": "click"
+  },
+  {
+    "capture": "compare",
+    "label": "旧驿路皮甲 ×1 · 8币",
+    "op": "click"
+  },
+  {
+    "label": "出售一件 · 8币",
+    "op": "click"
+  },
+  {
+    "capture": "worn",
+    "label": "河谷猎弓 ×1 · 10币",
+    "op": "click"
+  },
+  {
+    "capture": "bill",
+    "label": "查看整修单 · 常规强化 · 5币",
+    "op": "click"
+  },
+  {
+    "capture": "done",
+    "label": "确认整修 · 支付5币",
+    "op": "click"
+  },
+  {
+    "key": "Escape",
+    "op": "key"
+  },
+  {
+    "capture": "after",
+    "label": "after",
+    "op": "save"
+  },
+  {
+    "op": "quit"
+  }
+]

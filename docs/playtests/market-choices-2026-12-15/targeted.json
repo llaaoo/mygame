@@ -1,0 +1,256 @@
+{
+  "schema": 1,
+  "revision": "9409b70ab51128b4d50024a70106549b104b3441",
+  "godot": "4.6.3.stable.official.7d41c59c4",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "jobs": 2,
+  "timeout": 220.0,
+  "requested": [
+    "gut_domain",
+    "content",
+    "content_preflight",
+    "world_depth_economy",
+    "world_depth_property",
+    "town_cells",
+    "system_depth",
+    "foundation_inventory",
+    "inventory_stability",
+    "inventory_lifecycle",
+    "refit_input",
+    "depth_input",
+    "combat_choices_input",
+    "town_cells_input",
+    "npc_interaction_input",
+    "exchange_input",
+    "coherence_input",
+    "mine_supply_input",
+    "first_expedition_loop",
+    "save_sections_game",
+    "weapon_combos",
+    "weapon_enchantment",
+    "rpg_progression",
+    "production_learning",
+    "grayriver_salvage",
+    "world_coherence"
+  ],
+  "complete": true,
+  "skipped": [],
+  "results": [
+    {
+      "name": "import",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 12.606,
+      "diagnostic": []
+    },
+    {
+      "name": "content",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.732,
+      "diagnostic": []
+    },
+    {
+      "name": "gut_domain",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 3.628,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_economy",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.502,
+      "diagnostic": []
+    },
+    {
+      "name": "world_depth_property",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.138,
+      "diagnostic": []
+    },
+    {
+      "name": "town_cells",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.33,
+      "diagnostic": []
+    },
+    {
+      "name": "system_depth",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.542,
+      "diagnostic": []
+    },
+    {
+      "name": "content_preflight",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 34.531,
+      "diagnostic": []
+    },
+    {
+      "name": "foundation_inventory",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 2.872,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_lifecycle",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.186,
+      "diagnostic": []
+    },
+    {
+      "name": "save_sections_game",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.491,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_combos",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 6.231,
+      "diagnostic": []
+    },
+    {
+      "name": "weapon_enchantment",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.54,
+      "diagnostic": []
+    },
+    {
+      "name": "rpg_progression",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 7.235,
+      "diagnostic": []
+    },
+    {
+      "name": "production_learning",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 9.491,
+      "diagnostic": []
+    },
+    {
+      "name": "grayriver_salvage",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 11.447,
+      "diagnostic": []
+    },
+    {
+      "name": "world_coherence",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 10.501,
+      "diagnostic": []
+    },
+    {
+      "name": "inventory_stability",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 8.388,
+      "diagnostic": []
+    },
+    {
+      "name": "refit_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 14.405,
+      "diagnostic": []
+    },
+    {
+      "name": "depth_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 23.273,
+      "diagnostic": []
+    },
+    {
+      "name": "combat_choices_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 13.654,
+      "diagnostic": []
+    },
+    {
+      "name": "town_cells_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 27.086,
+      "diagnostic": []
+    },
+    {
+      "name": "npc_interaction_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 15.907,
+      "diagnostic": []
+    },
+    {
+      "name": "exchange_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 18.477,
+      "diagnostic": []
+    },
+    {
+      "name": "coherence_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 16.76,
+      "diagnostic": []
+    },
+    {
+      "name": "mine_supply_input",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 24.73,
+      "diagnostic": []
+    },
+    {
+      "name": "first_expedition_loop",
+      "passed": true,
+      "category": "passed",
+      "exit_code": 0,
+      "seconds": 21.024,
+      "diagnostic": []
+    }
+  ]
+}
