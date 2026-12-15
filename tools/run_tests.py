@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 QUICK = ["gut_domain", "save_system", "save_recovery", "skill_catalog", "skill_upgrades", "room_generation"]
 INTEGRATION = [
     "first_expedition_loop", "worldview_journey", "magic_awakening", "mundane_spray_input",
-    "content_preflight", "throw_trajectory_input", "item_feedback_input",
+    "content_preflight", "throw_trajectory_input", "item_feedback_input", "ailment_recovery_input",
     "project_optimization",
     "selector_feedback_input", "accessibility_input",
     "world_depth_knowledge", "world_depth_property", "world_depth_economy", "world_depth_journey", "world_depth_territory", "world_depth_input",

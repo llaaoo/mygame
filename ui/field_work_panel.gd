@@ -8,6 +8,7 @@ var selector: OptionButton
 var start_button: Button
 var cancel_button: Button
 var _titles: PackedStringArray=[]
+var _consuming:=false
 var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _summary: Label
@@ -63,18 +64,41 @@ func _ready() -> void:
 	row.add_child(start_button)
 	row.add_child(cancel_button)
 	get_viewport().size_changed.connect(_layout)
+	# The full work form may have been laid out in the same input event.
+	# Re-anchor after the hidden controls release their minimum size.
+	_panel.minimum_size_changed.connect(_layout, CONNECT_DEFERRED)
 	_layout()
 	hide()
 
 func _layout() -> void:
 	var viewport := get_viewport().get_visible_rect().size
 	var bottom := minf(136, viewport.y*.2)
-	var width := minf(372, viewport.x-36)
+	var width := minf(270 if _consuming else 372, viewport.x-36)
 	var height := minf(maxf(_panel.get_combined_minimum_size().y,400 if text.visible else 320), viewport.y-bottom-18)
+	if _consuming:
+		height=_panel.get_combined_minimum_size().y
+		# Reserve the right-hand utility buttons and the quickslot feedback.
+		bottom=minf(176,viewport.y-height-18)
 	_panel.offset_left=-width-18; _panel.offset_right=-18
 	_panel.offset_top=-height-bottom; _panel.offset_bottom=-bottom
 
+func present_consumption(title: String,seconds: float,progress: float) -> void:
+	if not visible: UIMotion.enter(_panel)
+	_consuming=true
+	heading.text="%s · %.1f 秒"%[title,maxf(0,seconds)]
+	_scroll.hide()
+	details_toggle.hide()
+	selector.hide()
+	start_button.hide()
+	cancel_button.text="Esc 取消"
+	bar.show()
+	bar.value=progress
+	_layout()
+	show()
+
 func display(message: String, progress: float = -1.0) -> void:
+	_consuming=false
+	cancel_button.text="取消"
 	if not visible: UIMotion.enter(_panel)
 	var split:=message.find("\n")
 	heading.text=message.left(split) if split>=0 else "现场作业"
@@ -88,6 +112,8 @@ func display(message: String, progress: float = -1.0) -> void:
 
 func present_work(title: String,summary: String,seconds: float,cost: String,reason: String,guide: String,progress := -1.0) -> void:
 	if not visible: UIMotion.enter(_panel)
+	_consuming=false
+	cancel_button.text="取消"
 	if heading.text!=title: details_toggle.set_pressed_no_signal(false)
 	heading.text=title
 	_summary.text=summary

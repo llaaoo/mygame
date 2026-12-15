@@ -20,12 +20,12 @@ static func item_state(actor: Node2D,binding: Dictionary) -> Dictionary:
 		result.ready=result.count>0
 	if not result.ready: result.detail+="\n口袋中没有可用物品；先整理或重新绑定。"
 	if definition is EquipmentData: result.detail+="\n快捷装备同一件实物，仍遵循当前换装限制。"
-	elif SurvivalCatalog.FOODS.has(id): result.detail+="\n站定使用，移动或受伤中断；完成才消费。"
+	elif SurvivalCatalog.FOODS.has(id): result.detail+="\n"+SurvivalCatalog.CONSUMPTION_HINT
 	elif definition.use_profile:
 		match definition.use_profile.kind:
 			ItemUseDefinition.Kind.SPRAY: result.detail+="\n按住喷洒、松开停止；逐剂消耗这瓶喷剂，不消耗魔力，空瓶停止；法术强化另需觉醒。"
 			ItemUseDefinition.Kind.THROWABLE: result.detail+="\n按住瞄准、松开投掷；右键或Esc取消。"
-			ItemUseDefinition.Kind.CONSUMABLE: result.detail+="\n站定饮用，完成才消费；药效按类别互斥，剩余时长保存。"
+			ItemUseDefinition.Kind.CONSUMABLE: result.detail+="\n"+SurvivalCatalog.CONSUMPTION_HINT+"同类药效互斥。"
 			ItemUseDefinition.Kind.BOOK: result.detail+="\n站定阅读，学会才消费；已学会不会浪费。"
 			ItemUseDefinition.Kind.COATING:
 				result.detail+="\n使用抹布涂附当前武器，完成才消费。"

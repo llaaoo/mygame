@@ -17,7 +17,7 @@ var regen_bonus_sources: Dictionary = {}
 signal recovered(actual: float, source: String)
 signal health_changed(current_hp: int, max_hp: int)
 ## Accepted HP loss only; cap projections/healing never emit this local fact.
-signal damaged(actual: int)
+signal damaged(actual: int, periodic: bool)
 signal died
 
 ## 运行时状态
@@ -75,10 +75,9 @@ func tick(delta: float) -> void:
 func take_damage(amount: int) -> void:
 	if not can_receive_damage(_active_family) or amount <= 0:
 		return
-	var buffs := get_parent().get_node_or_null("BuffManager") as BuffManager
-	if buffs:
-		amount = maxi(1, ceili(amount * buffs.get_damage_taken_multiplier()))
-
+	# Capture the innermost policy before synchronous observers run nested hits.
+	var periodic: bool = not _hit_policies.is_empty() and _hit_policies.back()
+	amount = mitigated_damage(amount)
 	var previous_hp := hp
 	hp = maxi(0, hp - amount)
 	# Preserve accepted loss even if health_changed observers synchronously heal.
@@ -87,7 +86,7 @@ func take_damage(amount: int) -> void:
 		_group_damaged = true
 	_time_since_damage = 0.0
 	health_changed.emit(hp, max_hp)
-	if actual > 0: damaged.emit(actual)
+	if actual > 0: damaged.emit(actual, periodic)
 
 	# 发射 ON_DAMAGE 事件（伤害已应用）
 	_emit_damage_event(amount)
@@ -103,6 +102,11 @@ func take_damage(amount: int) -> void:
 
 	if _hit_group_depth == 0:
 		_start_invincibility()
+
+func mitigated_damage(amount: int) -> int:
+	if amount <= 0: return 0
+	var buffs := get_parent().get_node_or_null("BuffManager") as BuffManager
+	return maxi(1, ceili(amount * buffs.get_damage_taken_multiplier())) if buffs else amount
 
 func can_receive_damage(family: String = "", periodic: bool = false) -> bool:
 	return not is_dead and (periodic or _periodic_depth > 0 or not invincible or (not family.is_empty() and family == _invincibility_family))

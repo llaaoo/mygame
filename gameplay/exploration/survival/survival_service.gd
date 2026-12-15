@@ -124,7 +124,7 @@ func show_page() -> void:
 	if needs.fatigue >= 60: demands.append("疲劳影响准备：茶或休整可缓解")
 	text += "；".join(demands) if not demands.is_empty() else "当前需求稳定，可按下一场遭遇选择补给。"
 	text += ("\n额外恢复：生命%.1f/秒，法力%.1f/秒（受原回复延迟约束）。" % [recovery.health_bonus,recovery.mana_bonus]) if _awakened() else ("\n额外生命恢复%.1f/秒；尚未觉醒，补给不授予魔力。" % recovery.health_bonus)
-	text += "\n使用补给需要站定，移动或受伤会打断，成功才消费。\n\n可用补给\n"
+	text += "\n"+SurvivalCatalog.CONSUMPTION_HINT+"\n\n可用补给\n"
 	var buttons: Array[Dictionary] = []
 	for id in SurvivalCatalog.FOODS:
 		if supplies.count(id) < 1: continue
@@ -152,7 +152,7 @@ func begin_eating(id: String) -> void:
 	if not SurvivalCatalog.FOODS.has(id): return
 	game.ui.close_modal()
 	var option := method("eat:" + id, "使用" + supplies.title(id), SurvivalCatalog.FOODS[id].seconds, {id: 1})
-	_open(game.player, [option], "使用期间战斗继续，受伤或移动会取消；成功才消费。" + SurvivalCatalog.FOODS[id].text)
+	_open(game.player, [option], SurvivalCatalog.CONSUMPTION_HINT + SurvivalCatalog.FOODS[id].text)
 	game.player.field_work.start_selected()
 
 func begin_discard() -> void:

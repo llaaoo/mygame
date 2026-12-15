@@ -149,6 +149,7 @@ func cancel(reason: String = "作业取消", change_state := true) -> void:
 	work_cancelled.emit(method, reason)
 	if change_state: _to_idle()
 	feedback_requested.emit(reason)
+	if method.id.begins_with("eat:"): close_panel()
 
 func close_panel() -> void:
 	if panel: panel.hide()
@@ -164,13 +165,21 @@ func _to_idle() -> void:
 func _in_range() -> bool:
 	return is_instance_valid(target) and target.is_inside_tree() and target.global_position.distance_to(player.global_position) <= RANGE and is_instance_valid(_scope) and _scope == CastContext.default_world(player) and GameRuntime.instance.get_region_session().is_current(_generation)
 
-func _on_damage(actual: int) -> void:
-	# HP-cap expiry and healing do not represent incoming damage.
-	if actual>0: cancel("受到伤害：作业取消，未扣材料")
+func _on_damage(actual: int, periodic: bool) -> void:
+	if actual<=0 or pending.is_empty(): return
+	var method: FieldWorkMethod=pending.method
+	if method.id.begins_with("eat:"):
+		if periodic and player.health_component.hp>0: return
+		cancel("受伤中断"+method.title+"，未消耗补给")
+	else:
+		cancel("受到伤害：作业取消，未扣材料")
 
 func _refresh_panel() -> void:
 	if not _in_range(): return
 	var method: FieldWorkMethod=methods[selected] if not methods.is_empty() else null
+	if method and method.id.begins_with("eat:") and not pending.is_empty():
+		panel.present_consumption(method.title,pending.remaining,1-float(pending.remaining)/float(pending.duration))
+		return
 	var reason:=reason_for(method) if method else ""
 	panel.choices(methods,selected,is_busy(),reason)
 	var summary:=method.title if method else "当前没有可用作业"
@@ -179,7 +188,11 @@ func _refresh_panel() -> void:
 	if method and method.id.begins_with("sleep:"): summary="休息 %s 小时"%method.id.get_slice(":",1)
 	var seconds:=float(pending.remaining) if not pending.is_empty() else method.duration*_efficiency() if method else 0.0
 	var cost:=player.skill_manager.combinations.supplies.describe_cost(method.material_costs) if method and not method.material_costs.is_empty() else ""
-	var guide:=_guide+"\n"+InputBindings.label("field_method")+"切换作业 · "+InputBindings.label("interact")+"开始 · Esc收起\n移动、其他动作或受伤会中断；成功完成才结算。"
+	var guide:=_guide
+	if method and method.id.begins_with("eat:"):
+		guide+="\nEsc 取消"
+	else:
+		guide+="\n"+InputBindings.label("field_method")+"切换作业 · "+InputBindings.label("interact")+"开始 · Esc收起\n移动、其他动作或受伤会中断；成功完成才结算。"
 	panel.present_work(_title,summary,seconds,cost,reason,guide,1-float(pending.remaining)/float(pending.duration) if not pending.is_empty() else -1.0)
 
 func _efficiency() -> float:

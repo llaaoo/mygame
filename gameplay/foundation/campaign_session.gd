@@ -448,7 +448,6 @@ func _on_damage(source: Node2D,target: Node2D,amount: int) -> void:
 	if amount>0:
 		var context:=target.get("actor_context") as ActorContext if "actor_context" in target else null
 		if context:
-			context.item_actions.cancel("受伤中断使用")
 			context.spray.stop("受伤中断喷洒")
 		if context and context.awareness:
 			var body:=target as Enemy
