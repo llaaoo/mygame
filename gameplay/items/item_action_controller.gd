@@ -12,7 +12,6 @@ var remaining := 0.0
 var aiming := false
 var direction:=Vector2.RIGHT
 var origin:=Vector2.ZERO
-var hp := 0
 var generation := 0
 var operation_id := 0
 var last_reason := ""
@@ -39,7 +38,7 @@ func begin_result(id: String,aim := false,requested_direction:=Vector2.ZERO,shor
 	if profile.kind==ItemUseDefinition.Kind.COATING and weapon_uid.is_empty(): return _refuse("涂附需要主手武器")
 	if context.actions.stamina.current<profile.stamina: return _refuse("体力不足")
 	input_source=shortcut_source
-	uid=selected; origin=context.actor.position; hp=context.actor.get_node("HealthComponent").hp; generation=context.region.generation
+	uid=selected; origin=context.actor.position; generation=context.region.generation
 	operation_id=context.actions.operation_id
 	direction=requested_direction.normalized() if requested_direction.length_squared()>.01 else context.actions.facing
 	aiming=aim and profile.kind==ItemUseDefinition.Kind.THROWABLE
@@ -74,11 +73,15 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE or event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
 		cancel(); context.actions.input_suppressed=.1; get_viewport().set_input_as_handled()
 func _physics_process(delta: float) -> void: advance(delta)
+func on_damage(_actual: int, periodic: bool) -> void:
+	if not busy(): return
+	if periodic and profile.kind==ItemUseDefinition.Kind.CONSUMABLE and context.actor.get_node("HealthComponent").hp>0: return
+	cancel("受伤中断使用，物品未消耗")
+
 func _interruption_reason() -> String:
 	if not is_instance_valid(context.actor) or not context.region.available(generation): return "scope_left"
 	if context.actor.get_node("HealthComponent").is_dead: return "dead"
 	if "ui_blocked" in context.actor and context.actor.ui_blocked: return "interface"
-	if context.actor.get_node("HealthComponent").hp<hp: return "受伤中断使用"
 	if not context.actor.get_node("SkillManager").can_act(context.actor): return "控制状态中断使用"
 	if context.items.locate(uid)!=context.id+".pocket": return "所选实物已离开口袋，使用中断"
 	if profile.kind==ItemUseDefinition.Kind.COATING and str(context.items.equipped(context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),""))!=weapon_uid: return "主手武器已改变，涂附中断"

@@ -490,11 +490,35 @@ func accumulate_enchantment(definition: WeaponEnchantment,amount: float,source: 
 	if not buildup.add(definition,amount): return false
 	return apply_buff(definition.status,source,skill)
 
+func _tick_damage(instance: StatusInstance) -> int:
+	var buff:=instance.definition
+	return buff.tick_damage * instance.stacks + int(instance.source_magic * buff.tick_damage_scaling)
+
+## Snapshot for the player HUD. No second clock. As with execution, the last
+## interval counts when it lands on the expiry boundary. Mitigation may change.
+func damage_forecast() -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	var actor:=get_parent() as Node2D
+	var health:=actor.get_node_or_null("HealthComponent") as HealthComponent
+	if not health or health.is_dead: return result
+	for instance in _instances:
+		var buff:=instance.definition
+		if buff.tick_damage<=0 or buff.tick_interval<=0: continue
+		var count:=floori((instance.remaining+instance.elapsed+.000001)/buff.tick_interval) if buff.duration>0 else -1
+		if count==0: continue
+		var factor:=HitContext.incoming_factor(actor,instance.source_skill,["dot",buff.status_id])
+		var amount:=ActorCombatModel.incoming_damage(actor,roundi(_tick_damage(instance)*factor))
+		if amount<=0:continue
+		result.append({"id":buff.status_id,"title":buff.display_name,"count":count,
+			"damage":health.mitigated_damage(amount),"next":maxf(0,buff.tick_interval-instance.elapsed)})
+	result.sort_custom(func(a: Dictionary,b: Dictionary):return a.next<b.next)
+	return result
+
 func _apply_tick(instance: StatusInstance) -> void:
 	var buff := instance.definition
 	var entity := get_parent() as Node2D
 	if buff.tick_damage > 0:
-		var damage := buff.tick_damage * instance.stacks + int(instance.source_magic * buff.tick_damage_scaling)
+		var damage := _tick_damage(instance)
 		CombatExecutor.report_hit(instance.source(), entity, damage, entity.global_position, instance.source_skill, ["dot", buff.status_id])
 	if buff.tick_heal > 0 and entity.has_method("heal"):
 		entity.heal(buff.tick_heal * instance.stacks)

@@ -268,7 +268,7 @@ func close_modal() -> void:
 	_modal_panel = null
 	modal_locked = false
 
-func _inspection_damaged(_amount: int) -> void:
+func _inspection_damaged(_amount: int, _periodic: bool) -> void:
 	if is_instance_valid(modal) and modal.get_meta("inspection",false): close_modal()
 
 func show_inspection(title: String,text: String,buttons: Array[Dictionary],validity := Callable()) -> VBoxContainer:

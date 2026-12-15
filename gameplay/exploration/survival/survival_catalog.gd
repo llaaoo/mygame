@@ -3,6 +3,7 @@ extends RefCounted
 ## Provisions share inventory; their needs/timers stay separate from spell payloads.
 const TITLES := {"grain": "谷粮", "herb": "苦叶", "ration": "烤饼", "broth": "苦叶炖汤", "tea": "醒神茶", "clean_water": "饮用水", "dirty_water": "未净化水"}
 const WATER_CAPACITY := 4
+const CONSUMPTION_HINT := "站定使用，移动或直接受击会打断。持续伤害仍会扣血，完成才消耗。"
 static var FOODS: Dictionary:
 	get: return ProvisionCatalog.default_catalog().legacy_projection()
 const RECIPES := {
