@@ -1,0 +1,471 @@
+[
+  {
+    "revision": "82bed24f82f0f0f9d26c86d8cab2d6eafdb5589a",
+    "seed_sha256": "d4db080a7782eb35a647d812e4b93e91984d7549a0562fb76a37e174cc64ecf9",
+    "gear": {
+      "definition": "river_bow",
+      "properties": {},
+      "quantity": 1,
+      "uid": "item.12"
+    },
+    "target": "river.enemy.camp.forest.3",
+    "style": "draw",
+    "start_distance": 267.04684743188704,
+    "before": {
+      "player_hp": 100,
+      "opponent_hp": 60,
+      "arrows": 8,
+      "weapon_xp": 0.0,
+      "character_xp": 25,
+      "mp": 0,
+      "stamina": 100.0
+    },
+    "after": {
+      "player_hp": 47,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 8.0,
+      "character_xp": 80,
+      "mp": 0,
+      "stamina": 9.16666666666691
+    },
+    "killed": true,
+    "seconds": 18.2919421111112,
+    "wall_seconds": 18.85261,
+    "damage_taken": 53,
+    "min_stamina": 8.33333333333353,
+    "events": [
+      {
+        "data": {
+          "family": "weapon.player.1",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 2.73881333333333
+      },
+      {
+        "data": {
+          "damage": 0,
+          "family": "weapon.player.1",
+          "ground": "ground.124",
+          "outcome": "landed",
+          "position": [
+            -2368.15258789062,
+            -847.336059570312
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 3.44360533333333
+      },
+      {
+        "data": {
+          "family": "weapon.player.2",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 4.32237566666667
+      },
+      {
+        "data": {
+          "damage": 28,
+          "family": "weapon.player.2",
+          "target": "973279861620"
+        },
+        "kind": "ranged_hit",
+        "t": 4.57881333333333
+      },
+      {
+        "data": {
+          "damage": 28,
+          "family": "weapon.player.2",
+          "ground": "",
+          "outcome": "hit",
+          "position": [
+            -2715.08618164062,
+            -1043.59155273438
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 4.57881333333333
+      },
+      {
+        "data": {
+          "family": "weapon.player.3",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 5.93965933333333
+      },
+      {
+        "data": {
+          "damage": 28,
+          "family": "weapon.player.3",
+          "target": "973279861620"
+        },
+        "kind": "ranged_hit",
+        "t": 6.19096166666667
+      },
+      {
+        "data": {
+          "damage": 28,
+          "family": "weapon.player.3",
+          "ground": "",
+          "outcome": "hit",
+          "position": [
+            -2707.140625,
+            -1266.99304199219
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 6.19096166666667
+      },
+      {
+        "data": {
+          "family": "weapon.player.4",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 7.53333333333333
+      },
+      {
+        "data": {
+          "damage": 0,
+          "family": "weapon.player.4",
+          "ground": "ground.128",
+          "outcome": "landed",
+          "position": [
+            -2333.22412109375,
+            -1389.63708496094
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 8.26333333333333
+      },
+      {
+        "data": {
+          "family": "weapon.player.5",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 9.84511391534391
+      },
+      {
+        "data": {
+          "damage": 0,
+          "family": "weapon.player.5",
+          "ground": "ground.130",
+          "outcome": "landed",
+          "position": [
+            -2971.1337890625,
+            -581.776000976562
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 10.544402
+      },
+      {
+        "data": {
+          "family": "weapon.player.6",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 13.253332
+      },
+      {
+        "data": {
+          "damage": 0,
+          "family": "weapon.player.6",
+          "ground": "ground.132",
+          "outcome": "landed",
+          "position": [
+            -3377.31030273438,
+            -1417.70556640625
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 13.9666666666667
+      },
+      {
+        "data": {
+          "family": "weapon.player.7",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 16.5578813333333
+      },
+      {
+        "data": {
+          "damage": 0,
+          "family": "weapon.player.7",
+          "ground": "",
+          "outcome": "miss",
+          "position": [
+            -3241.22583007812,
+            -1590.31787109375
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 17.275
+      },
+      {
+        "data": {
+          "family": "weapon.player.8",
+          "motion": "shot",
+          "weapon_uid": "item.12"
+        },
+        "kind": "physical_action_released",
+        "t": 20.0468086666667
+      },
+      {
+        "data": {
+          "damage": 4,
+          "family": "weapon.player.8",
+          "target": "973279861620"
+        },
+        "kind": "ranged_hit",
+        "t": 20.1008236666667
+      },
+      {
+        "data": {
+          "damage": 4,
+          "family": "weapon.player.8",
+          "ground": "",
+          "outcome": "hit",
+          "position": [
+            -2834.74633789062,
+            -1175.77709960938
+          ]
+        },
+        "kind": "arrow_resolved",
+        "t": 20.1008236666667
+      }
+    ],
+    "actions": [
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.1",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 2.67101933333333
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.2",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 4.25279966666667
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.3",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 5.87356733333333
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.4",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 7.46666666666667
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.5",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 9.77844724867724
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.6",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 13.170142
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.7",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 16.504645
+      },
+      {
+        "data": {
+          "art_route": "",
+          "charged": true,
+          "counter": false,
+          "family": "weapon.player.8",
+          "followup": false,
+          "stamina": 26.0,
+          "stroke_count": 0,
+          "stroke_index": -1,
+          "stroke_title": "强弓射",
+          "technique": "",
+          "weapon_art": false,
+          "weapon_uid": "item.12"
+        },
+        "t": 19.9879056666667
+      }
+    ],
+    "damage": [
+      {
+        "amount": 13,
+        "hp_after": 87,
+        "t": 12.325549
+      },
+      {
+        "amount": 4,
+        "hp_after": 83,
+        "t": 12.325549
+      },
+      {
+        "amount": 13,
+        "hp_after": 70,
+        "t": 18.4152777777778
+      },
+      {
+        "amount": 4,
+        "hp_after": 66,
+        "t": 18.4152777777778
+      },
+      {
+        "amount": 15,
+        "hp_after": 51,
+        "t": 19.5833333333334
+      },
+      {
+        "amount": 4,
+        "hp_after": 47,
+        "t": 19.5833333333334
+      }
+    ],
+    "commands": [
+      {
+        "id": 1.0,
+        "label": "开始河谷旅程",
+        "op": "click"
+      },
+      {
+        "id": 2.0,
+        "op": "walk",
+        "point": [
+          -2860.0,
+          -1160.0
+        ],
+        "tolerance": 15.0
+      },
+      {
+        "id": 3.0,
+        "op": "duel",
+        "style": "draw",
+        "target": "river.enemy.camp.forest.3"
+      },
+      {
+        "capture": "after",
+        "id": 4.0,
+        "label": "after",
+        "op": "save"
+      },
+      {
+        "id": 5.0,
+        "op": "quit"
+      }
+    ],
+    "saved": {
+      "player_hp": 44,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 8.0,
+      "character_xp": 80,
+      "mp": 0,
+      "stamina": 10.1666666666669
+    },
+    "resumed": {
+      "player_hp": 41,
+      "opponent_hp": 0,
+      "arrows": 0,
+      "weapon_xp": 8.0,
+      "character_xp": 80,
+      "mp": 0,
+      "stamina": 20.1666666666669
+    }
+  }
+]
