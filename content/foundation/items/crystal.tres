@@ -4,7 +4,8 @@
 script = ExtResource("1")
 id = "crystal"
 display_name = "晶砂"
-description = "随身物资；数量与位置保存在真实容器中。"
+description = "矿道采出的细晶。修复承梁、调制麻痹萃取和制作火石都要用到它。整修铺熬制霜盐时也收晶砂。"
 weight = 0.2
+sell_price = 2
 stackable = true
 max_stack = 99

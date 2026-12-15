@@ -6,6 +6,50 @@
 [ext_resource type="Resource" path="res://content/foundation/trainer_schedule.tres" id="schedule"]
 
 [ext_resource type="Script" path="res://gameplay/foundation/data/world_condition.gd" id="condition"]
+[ext_resource type="Script" path="res://gameplay/exploration/data/navigation_hint.gd" id="hint"]
+[sub_resource type="Resource" id="ledger_location"]
+script = ExtResource("hint")
+target_claim = "river.quartermaster_note"
+
+[sub_resource type="Resource" id="ore_ledger"]
+script = ExtResource("topic")
+id = "ore_ledger"
+title = "这口盐锅怎么冷了？"
+response = "矿里断了货。熬一锅霜盐得凑齐六份晶砂，缺的我加钱收。去西北山脚的矿道，进洞往南找矿工的账，再拿给芮克看。多带两份烤饼，他肯拿余货换。
+
+想留给自己也成。侧廊那根承梁还等着人拿晶砂加固呢。"
+category = "河谷见闻"
+story_thread = "mine_supply"
+story_stage = "lead"
+navigation_hints = [SubResource("ledger_location")]
+
+[sub_resource type="Resource" id="ore_recovered"]
+script = ExtResource("topic")
+id = "ore_recovered"
+title = "芮克照账交出了一份晶砂。"
+response = "一份也好，矿工总算能划掉这笔账了。你手里还有余货，再看我锅里差多少。卖进铺里的砂，火石炉也会用。"
+category = "河谷见闻"
+story_thread = "mine_supply"
+story_stage = "recovered"
+
+[sub_resource type="Resource" id="ore_empty"]
+script = ExtResource("topic")
+id = "ore_empty"
+title = "对过账了，芮克袋里已经空了。"
+response = "那就把空袋也记上。矿工在账页南边留过一箱样品，要是还在，拿来一样算钱。"
+category = "河谷见闻"
+story_thread = "mine_supply"
+story_stage = "empty"
+
+[sub_resource type="Resource" id="ore_closed"]
+script = ExtResource("topic")
+id = "ore_closed"
+title = "矿里的纠纷已经了结。"
+response = "我只按送到铺里的晶砂付钱。账页若还落在矿里，记得捎上，镇里销账得看那一页。"
+category = "河谷见闻"
+story_thread = "mine_supply"
+story_stage = "closed"
+
 [sub_resource type="Resource" id="about"]
 script = ExtResource("topic")
 id = "about"
@@ -128,5 +172,5 @@ schedule = ExtResource("schedule")
 work_position = Vector2(-3280, 2200)
 rest_position = Vector2(-4090, 2670)
 greeting = "先看看要修的是哪件。柜台里的货都是我实有的；你卖来的材料，也会成为排产的原料。"
-familiar_greeting = "是你啊，之前那批木炭已经收好。熟客买货少收一些，店里的余钱和货物仍然有限。"
-topics = [SubResource("late_cart"), SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted")]
+familiar_greeting = "是你啊，进来看看新收的货。熟客买货少收一些，店里的余钱和货物仍然有限。"
+topics = [SubResource("ore_ledger"), SubResource("ore_recovered"), SubResource("ore_empty"), SubResource("ore_closed"), SubResource("late_cart"), SubResource("hides"), SubResource("glands"), SubResource("mediation"), SubResource("assessment"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("supply"), SubResource("charcoal"), SubResource("trusted")]

@@ -21,7 +21,8 @@ func start(id: String,batches := 1) -> OperationResult:
 	var refused:=availability(definition.actor_id)
 	if not refused.is_empty(): return OperationResult.reject(refused)
 	if _jobs.has(id): return OperationResult.reject("already_scheduled")
-	_jobs[id]={"due":store.clock_seconds+definition.work_hours*seconds_per_hour,"batches":batches,"blocked":false}
+	var ready:=store.preview_craft(definition.actor_id,definition.inputs(),definition.outputs())
+	_jobs[id]={"due":store.clock_seconds+definition.work_hours*seconds_per_hour,"batches":batches,"blocked":not ready.accepted}
 	_publish("production_scheduled",definition.actor_id,{"id":id,"batches":batches})
 	return OperationResult.success()
 func cancel(id: String) -> bool:
@@ -32,36 +33,73 @@ func status(id: String) -> Dictionary:
 	var definition:=catalog.definition(id)
 	if not definition: return {}
 	var job: Dictionary=_jobs.get(id,{})
-	var outputs: Dictionary={definition.recipe.output_id:definition.recipe.output_count}
-	var result:=store.preview_craft(definition.actor_id,definition.recipe.inputs,outputs)
+	var inputs:=definition.inputs()
+	var missing: Dictionary={}
+	var available: Dictionary={}
+	for key in inputs:
+		var amount:=store.clean_count(definition.actor_id,key)
+		available[key]=amount
+		if amount<inputs[key]: missing[key]=inputs[key]-amount
+	var reason:=availability(definition.actor_id)
+	if reason.is_empty():
+		reason="materials" if not missing.is_empty() else store.preview_craft(definition.actor_id,inputs,definition.outputs()).reason
+	return {
+		"scheduled":not job.is_empty(),"batches":int(job.get("batches",0)),
+		"remaining":maxf(0,float(job.get("due",store.clock_seconds))-store.clock_seconds),
+		"blocked":bool(job.get("blocked",false)),"reason":reason,
+		"available":available,"missing":missing,
+		"stock":store.clean_count(definition.actor_id,definition.recipe.output_id)
+	}
+
+func _reconcile(id: String,at_time: float) -> void:
+	var definition:=catalog.definition(id)
 	var refused:=availability(definition.actor_id)
-	return {"scheduled":not job.is_empty(),"remaining":maxf(0,float(job.get("due",store.clock_seconds))-store.clock_seconds),"batches":int(job.get("batches",0)),"blocked":bool(job.get("blocked",false)),"reason":refused if not refused.is_empty() else result.reason,"stock":store.count(definition.actor_id,definition.recipe.output_id)}
+	if refused=="producer_dead": cancel_actor(definition.actor_id)
+	if not refused.is_empty(): return
+	var job: Dictionary=_jobs[id]
+	var inputs:=definition.inputs()
+	if not store.can_pay(definition.actor_id,inputs):
+		if not job.blocked:
+			job.blocked=true
+			_publish("production_blocked",definition.actor_id,{"id":id,"reason":"materials"})
+	elif job.blocked and store.preview_craft(definition.actor_id,inputs,definition.outputs()).accepted:
+		job.blocked=false
+		job.due=at_time+definition.work_hours*seconds_per_hour
+		_publish("production_resumed",definition.actor_id,{"id":id})
+
 func advance() -> void:
+	# A long rest must resolve competing orders in the same order as live time.
+	# Do not let a later batch in the first submitted job claim stock first.
 	for id in _jobs.keys():
-		if not _jobs.has(id): continue
-		var definition:=catalog.definition(id)
-		if availability(definition.actor_id)=="producer_dead": cancel_actor(definition.actor_id); continue
-		if not availability(definition.actor_id).is_empty(): continue
-		var job: Dictionary=_jobs[id]
-		var outputs: Dictionary={definition.recipe.output_id:definition.recipe.output_count}
-		if bool(job.blocked):
-			if store.preview_craft(definition.actor_id,definition.recipe.inputs,outputs).accepted:
-				job.blocked=false; job.due=store.clock_seconds+definition.work_hours*seconds_per_hour
-				_publish("production_resumed",definition.actor_id,{"id":id})
-			continue
-		while _jobs.has(id) and float(job.due)<=store.clock_seconds+.000001 and int(job.batches)>0:
-			if not availability(definition.actor_id).is_empty():
-				if availability(definition.actor_id)=="producer_dead": cancel_actor(definition.actor_id)
-				break
-			# Suppress inventory facts until the schedule and stock agree.
-			store.begin_batch()
-			var result:=store.craft_batch(definition.actor_id,definition.recipe.inputs,outputs)
-			if not result.accepted:
-				job.blocked=true; store.end_batch(); _publish("production_blocked",definition.actor_id,{"id":id,"reason":result.reason}); break
-			job.batches-=1; job.due+=definition.work_hours*seconds_per_hour
-			if job.batches==0: _jobs.erase(id)
-			store.end_batch()
-			_publish("production_completed",definition.actor_id,{"id":id,"remaining_batches":job.batches})
+		if _jobs.has(id): _reconcile(id,store.clock_seconds)
+	while true:
+		var next_id:=""
+		for id in _jobs:
+			var row: Dictionary=_jobs[id]
+			if row.blocked or row.due>store.clock_seconds+.000001: continue
+			if not availability(catalog.definition(id).actor_id).is_empty(): continue
+			if next_id.is_empty() or row.due<_jobs[next_id].due or row.due==_jobs[next_id].due and id<next_id:
+				next_id=id
+		if next_id.is_empty(): return
+		var definition:=catalog.definition(next_id)
+		var job: Dictionary=_jobs[next_id]
+		var due:=float(job.due)
+		store.begin_batch()
+		var result:=store.craft_batch(definition.actor_id,definition.inputs(),definition.outputs())
+		if result.accepted:
+			job.batches-=1
+			job.due+=definition.work_hours*seconds_per_hour
+			if job.batches==0: _jobs.erase(next_id)
+		else:
+			job.blocked=true
+		store.end_batch()
+		if result.accepted:
+			_publish("production_completed",definition.actor_id,{"id":next_id,"remaining_batches":job.batches})
+			for other in _jobs.keys():
+				if _jobs.has(other) and catalog.definition(other).actor_id==definition.actor_id: _reconcile(other,due)
+		else:
+			_publish("production_blocked",definition.actor_id,{"id":next_id,"reason":result.reason})
+
 func snapshot() -> Dictionary: return {"schema":1,"jobs":_jobs.duplicate(true)}
 func restore(data: Dictionary) -> void:
 	if valid_snapshot(data):
