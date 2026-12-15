@@ -54,9 +54,14 @@ func _ready() -> void:
 	combo_label=FoundationWidgets.label("",11,true)
 	combo_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(combo_label)
-	art_label=FoundationWidgets.label("",11,true)
+	art_label=FoundationWidgets.label("",13)
 	art_label.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(art_label)
+	if compact:
+		for line: Label in [stamina_value,ammo_label,buildup_label,enchantment_label,combo_label,art_label]:
+			line.add_theme_color_override("font_color",Color.WHITE)
+			line.add_theme_color_override("font_outline_color",Color("101611ee"))
+			line.add_theme_constant_override("outline_size",4)
 func _process(_delta: float) -> void:
 	visible=context!=null
 	if not context or not context.actions: return
@@ -65,10 +70,14 @@ func _process(_delta: float) -> void:
 	var hold:=context.actions.weapon_hold_view()
 	art_label.visible=not hold.is_empty() or not art.is_empty() or not martial_state.is_empty()
 	if not hold.is_empty():
-		art_label.text="%s · %s\n松开左键 · 体力%.0f"%[hold.title,"重发" if hold.charged else "蓄力%d%%"%roundi(hold.progress*100),hold.cost]
+		var cue:="重发" if hold.charged else "蓄力%d%%"%roundi(hold.progress*100)
+		if hold.get("bow",false):
+			cue="满弦" if hold.progress>=1 else "拉弓%d%%"%floori(hold.progress*100)
+			if hold.remaining<.6: cue="收弓前 %.1f秒"%hold.remaining
+		art_label.text="%s · %s\n松开左键 · 体力%.0f"%[hold.title,cue,hold.cost]
 		if hold.release_enchantment: art_label.text+=" · 消耗附魔"
 		if not str(hold.reason).is_empty(): art_label.text+="\n"+str(hold.reason)
-		art_label.modulate=GameUIStyle.GOLD if str(hold.reason).is_empty() else GameUIStyle.TEXT_DISABLED; art_label.tooltip_text="右键/闪避/菜单取消；最多准备2秒。体力与冷却在松开接受后结算。"
+		art_label.modulate=Color("ffdc95") if str(hold.reason).is_empty() else Color("ffb79c"); art_label.tooltip_text="右键/闪避/菜单取消；最多准备2秒。体力与冷却在松开接受后结算。"
 	elif not art.is_empty():
 		art_label.text="%s · %s · %s"%[InputBindings.label("weapon_art"),art.title,"收招后" if art.recovering else "%.1f秒"%art.remaining]
 		if art.get("alternatives",[]).size()>1: art_label.text+=" · Ctrl切换（%d/2）"%(art.alternatives.map(func(row): return row.title).find(art.title)+1)
@@ -106,7 +115,7 @@ func _process(_delta: float) -> void:
 	ammo_label.visible=arrows>=0
 	if ammo_label.visible:
 		ammo_label.text="箭 %d"%arrows
-		ammo_label.modulate=GameUIStyle.DANGER if arrows<=2 else GameUIStyle.GOLD
+		ammo_label.modulate=Color("ffad88") if arrows<=2 else Color("ffdc95")
 	stability_bar.value=context.actions.stability.current
 	stability_bar.get_parent().visible=not compact or context.actions.stability.current<99.9 or context.actions.guarding
 	var weight:=context.items.weight(context.id) if context.items else 0.0

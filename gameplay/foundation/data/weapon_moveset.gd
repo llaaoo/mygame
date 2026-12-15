@@ -6,12 +6,18 @@ extends Resource
 @export var chain_window := .65
 @export var attacks: Array[AttackProfile]=[]
 
+## Optional authored heavy stroke. Other weapon families use the opener multiplier.
+@export var heavy_attack: AttackProfile
+
 const TITLES := {"blade":"刀剑","spear":"长矛","staff":"战杖","bow":"弓","beast":"兽类"}
 func valid() -> bool:
 	if not TITLES.has(weapon_type) or not is_finite(chain_window) or chain_window<=0 or attacks.is_empty(): return false
 	for stroke in attacks:
 		if not stroke or not stroke.valid(): return false
 		if (weapon_type=="bow")!=(stroke.projectile_speed>0): return false
+	if heavy_attack:
+		if not heavy_attack.valid() or heavy_attack.ammo_id!=attacks[0].ammo_id: return false
+		if (weapon_type=="bow")!=(heavy_attack.projectile_speed>0): return false
 	return true
 func describe() -> String:
 	var text: String=TITLES.get(weapon_type,weapon_type)+" · 每段都需重新按攻击，收招后%.2f秒内衔接。"%chain_window
@@ -23,4 +29,6 @@ func describe() -> String:
 		var stroke:=attacks[i]
 		text+="\n%d · %s · 起手%.2f / 恢复%.2f秒 · 距离%.0f · 扇面%.0f° · 体力%.0f · 冲击%.0f"%[i+1,names[i],stroke.windup,stroke.recovery,stroke.reach,stroke.angle_degrees,stroke.stamina_cost,stroke.impact]
 		text+=" · 前踏%.0f · 出手移速%.0f%% / 收招恢复至%.0f%%"%[stroke.step_distance,stroke.movement_multiplier*100,stroke.recovery_movement_multiplier*100]
+	if heavy_attack:
+		text+="\n长按 · %s · 起手%.2f / 恢复%.2f秒 · 距离%.0f · 体力%.0f · 冲击%.0f"%[heavy_attack.title,heavy_attack.windup,heavy_attack.recovery,heavy_attack.reach,heavy_attack.stamina_cost,heavy_attack.impact]
 	return text

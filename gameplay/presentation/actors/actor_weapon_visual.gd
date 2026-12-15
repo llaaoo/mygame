@@ -26,7 +26,10 @@ func visual_snapshot() -> Dictionary:
 	var color: Color=weapon.world_color if weapon else Color("c6a17e")
 	if coating: color=color.lerp(coating.payload.color,.8)
 	if context.actions.counter_strike: color=color.lerp(Color("f3d58a"),.55)
-	var nocked: bool=profile!=null and profile.motion=="shot" and phase=="windup" and not profile.ammo_id.is_empty() and context.items!=null and context.items.count_in(context.id+".pocket",profile.ammo_id)>0
+	var drawing:=context.actions.holding_arrow() and not context.actions.busy()
+	if drawing:phase="draw"
+	var nocked: bool=(drawing or context.actions.drawing_arrow()) and context.actions.ready_ammunition()>0
+	if nocked:progress=context.actions.bow_tension()
 	return {"uid":uid,"shape":weapon.world_shape if weapon else "none","color":color,"phase":phase,"progress":progress,"nocked":nocked,"profile":profile}
 
 func _draw() -> void:
@@ -38,6 +41,10 @@ func _draw() -> void:
 	var facing:=context.actions.facing
 	var hand: Vector2=rig.socket_position(&"main_hand") if is_instance_valid(rig) else facing*10
 	var color: Color=view.color
+	if view.nocked:
+		# Keep the grip on the forward side of the body while the string draws back.
+		_draw_bow(facing*7+facing.orthogonal()*clampf(hand.dot(facing.orthogonal()),-4,4),facing,view.progress,true,color)
+		return
 	if not profile:
 		if view.shape=="none": return
 		var direction:=rig.aim_direction if is_instance_valid(rig) else facing

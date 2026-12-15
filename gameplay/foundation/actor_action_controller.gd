@@ -22,6 +22,10 @@ const INPUT_BUFFER_SECONDS := .15
 const RECOVERY_INPUT_BUFFER_SECONDS := .35
 const WEAPON_HOLD_SECONDS := .32
 const WEAPON_HOLD_LIMIT := 2.0
+const RELEASE_FLOOR := .08
+var bow_sight:=BowSight.new()
+var _attack_observation_id:=0
+var _draw_credit:=0.0
 var _weapon_hold: Dictionary={}
 var _weapon_reservation: Dictionary={}
 var _gesture_serial := 0
@@ -69,6 +73,7 @@ func next_attack_profile(heavy := false) -> AttackProfile:
 	var weapon:=context.items.equipment_definition(uid)
 	var candidate:=weapon.attack_profile if weapon and weapon.attack_profile else AttackProfile.new()
 	var moveset:=attack_moveset()
+	if heavy and moveset and moveset.heavy_attack: return moveset.heavy_attack
 	if moveset and not moveset.attacks.is_empty(): candidate=moveset.attacks[0 if heavy else combo.stage_for(uid,moveset)]
 	return candidate.heavy() if heavy else candidate
 ## Only the currently held weapon and its ready supply. No pack or shop totals.
@@ -325,9 +330,14 @@ func try_action(action: Action) -> OperationResult:
 					linked_technique=true
 				candidate=data.attack_form(linked_technique,bool(action.params.get("charged",false)))
 				if not candidate: return OperationResult.reject("此武技没有蓄力形式")
-			if reserved and bool(action.params.get("charged",false)) and float(action.params.get("charge_credit",0))>0:
+			var credit:=0.0
+			if reserved and bool(action.params.get("charged",false)):
+				# Only time actually free to draw counts. Never trust a caller-supplied duration.
+				var cap:=maxf(0,candidate.windup-RELEASE_FLOOR)
+				if candidate.projectile_speed<=0: cap=minf(cap,WEAPON_HOLD_SECONDS)
+				credit=minf(cap,float(_weapon_reservation.ready_age))
 				candidate=candidate.duplicate(true) as AttackProfile
-				candidate.windup=maxf(.08,candidate.windup-minf(WEAPON_HOLD_SECONDS,float(action.params.charge_credit)))
+				candidate.windup-=credit
 			if not is_zero_approx(equipment_value("impact_bonus")):
 				candidate=candidate.duplicate(true) as AttackProfile;candidate.impact+=equipment_value("impact_bonus")
 			if not is_zero_approx(ActorProgression.modifier(context.actor,"combat.impact")):
@@ -356,6 +366,8 @@ func try_action(action: Action) -> OperationResult:
 			if action.action_type==Action.ActionType.TECHNIQUE: context.martial.accepted(action.skill_id,context.items.clock_seconds)
 			_cancel_work(); _cancel_cast()
 			_attack_sequence+=1
+			_draw_credit=credit if profile.projectile_speed>0 else 0.0
+			_attack_observation_id=-1-_gesture_serial if _draw_credit>0 else _attack_sequence
 			_family="weapon.%s.%d"%[context.id,_attack_sequence]
 			if action.action_type==Action.ActionType.MELEE: combo.begin(weapon_uid,attack_moveset(),_family,reserved_stage)
 			else: combo.reset()
@@ -390,14 +402,20 @@ func _queue(action: Action) -> OperationResult:
 func drawing_arrow() -> bool:
 	return mode=="attack" and profile and profile.projectile_speed>0 and not _launched and elapsed<profile.windup
 
+func holding_arrow() -> bool:
+	return bool(_weapon_hold.get("bow",false))
+
 func cancel_weapon_hold() -> void:
+	if holding_arrow(): bow_sight.clear()
 	_weapon_hold.clear()
 func _weapon_gesture(edge: Action) -> OperationResult:
 	var phase:=str(edge.params.weapon_gesture)
 	if phase=="cancel": cancel_weapon_hold(); return OperationResult.success()
 	if phase=="draw_aim":
 		# Only the shooter can correct the line, and only until the release tick.
-		if drawing_arrow() and edge.direction.length_squared()>.01: facing=edge.direction.normalized()
+		if edge.direction.length_squared()>.01:
+			if drawing_arrow(): facing=edge.direction.normalized()
+			elif holding_arrow(): _weapon_hold.request.direction=edge.direction.normalized()
 		return OperationResult.success()
 	if phase=="aim":
 		if _weapon_hold.is_empty(): return OperationResult.reject("unpaired_release")
@@ -418,23 +436,20 @@ func _weapon_gesture(edge: Action) -> OperationResult:
 		var weapon:=context.items.equipment_definition(uid)
 		var stage:=combo.stage_for(uid,weapon.moveset) if weapon and weapon.moveset else -1
 		if recovering and combo.active: stage=(combo.current_index+1)%combo.moveset.attacks.size()
-		_weapon_hold={"request":request,"uid":uid,"age":0.0,"ready_age":0.0,"stage":stage,"history":weapon_art.can_continue(recovering)}
+		_weapon_hold={"bow":weapon!=null and weapon.moveset!=null and weapon.moveset.weapon_type=="bow","request":request,"uid":uid,"age":0.0,"ready_age":0.0,"stage":stage,"history":weapon_art.can_continue(recovering)}
 		_cancel_work(); _cancel_cast(); guarding=false
 		return OperationResult.success()
 	if phase!="release" or _weapon_hold.is_empty(): return OperationResult.reject("unpaired_release")
 	var request: Action=_weapon_hold.request
 	var age:=float(_weapon_hold.age)
-	_weapon_reservation={"id":request.params.gesture_id,"uid":_weapon_hold.uid,"stage":_weapon_hold.stage,"history":_weapon_hold.history,"grace":age,"until":weapon_art.clock+RECOVERY_INPUT_BUFFER_SECONDS}
-	request.params["charge_credit"]=minf(WEAPON_HOLD_SECONDS,float(_weapon_hold.ready_age))
+	_weapon_reservation={"ready_age":_weapon_hold.ready_age,"id":request.params.gesture_id,"uid":_weapon_hold.uid,"stage":_weapon_hold.stage,"history":_weapon_hold.history,"grace":age,"until":weapon_art.clock+RECOVERY_INPUT_BUFFER_SECONDS}
 	cancel_weapon_hold()
 	request.direction=edge.direction
 	request.params["charged"]=age+TIME_EPSILON>=WEAPON_HOLD_SECONDS
 	if request.action_type==Action.ActionType.MELEE and request.params.charged: request.action_type=Action.ActionType.HEAVY_ATTACK
 	return try_action(request)
-func weapon_hold_view() -> Dictionary:
-	if _weapon_hold.is_empty(): return {}
+func _held_profile(charged: bool) -> AttackProfile:
 	var request: Action=_weapon_hold.request
-	var charged:=float(_weapon_hold.age)+TIME_EPSILON>=WEAPON_HOLD_SECONDS
 	var candidate:=next_attack_profile(charged)
 	var weapon:=context.items.equipment_definition(str(_weapon_hold.uid))
 	if not charged and int(_weapon_hold.stage)>=0 and weapon and weapon.moveset: candidate=weapon.moveset.attacks[int(_weapon_hold.stage)]
@@ -442,6 +457,23 @@ func weapon_hold_view() -> Dictionary:
 		var data:=MartialArts.definition(request.skill_id)
 		var route:=data.art_route(str(request.params.get("art_route","")))
 		candidate=data.attack_form(route.form==MartialRoute.Form.FOLLOWUP,charged)
+	return candidate
+
+func bow_tension() -> float:
+	if drawing_arrow():
+		var duration:=_draw_credit+profile.windup
+		var full:=maxf(RELEASE_FLOOR,duration-RELEASE_FLOOR) if _draw_credit>0 else duration
+		return clampf((_draw_credit+elapsed)/full,0,1)
+	if not holding_arrow() or busy():return 0
+	var strong:=_held_profile(true)
+	if not strong:return 0
+	return clampf(float(_weapon_hold.ready_age)/maxf(TIME_EPSILON,strong.windup-RELEASE_FLOOR),0,1)
+
+func weapon_hold_view() -> Dictionary:
+	if _weapon_hold.is_empty(): return {}
+	var request: Action=_weapon_hold.request
+	var charged:=float(_weapon_hold.age)+TIME_EPSILON>=WEAPON_HOLD_SECONDS
+	var candidate:=_held_profile(charged)
 	if not candidate: return {"title":"无法重发","charged":charged,"progress":1.0,"cost":0.0,"reason":"此武技没有蓄力形式","remaining":0.0,"release_enchantment":false}
 	var cost:=attack_stamina_cost(candidate)
 	var reason:=context.martial.reason(request.skill_id,context) if request.action_type==Action.ActionType.TECHNIQUE else ""
@@ -451,7 +483,8 @@ func weapon_hold_view() -> Dictionary:
 	if reason.is_empty() and request.params.get("release_enchantment",false) and not context.items.coating(str(_weapon_hold.uid)): reason="武器没有可释放的元素附魔"
 	var title:=candidate.title
 	if title.is_empty(): title="武器重击" if charged else "武器轻击"
-	return {"title":title,"charged":charged,"progress":minf(1,float(_weapon_hold.age)/WEAPON_HOLD_SECONDS),"cost":cost,"reason":reason,"remaining":maxf(0,WEAPON_HOLD_LIMIT-float(_weapon_hold.age)),"release_enchantment":bool(request.params.get("release_enchantment",false))}
+	var progress:=bow_tension() if holding_arrow() else minf(1,float(_weapon_hold.age)/WEAPON_HOLD_SECONDS)
+	return {"title":title,"charged":charged,"bow":holding_arrow(),"progress":progress,"cost":cost,"reason":reason,"remaining":maxf(0,WEAPON_HOLD_LIMIT-float(_weapon_hold.age)),"release_enchantment":bool(request.params.get("release_enchantment",false))}
 func buffered_action_label() -> String:
 	if not _buffer or _buffer_time<=0: return ""
 	return {Action.ActionType.MELEE:"攻击已输入",Action.ActionType.HEAVY_ATTACK:"重击已输入",Action.ActionType.TECHNIQUE:"武技已输入",Action.ActionType.CAST:"施法已输入"}.get(_buffer.action_type,"")
@@ -496,6 +529,9 @@ func advance(delta: float) -> void:
 		remaining=maxf(0,remaining-delta)
 		if remaining<=TIME_EPSILON: remaining=0
 		if mode=="attack" and elapsed>=profile.windup and old_elapsed<profile.windup+profile.active:
+			if not _release_committed and profile.projectile_speed>0 and not input_provider.is_valid() and _friendly_in_lane():
+				cancel("ally_crossed")
+				return
 			if not _commit_weapon_release(): cancel("source_changed"); action_refused.emit("武器、附魔或箭矢来源已改变，攻击取消。"); return
 			var active_delta:=maxf(0,minf(elapsed,profile.windup+profile.active)-maxf(old_elapsed,profile.windup))
 			if profile.step_distance>0: actor.move_and_collide(facing*profile.step_distance*active_delta/profile.active)
@@ -537,8 +573,27 @@ func advance(delta: float) -> void:
 	if direction.length_squared()>.01:
 		actor.move_and_slide()
 		if not busy() and not guarding: facing=direction.normalized()
+	if holding_arrow() and not busy():
+		var held:=_held_profile(float(_weapon_hold.age)+TIME_EPSILON>=WEAPON_HOLD_SECONDS)
+		if held and ready_ammunition()>0:
+			facing=_weapon_hold.request.direction.normalized()
+			bow_sight.update(context,facing,held.reach,bow_tension(),input_provider.is_valid())
+		else: bow_sight.clear()
+	elif drawing_arrow():
+		bow_sight.update(context,facing,profile.reach,bow_tension(),input_provider.is_valid())
+	else: bow_sight.clear()
 	if "facing_direction" in actor: actor.facing_direction=facing
 	queue_redraw()
+## An ally can step into the original line after the archer has committed stamina.
+func _friendly_in_lane() -> bool:
+	if not context.relations:return false
+	var start:=context.actor.global_position
+	var hit:=WeaponArrow.trace(context.actor,start,start+facing*profile.reach)
+	var body:=hit.get("target") as Node2D
+	if not body or not "actor_context" in body:return false
+	var peer:=body.get("actor_context") as ActorContext
+	return peer!=null and context.relations.attitude(context.id,peer.id)=="friendly"
+
 func _launch_arrow() -> void:
 	var arrow:=WeaponArrow.new(); arrow.context=context; arrow.profile=profile; arrow.direction=facing; arrow.family=_family
 	arrow.damage=ActorCombatModel.weapon_damage(context.actor,profile)
@@ -566,14 +621,19 @@ func presentation_snapshot() -> Dictionary:
 	if mode=="attack" and profile:
 		var phase:="windup" if elapsed<profile.windup else "active" if elapsed<profile.windup+profile.active else "recovery"
 		var progress:=elapsed/maxf(.001,profile.windup) if phase=="windup" else (elapsed-profile.windup)/profile.active if phase=="active" else (elapsed-profile.windup-profile.active)/maxf(.001,profile.recovery)
+		if drawing_arrow():progress=bow_tension()
 		var key:=str(profile.animation_id) if not profile.animation_id.is_empty() else profile.motion+"_reverse" if profile.swing_direction<0 else profile.motion
 		return {"state":key,"phase":phase,"progress":clampf(progress,0,1),"direction":facing,"token":_family,"weapon_uid":attack_weapon_uid}
 	if mode in ["dodge","stagger"]: return {"state":mode,"phase":"whole","progress":elapsed/maxf(.001,elapsed+remaining),"direction":facing,"token":mode+":"+str(operation_id)}
-	if not _weapon_hold.is_empty(): return {"state":"charge","phase":"windup","progress":clampf(float(_weapon_hold.age)/WEAPON_HOLD_SECONDS,0,1),"direction":_weapon_hold.request.direction,"token":"hold:"+str(_gesture_serial)}
+	if not _weapon_hold.is_empty(): return {"state":"charge","phase":"windup","progress":bow_tension() if holding_arrow() else clampf(float(_weapon_hold.age)/WEAPON_HOLD_SECONDS,0,1),"direction":_weapon_hold.request.direction,"token":"hold:"+str(_gesture_serial)}
 	return {}
 func attack_observation() -> Dictionary:
+	# Visible drawn pose only. No knowledge of stock, intended release time or cursor.
+	if holding_arrow() and not busy() and bow_sight.contact!=&"" and float(_weapon_hold.age)+TIME_EPSILON>=WEAPON_HOLD_SECONDS:
+		var drawn:=_held_profile(true)
+		if drawn:return {"serial":-1-_gesture_serial,"drawing":true,"windup":0.0,"reach":drawn.reach,"direction":facing,"angle":drawn.angle_degrees,"heavy":true}
 	if mode!="attack" or not profile: return {}
-	return {"serial":_attack_sequence,"windup":maxf(0,profile.windup-elapsed),"reach":maxf(profile.reach+profile.step_distance,_release_technique.release_reach if _release_technique else 0),"direction":facing,"angle":maxf(profile.angle_degrees,_release_technique.release_angle if _release_technique else 0),"heavy":profile.guard_pressure>1 or profile.windup>=.35 or _release_technique!=null}
+	return {"serial":_attack_observation_id,"windup":maxf(0,profile.windup-elapsed),"reach":maxf(profile.reach+profile.step_distance,_release_technique.release_reach if _release_technique else 0),"direction":facing,"angle":maxf(profile.angle_degrees,_release_technique.release_angle if _release_technique else 0),"heavy":profile.guard_pressure>1 or profile.windup>=.35 or _release_technique!=null}
 func is_preparing() -> bool:
 	var manager:=context.actor.get_node("SkillManager") as SkillManager
 	var preparing:=not _weapon_hold.is_empty() or manager.combinations.is_busy() or mode in ["item","aim_item","spray"] or mode=="attack" and profile and profile.projectile_speed>0 and elapsed<profile.windup
@@ -682,6 +742,7 @@ func interrupt(seconds: float) -> void:
 	clear_input()
 	mode="stagger"; elapsed=0; remaining=seconds
 func cancel(_reason := "cancelled") -> void:
+	bow_sight.clear()
 	if _reason in ["dead","scope_left","rest_time"]: push_recovery=0
 	_clear_sequences(); _ammo_uid=""
 	counter_remaining=0; counter_strike=false; _push_remaining=0
@@ -708,7 +769,8 @@ func _cancel_work() -> void:
 		context.actor.field_work.close_panel()
 func _draw() -> void:
 	if not active(): return
-	if mode=="attack" and elapsed<profile.windup:
+	bow_sight.paint(self)
+	if mode=="attack" and elapsed<profile.windup and profile.projectile_speed<=0:
 		var angle:=facing.angle()
 		if _release_technique:
 			var half:=deg_to_rad(_release_technique.release_angle*.5)
@@ -717,7 +779,6 @@ func _draw() -> void:
 		if profile.guard_pressure>1:
 			var marker:=facing*32
 			draw_polyline(PackedVector2Array([marker+Vector2(0,-6),marker+Vector2(6,0),marker+Vector2(0,6),marker+Vector2(-6,0),marker+Vector2(0,-6)]),Color("ff7855"),2,true)
-		if profile.projectile_speed>0: draw_dashed_line(facing*28,facing*minf(profile.reach,180),Color(1,.7,.3,.5),1,8)
 		if profile.step_distance>0: draw_line(Vector2.ZERO,facing*profile.step_distance,Color("dacb93"),3,true)
 	if mode=="attack" and elapsed>=profile.windup+profile.active:
 		var fraction:=clampf(remaining/maxf(.001,profile.recovery),0,1)
