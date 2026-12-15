@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterTactics" format=3]
+[ext_resource type="Script" path="res://gameplay/encounters/encounter_tactics.gd" id="rules"]
+[resource]
+script = ExtResource("rules")
+role = 1
+warning_radius = 315.0
+defend_radius = 130.0
+warning_seconds = 2.0
+alarm_radius = 350.0
+search_seconds = 4.0
+observation = "书架会挡住火球。趁他刻阵时离开过道。"

@@ -26,7 +26,7 @@ func visual_snapshot() -> Dictionary:
 	var color: Color=weapon.world_color if weapon else Color("c6a17e")
 	if coating: color=color.lerp(coating.payload.color,.8)
 	if context.actions.counter_strike: color=color.lerp(Color("f3d58a"),.55)
-	var nocked: bool=profile!=null and profile.motion=="shot" and phase=="windup" and not profile.ammo_id.is_empty() and context.items!=null and context.items.count(context.id,profile.ammo_id)>0
+	var nocked: bool=profile!=null and profile.motion=="shot" and phase=="windup" and not profile.ammo_id.is_empty() and context.items!=null and context.items.count_in(context.id+".pocket",profile.ammo_id)>0
 	return {"uid":uid,"shape":weapon.world_shape if weapon else "none","color":color,"phase":phase,"progress":progress,"nocked":nocked,"profile":profile}
 
 func _draw() -> void:

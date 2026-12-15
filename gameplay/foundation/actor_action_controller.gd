@@ -70,6 +70,17 @@ func next_attack_profile(heavy := false) -> AttackProfile:
 	var moveset:=attack_moveset()
 	if moveset and not moveset.attacks.is_empty(): candidate=moveset.attacks[0 if heavy else combo.stage_for(uid,moveset)]
 	return candidate.heavy() if heavy else candidate
+## Only the currently held weapon and its ready supply. No pack or shop totals.
+func ready_ammunition() -> int:
+	if not context or not context.items:return -1
+	var uid:=str(context.items.equipped(context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),""))
+	var item:=context.items.item(uid)
+	var weapon:=context.items.definitions.get(item.definition_id) as EquipmentData if item else null
+	var opener:=weapon.opener() if weapon else null
+	if not opener:return -1
+	var ammo:=opener.ammo_id
+	return -1 if ammo.is_empty() else context.items.count_in(context.id+".pocket",ammo)
+
 func inventory_changed() -> void:
 	if not context or not context.items: return
 	var uid:=str(context.items.equipped(context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),""))

@@ -2,6 +2,7 @@ class_name ActorStatusView
 extends VBoxContainer
 var compact := false
 var context: ActorContext
+var ammo_label: Label
 var stamina_value: Label
 var stamina_bar: ProgressBar
 var stability_bar: ProgressBar
@@ -38,6 +39,10 @@ func _ready() -> void:
 			stamina_value.size_flags_horizontal=Control.SIZE_SHRINK_END
 			stamina_value.autowrap_mode=TextServer.AUTOWRAP_OFF; stamina_value.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 			row.add_child(stamina_value)
+			ammo_label=FoundationWidgets.label("",12)
+			ammo_label.autowrap_mode=TextServer.AUTOWRAP_OFF
+			ammo_label.hide()
+			row.add_child(ammo_label)
 		else: stability_bar=bar
 	detail=FoundationWidgets.label("",11,true)
 	detail.visible=not compact
@@ -97,6 +102,11 @@ func _process(_delta: float) -> void:
 	stamina_bar.max_value=context.actions.stamina.maximum
 	stamina_bar.value=context.actions.stamina.current
 	stamina_value.text="%.0f/%.0f"%[context.actions.stamina.current,context.actions.stamina.maximum]
+	var arrows:=context.actions.ready_ammunition()
+	ammo_label.visible=arrows>=0
+	if ammo_label.visible:
+		ammo_label.text="箭 %d"%arrows
+		ammo_label.modulate=GameUIStyle.DANGER if arrows<=2 else GameUIStyle.GOLD
 	stability_bar.value=context.actions.stability.current
 	stability_bar.get_parent().visible=not compact or context.actions.stability.current<99.9 or context.actions.guarding
 	var weight:=context.items.weight(context.id) if context.items else 0.0

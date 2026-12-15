@@ -152,6 +152,33 @@ func swap_slots(id: String, from_index: int, to_index: int) -> void:
 	_touch(id)
 
 
+## Exchange two entire stacks without a temporary free slot, splitting or
+## merging. Validate both revisions before changing either UID's location.
+func swap_carried(actor: String,plan: TransferPlan,other_uid: String) -> OperationResult:
+	var pocket:=actor+".pocket"
+	var pack:=actor+".pack"
+	if not plan or plan.source!=pack or plan.destination!=pocket or not is_attached(pack):return OperationResult.reject("not_owned")
+	if plan.source_revision!=container_revision(pack) or plan.destination_revision!=container_revision(pocket):return OperationResult.reject("stale_plan")
+	if locate(plan.item_uid)!=pack or locate(other_uid)!=pocket:return OperationResult.reject("not_owned")
+	var incoming:=_instance(plan.item_uid)
+	var outgoing:=_instance(other_uid)
+	if plan.quantity!=incoming.quantity:return OperationResult.reject("invalid_quantity")
+	begin_batch()
+	_exchange_slots(pack,incoming,pocket,outgoing)
+	_touch(pack)
+	_touch(pocket)
+	_publish("carried_stacks_swapped",actor,{"ready_uid":incoming.uid,"stowed_uid":outgoing.uid})
+	end_batch()
+	return OperationResult.success(incoming.quantity)
+
+func _exchange_slots(left: String,a: ItemInstance,right: String,b: ItemInstance) -> void:
+	var first: Array=_containers[left].items
+	var second: Array=_containers[right].items
+	first[first.find(a)]=b
+	second[second.find(b)]=a
+	_index(left,b)
+	_index(right,a)
+
 func entries(id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for item: ItemInstance in _containers.get(id,{}).get("items",[]): result.append(item.snapshot())
@@ -665,12 +692,7 @@ func trade_worn(actor: String,partner: String,worn: String,stock: String,ammo_co
 	var scratch:=_scratch([actor,partner])
 	var old:=scratch._instance(worn)
 	var new_item:=scratch._instance(stock)
-	var stock_list: Array=scratch._containers[source].items
-	var equipped_list: Array=scratch._containers[gear].items
-	stock_list[stock_list.find(new_item)]=old
-	equipped_list[equipped_list.find(old)]=new_item
-	scratch._index(source,old)
-	scratch._index(gear,new_item)
+	scratch._exchange_slots(source,new_item,gear,old)
 	scratch._containers[gear].equipped[str(current.slot_type)]=stock
 	var ammo:=incoming.opener().ammo_id if incoming.opener() else ""
 	if ammo_count<0 or (ammo_count>0 and ammo.is_empty()): return OperationResult.reject("invalid_quantity")

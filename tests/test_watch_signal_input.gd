@@ -46,7 +46,7 @@ func north() -> void:
 	var arrows:=store.count(WEST,"arrow")
 	var guard:=game.session.actor_for_id(GUARD) as Enemy
 	var east:=game.session.actor_for_id(EAST) as Enemy
-	check(game.session.encounters.cover_position(guard.actor_context,game.player).is_finite(),"East front line has no archer to cover")
+	check(not game.session.encounters.cover_position(guard.actor_context,game.player).is_finite(),"Quiet guards tracked an unseen visitor at the west entrance")
 	await capture("fork")
 	await move_axis(KEY_W,-658)
 	await move_axis(KEY_D,-582)

@@ -11,6 +11,8 @@ signal trials_requested
 signal equipment_requested
 signal survival_requested
 
+var _compass: Label
+const CARDINALS:="西北     ·     北     ·     东北"
 var heading: Label
 var objective: Label
 var message: Label
@@ -59,8 +61,11 @@ func _ready() -> void:
 	add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	var compass:=_label("西北     ·     北     ·     东北",12)
-	compass.modulate=Color("e6ddc6"); box.add_child(compass)
+	_compass=_label(CARDINALS,12)
+	_compass.modulate=Color("e6ddc6")
+	_compass.add_theme_color_override("font_outline_color",Color("131611"))
+	_compass.add_theme_constant_override("outline_size",4)
+	box.add_child(_compass)
 	box.add_child(HSeparator.new())
 	heading = _label("余烬监狱", 14)
 	objective = _label("", 12)
@@ -131,6 +136,10 @@ func _ready() -> void:
 	_notice.hide()
 	get_viewport().size_changed.connect(_layout_modal)
 	_layout_modal()
+
+func show_compass_warning(text: String) -> void:
+	_compass.text=CARDINALS if text.is_empty() else text
+	_compass.modulate=Color("e6ddc6") if text.is_empty() else GameUIStyle.GOLD
 
 func _label(text: String, size: int) -> Label:
 	var label := Label.new()

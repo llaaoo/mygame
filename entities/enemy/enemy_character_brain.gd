@@ -84,7 +84,8 @@ func choose(target: Node2D) -> Array[Action]:
 			var cover:=actor.actor_context.awareness.coordinator.cover_position(actor.actor_context,target)
 			if cover.is_finite() and actor.position.distance_to(cover)>30 and actor.actor_context.region.navigation:
 				return [Action.move(actor.actor_context.region.navigation.direction(actor.position,cover),actor)]
-			if cover.is_finite() and actor.position.distance_to(cover)<=30 and actions.can_guard():return [_guard(target)]
+			if cover.is_finite() and actor.position.distance_to(cover)<=30 and actions.can_guard():
+				return [Action.move(Vector2.ZERO,actor),_guard(target)]
 		var guard_break:=false
 		var close_combat: bool=weapon!=null and weapon.world_shape in ["blade","spear","staff"] or not weapon and actions.attack_moveset()!=null
 		var opening: bool=target_context!=null and (target_context.actions.guarding or _tempo.heavy_when_open and target_context.actions.is_preparing())
@@ -95,7 +96,7 @@ func choose(target: Node2D) -> Array[Action]:
 		var reach:=next_stroke.reach if close_combat or weapon else actor.attack_range
 		if weapon and weapon.moveset and weapon.moveset.weapon_type=="bow":
 			# An empty quiver means withdrawal, never free arrows or bow melee.
-			if not store.can_pay(owner_id,{"arrow":1},true):
+			if store.ready_uid(owner_id,next_stroke.ammo_id).is_empty():
 				if dist<reach: return [Action.move(-toward*.65,actor)]
 				return result
 			if dist<140: return [Action.move(-toward,actor)]
