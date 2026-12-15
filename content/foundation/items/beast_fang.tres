@@ -4,7 +4,7 @@
 script = ExtResource("item")
 id = "beast_fang"
 display_name = "兽牙"
-description = "可与晶砂研磨为护阵粉，或出售。"
+description = "配晶砂研磨护阵粉，或留一颗给武器做控势整修。整修铺也会收购。"
 weight = 0.1
 stackable = true
 max_stack = 99

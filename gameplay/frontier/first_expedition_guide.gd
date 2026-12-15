@@ -168,7 +168,7 @@ func town_goal() -> Dictionary:
   var weapon:=main_hand()
   var hint:=_missing_weapon(weapon)
   if not hint.is_empty() and weapon and weapon.opener():
-   var recipe:=_ammo_recipe(weapon.opener().ammo_id)
+   var recipe:=game.survival.supplies.known_recipe_for(weapon.opener().ammo_id)
    if recipe and store.count_in("player.pack",recipe.output_id)==0 and game.survival.supplies.can_pay(recipe.inputs):
     var output:={recipe.output_id:game.survival.supplies.craft_output(recipe)}
     if store.preview_craft("player",recipe.inputs,output).accepted:
@@ -208,13 +208,6 @@ func _missing_weapon(weapon: EquipmentData) -> String:
  if store.count_in("player.pack",ammo)>0: return "取回装有%s的背包"%name
  return "口袋缺%s，Tab查看补给或按O换装"%name
 
-func _ammo_recipe(ammo: String) -> CraftingRecipe:
- if ammo.is_empty():return null
- var supplies:=game.survival.supplies
- for recipe: CraftingRecipe in supplies.crafting_recipes.values():
-  if recipe.output_id==ammo and supplies.knows_recipe(recipe.id):return recipe
- return null
-
 func _weapon_row(weapon: EquipmentData) -> Dictionary:
  var missing:=_missing_weapon(weapon)
  var text:=missing
@@ -234,7 +227,7 @@ func _weapon_row(weapon: EquipmentData) -> Dictionary:
     action="inventory"
    if store.count_in("player.pocket",stroke.ammo_id)<=2:
     var supplies:=game.survival.supplies
-    var recipe:=_ammo_recipe(stroke.ammo_id)
+    var recipe:=supplies.known_recipe_for(stroke.ammo_id)
     if recipe:
      text+=" 工作台制%d支需%s。"%[supplies.craft_output(recipe),supplies.describe_cost(recipe.inputs)]
      if store.clean_count("player","metal_scrap")<int(recipe.inputs.get("metal_scrap",0)):

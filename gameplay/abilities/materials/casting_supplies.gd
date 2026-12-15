@@ -193,6 +193,12 @@ func finish_transaction(commit: bool) -> Callable:
 	_notification_pending = false
 	return changed.emit if notify else Callable()
 
+func known_recipe_for(output: String) -> CraftingRecipe:
+	if output.is_empty():return null
+	for recipe: CraftingRecipe in crafting_recipes.values():
+		if recipe.output_id==output and knows_recipe(recipe.id):return recipe
+	return null
+
 func knows_recipe(id: String) -> bool:
 	var recipe:=crafting_recipes.get(id) as CraftingRecipe
 	if recipe and not recipe.fieldcraft_skill.is_empty(): return fieldcraft!=null and fieldcraft.knows(actor_id,recipe.fieldcraft_skill)
