@@ -45,9 +45,14 @@ func validation_errors() -> Array[String]:
 				var covered: bool=(time>=shift.start_hour and time<shift.end_hour) if shift.start_hour<shift.end_hour else (time>=shift.start_hour or time<shift.end_hour)
 				if covered: matches+=1
 			if matches!=1: errors.append("Overlapping/incomplete NPC shifts")
+	var stages: Dictionary={}
 	for entry in topics:
 		if not entry or seen.has(entry.id): errors.append("Missing/duplicate NPC topic"); continue
 		seen[entry.id]=true; errors.append_array(entry.validation_errors())
+		if not entry.story_thread.is_empty():
+			var key: Array=[entry.story_thread,entry.story_stage]
+			if stages.has(key): errors.append("Duplicate story stage: "+entry.id)
+			stages[key]=true
 		if entry.kind==NpcTopic.Kind.SERVICE:
 			if entry.service in ["trade","production"] and not market: errors.append("NPC service requires its own market: "+entry.id)
 			if entry.service=="production" and market and not market.production_services: errors.append("NPC market does not offer production: "+entry.id)

@@ -4,6 +4,7 @@ extends RefCounted
 var session: CampaignSession
 var catalog: NpcCatalog
 var record: Callable
+var story_stage: Callable
 var _known: Dictionary={}
 var _cycles: Dictionary={}
 var _favors: Dictionary={}
@@ -44,8 +45,13 @@ func begin(id: String) -> Dictionary:
 func handle_reason(token: int,services := false) -> String:
 	if not _handles.has(token) or not session.region.available(_handles[token].generation): return "这段交谈已经结束，请重新交谈。"
 	return reason(_handles[token].id,services)
+func topic_current(entry: NpcTopic) -> bool:
+	if not entry: return false
+	if entry.story_thread.is_empty(): return true
+	return story_stage.is_valid() and story_stage.call(entry.story_thread)==entry.story_stage
+
 func topic_reason(id: String,entry: NpcTopic) -> String:
-	if not entry: return "未知话题。"
+	if not topic_current(entry): return "这件事已经有了变化，请重新交谈。"
 	for condition in entry.conditions:
 		if not condition.satisfied(session.condition_query): return condition.hint
 	if not session.condition_query or not session.condition_query.claims_satisfied(entry.required_claims): return "还没有亲自取得这件事的线索或成果。"

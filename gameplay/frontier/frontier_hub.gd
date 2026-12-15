@@ -341,6 +341,8 @@ func _show_detail() -> void:
 			elif not quest.completion_hint.is_empty():
 				card.add_child(W.label(quest.completion_hint,14))
 				_detail.add_child(W.button("整备下一程",open_journey))
+			if quest.id=="river_road_people":
+				card.add_child(W.label(game.stories.road_record(),15))
 			for id in quest.required_claims:
 				var goal:=game.guidance.objective(id)
 				card.add_child(W.label(("✓ " if game.progress.claims.has(id) else "○ ")+goal.title,14,game.progress.claims.has(id)))

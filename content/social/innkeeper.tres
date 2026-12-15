@@ -44,9 +44,60 @@ required_claims = PackedStringArray("river.pack")
 [sub_resource type="Resource" id="late_cart"]
 script = ExtResource("topic")
 id = "late_cart"
+story_thread = "road_grain"
+story_stage = "waiting"
 title = "门边这碗饭留给谁？"
-response = "给洛恩。两周没送粮，他还守着断桥。那辆运料车就翻在桥西边。若能找到运料单，或许他肯听你说完。"
+response = "给洛恩。每趟巡路回来，他都坐门边，把饼掰一半带给换班的人。镇里欠了他们两周的粮，这碗我已经热了三回。\n\n沿镇外驿路往东北走。看见翻倒的车，顺着车辙往北找空粮袋，车夫的运料单应该还在。洛恩就在车的东北边，认得他的押记。没找到单子，匀他一份烤饼也成。北边有追猎者，从南边过去。\n\n见到他，回来给我捎句话。"
 category = "河谷见闻"
+
+[sub_resource type="Resource" id="road_food"]
+script = ExtResource("topic")
+id = "road_food"
+story_thread = "road_grain"
+story_stage = "food"
+title = "洛恩收下了我带的饼"
+response = "「他肯收？那就好。上回也是这么说，留给换班的人。结果自己空着肚子走了一夜。」\n\n苇娘把门边的碗往火边挪了挪。「你垫了这一顿，我记你的人情。镇里那十四道欠账，一道也不能划。」"
+category = "旧驿路"
+required_claims = PackedStringArray("river.bridge_settled")
+recognition = 10
+
+[sub_resource type="Resource" id="road_evidence"]
+script = ExtResource("topic")
+id = "road_evidence"
+story_thread = "road_grain"
+story_stage = "evidence"
+title = "洛恩认出了车夫的押记"
+response = "「他认了那道歪钩？那孩子摔坏了手，握笔就只能这么勾一下。」\n\n苇娘翻开账本，把‘车夫未到’改成‘翻车’。「这下没人能从他的工钱里扣粮了。洛恩那十四道，我还留着。谢谢你跑这一趟。」"
+category = "旧驿路"
+required_claims = PackedStringArray("river.bridge_settled")
+recognition = 10
+
+[sub_resource type="Resource" id="road_death"]
+script = ExtResource("topic")
+id = "road_death"
+story_thread = "road_grain"
+story_stage = "death"
+title = "告诉苇娘洛恩的死讯"
+response = "苇娘拿勺的手停了好一会儿。「那就把碗洗了吧。」\n\n她把灯往窗边推了推。「换班的人还要回来。欠他们的粮，不能跟着洛恩一块儿埋掉。」"
+category = "旧驿路"
+
+[sub_resource type="Resource" id="road_conflict"]
+script = ExtResource("topic")
+id = "road_conflict"
+story_thread = "road_grain"
+story_stage = "conflict"
+title = "洛恩拔了刀"
+response = "「先别回去找他。北边有座石桥，往南走也能蹚过浅滩。走远点，总比谁都回不来强。」"
+category = "旧驿路"
+
+[sub_resource type="Resource" id="road_unknown"]
+script = ExtResource("topic")
+id = "road_unknown"
+story_thread = "road_grain"
+story_stage = "unknown"
+title = "断桥那边已经不拦路了"
+response = "「路上能过人了就好。那天的事我没看见，账上也没写清。我只把你带回的这句话记下。」"
+category = "旧驿路"
 
 [resource]
 script = ExtResource("profile")
@@ -60,4 +111,4 @@ work_position = Vector2(160, -80)
 rest_position = Vector2(440, 30)
 greeting = "进来歇歇脚。想买些吃喝，还是问问客床和寄存箱？"
 familiar_greeting = "又回来了。你的寄存物还在原处，先看看要补些什么。"
-topics = [SubResource("late_cart"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand")]
+topics = [SubResource("late_cart"), SubResource("road_food"), SubResource("road_evidence"), SubResource("road_death"), SubResource("road_conflict"), SubResource("road_unknown"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand")]

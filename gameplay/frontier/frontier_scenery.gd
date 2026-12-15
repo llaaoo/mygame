@@ -106,6 +106,19 @@ func _draw() -> void:
  _sign(Vector2(-3620,2240),"河谷镇")
  draw_line(Vector2(-4210,1570),Vector2(-3970,1570),Color("5e5b46"),2)
  for i in range(4): draw_rect(Rect2(-4190+i*52,1570,30,36),Color("a39b7a"))
+ # Broken ruts lead uphill from the wreck to the actual document.
+ var paper: Vector2=game.catalog.fact("river.caravan_manifest").position
+ var wreck: Vector2=game.catalog.fact("river.salvage_cache").position
+ for side in [-1,1]:
+  for i in 8:
+   var rut:=wreck.lerp(paper,(i+1)*.1)+Vector2(21*side+sin(i*.8)*7,0)
+   draw_line(rut,rut+Vector2(-3,-13),Color("493a3077"),5)
+ for offset in [Vector2(-49,31),Vector2(46,58)]:
+  draw_set_transform(paper+offset,offset.x*.012)
+  draw_colored_polygon(PackedVector2Array([Vector2(-17,7),Vector2(-16,-7),Vector2(11,-9),Vector2(17,-4),Vector2(11,1),Vector2(15,6)]),Color("b59a68"))
+  draw_line(Vector2(-10,-6),Vector2(-10,6),Color("83543d"),3)
+  for i in 9: draw_rect(Rect2(17+i*3,sin(i*5.0)*7,2,2),Color("e9c777"))
+ draw_set_transform(Vector2.ZERO)
  # The ruined caravan and an open-sided guard shelter tell the road story.
  _platform(Vector2(-1940,950),Vector2(200,120))
  draw_set_transform(Vector2(-1940,960),-.22)

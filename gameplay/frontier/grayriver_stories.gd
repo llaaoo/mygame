@@ -1,13 +1,47 @@
 class_name GrayriverStories
 extends RefCounted
 ## Named people retain their actual stock; diplomacy never awards their equipment.
+const KEEPER := "river.enemy.camp.bridge_keeper"
+const BRIDGE := "river.bridge_settled"
 const PEOPLE := {
- "river.enemy.camp.bridge_keeper":{"key":"bridge","claim":"river.bridge_settled","title":"处理断桥守望者的拦路","region":"camp","position":Vector2(-1700,650)},
+ KEEPER:{"key":"bridge","claim":BRIDGE,"title":"与旧驿路上的洛恩交涉，或结束冲突","region":"camp","position":Vector2(-1700,650)},
  "river.enemy.river_mine.quartermaster":{"key":"mine","claim":"river.mine_settled","title":"处理运料官的欠货","region":"river_mine","position":Vector2(420,-220)},
  "river.enemy.river_prison.veteran":{"key":"veteran","claim":"river.veteran_settled","title":"结束老兵的守岗","region":"river_prison","position":Vector2(80,-450)}}
 var game: GrayriverGame
 var actors: Dictionary = {}
 func _init(owner_game: GrayriverGame) -> void: game=owner_game
+## The original settlement and the actor's later fate are different facts.
+## A loaded game can have a settlement without ever recording its method.
+func story_stage(thread: String) -> String:
+ if thread!="road_grain": return ""
+ var progress:=game.progress
+ var settled:=progress.claims.has(BRIDGE)
+ var method: Variant=progress.choices.get(BRIDGE,"") if settled else ""
+ var past_combat: bool=progress.claims.has(KEEPER) and progress.choices.get("river.rehearsal","")!="yes"
+ if method=="combat" or past_combat or progress.loot_records.has(KEEPER) or game.session.actor_records.get(KEEPER,{}).get("dead",false):
+  return "death"
+ # A bystander's hit can break the AI's truce. Only an explicit personal
+ # hostility means a quarrel with the traveler, not default faction enmity.
+ if game.session.relations.personal_attitude(KEEPER,"player")=="hostile": return "conflict"
+ if not settled: return "waiting"
+ return method if method in ["food","evidence"] else "unknown"
+
+func road_record() -> String:
+ var stage:=story_stage("road_grain")
+ if stage=="waiting" and game.progress.claims.has("river.caravan_manifest"):
+  return "运料单在手。洛恩在翻车处东北，靠南边的空粮袋接近他，避开北面的追猎者。"
+ var result: String={
+  "food":"洛恩收下一份烤饼，答应放行。巡路队的欠粮仍挂在镇里的账上。",
+  "evidence":"洛恩认出了车夫的押记，未收口粮就让开了路。运料单仍可向索砾作证。",
+  "death":"洛恩死在旧驿路上。巡路队的欠粮无人签收。",
+  "conflict":"洛恩已与你敌对。别把上一次谈话当作通行保证。",
+  "unknown":"旧驿路的拦路纠纷已了。没有留下当时的交涉细节。",
+  "waiting":"沿镇东北的驿路找翻车处，运料单压在车北的空粮袋旁。"
+ }[stage]
+ if game.progress.claims.has(BRIDGE) and not game.progress.claims.has("river.caravan_manifest"):
+  result+=" 回头找运料单，驿站还要核对货物。"
+ return result
+
 func objective(id: String) -> Dictionary:
  for person: Dictionary in PEOPLE.values():
   if person.claim==id:
@@ -38,46 +72,64 @@ func sync() -> void:
   state["hp"]=enemy.health_component.hp
   game.progress.story_actors[id]=state
 func _near(enemy: Enemy) -> bool:
- return not game._switching and is_instance_valid(enemy) and not enemy.health_component.is_dead and not game.player.health_component.is_dead and enemy.get_parent()==game.region_root and enemy.global_position.distance_to(game.player.global_position)<PlayerInputController.INTERACT_RANGE
+ return not game._switching and is_instance_valid(enemy) and not enemy.is_queued_for_deletion() and enemy.can_see(game.player) and not enemy.health_component.is_dead and not game.player.health_component.is_dead and enemy.get_parent()==game.region_root and enemy.global_position.distance_to(game.player.global_position)<PlayerInputController.INTERACT_RANGE
+func _keeper_dialogue(enemy: Enemy,settled: bool) -> String:
+ if not enemy.story_truce: return "洛恩正与人交战，先退到安全的地方。"
+ if not settled:
+  var request:="洛恩把盾抵在路中。「巡路队两周没领粮了。镇里说车翻了，我只认车夫的押记。西南边翻车处，找得到运料单就拿来。要是赶路，给下一班留一份烤饼也行。」"
+  var proof:="运料单在手，出示后仍可保留。" if game.progress.claims.has("river.caravan_manifest") else "还没找到运料单。"
+  return request+"\n\n"+proof+" 可交付烤饼 %d 份。"%game.session.inventory.clean_count("player","ration")
+ match story_stage("road_grain"):
+  "food": return road_record()+"\n「这份我带给换班的人。跟苇娘说，别再等到灯油烧干了。」"
+  "evidence": return road_record()+"\n「这道歪钩是车夫的押记。跟苇娘说，欠粮那一行先别划。」"
+ return road_record()
+
 func inspect(enemy: Enemy) -> bool:
  var id:=str(enemy.get_meta("frontier_claim",""))
  if not PEOPLE.has(id) or not _near(enemy) or game.practice_active or not enemy.has_meta("story_loot_eligible"): return false
  var person: Dictionary=PEOPLE[id]
  var settled:=game.progress.claims.has(person.claim)
  var carried:=GrayriverLoot.snapshot(enemy)
- var text: String={"bridge":"洛恩把剑挡在断桥西侧：‘镇里欠巡路队的粮已经两周。我要的是下一顿，不是你的命。带运料单来，证明货车确实翻了；或者留下一份烤饼。’","mine":"芮克守着两枚最后的导电晶石：‘欠货账我认。拿账来，我交出一枚；另一枚用两份烤饼换。装备是我自己的，不在货单里。’","veteran":"赫铎仍在执行多年前的封锁令：‘没有名册，我不能认你。带来档案窖名册，我会卸下岗哨责任；若你坚持动手，等我无力再战时，我也会认输。’"}[person.key]
- if settled: text="这段纠纷已经解决。"+{"bridge":"洛恩让开了道路，保留自己实际穿戴的装备。","mine":"芮克承认欠货，交易仍只取自他的剩余行囊。","veteran":"赫铎不再执行封锁令；其他守卫和领主仍需你亲自处理。"}[person.key]
+ var text: String
+ match person.key:
+  "bridge": text=_keeper_dialogue(enemy,settled)
+  "mine":
+   text="芮克承认欠货，交易仍只取自他的剩余行囊。" if settled else "芮克守着导电晶石。「欠货账我认。拿账来，有剩的就交一枚。另换一枚要两份烤饼。装备是我自己的，不在货单里。」"
+  "veteran":
+   text="赫铎不再执行封锁令，其他守卫和领主仍需你亲自处理。" if settled else "赫铎仍在执行多年前的封锁令。「没有名册，我不能认你。带来档案窖名册，我会卸下岗哨责任。若你坚持动手，等我无力再战时，我也会认输。」"
  text+="\n\n当前穿戴与剩余物资：\n"
  for item_id in carried.equipment: text+=game.catalog.equipment[item_id].display_name+"\n"
  for item_id in carried.materials: text+="%s ×%d\n"%[game.survival.supplies.title(item_id),carried.materials[item_id]]
  text+="\n生命 %d/%d。攻击会终止停战；交涉不会赠送或复制装备。"%[enemy.health_component.hp,enemy.health_component.max_hp]
  var buttons: Array[Dictionary]=[]
- if not settled:
+ if not settled and (id!=KEEPER or enemy.story_truce):
   match person.key:
    "bridge":
     buttons.append({"title":"出示翻车运料单","disabled":not game.progress.claims.has("river.caravan_manifest"),"callback":act.bind(enemy,"evidence")})
-    buttons.append({"title":"交出一份烤饼","disabled":game.survival.supplies.count("ration")<1,"callback":act.bind(enemy,"food")})
+    buttons.append({"title":"交出一份烤饼","disabled":not game.survival.supplies.can_pay({"ration":1}),"callback":act.bind(enemy,"food")})
    "mine": buttons.append({"title":"出示欠货账，确认剩余欠货","disabled":not game.progress.claims.has("river.quartermaster_note"),"callback":act.bind(enemy,"evidence")})
    "veteran":
     buttons.append({"title":"出示档案窖名册","disabled":not game.progress.claims.has("river.dossier"),"callback":act.bind(enemy,"evidence")})
     buttons.append({"title":"接受认输，停止交战","disabled":enemy.health_component.hp>enemy.health_component.max_hp*.35,"callback":act.bind(enemy,"surrender")})
  if person.key=="mine": buttons.append({"title":"两份烤饼换一枚剩余晶石","disabled":game.survival.supplies.count("ration")<2 or carried.materials.get("crystal",0)<1,"callback":act.bind(enemy,"trade")})
- buttons.append({"title":"结束停战，准备交战","callback":act.bind(enemy,"fight")})
  buttons.append({"title":"离开","callback":game.ui.close_modal})
+ if enemy.story_truce: buttons.append({"title":"结束停战，准备交战","callback":act.bind(enemy,"fight")})
  game.ui.show_panel(enemy.enemy_name+" · 交涉",text,buttons)
  return true
 func act(enemy: Enemy, method: String) -> bool:
- if not _near(enemy) or game.practice_active: return false
+ if not _near(enemy) or game.practice_active or game.progress.choices.get("river.rehearsal","")=="yes": return false
  var id:=str(enemy.get_meta("frontier_claim",""))
  if not PEOPLE.has(id) or not enemy.has_meta("story_loot_eligible"): return false
  var person: Dictionary=PEOPLE[id]
+ if id==KEEPER and not enemy.story_truce: return false
  if method=="fight":
   enemy.story_truce=false
-  game.session.relations.set_attitude(id,"player","hostile")
   if not game.active_enemies.has(enemy): game.active_enemies.append(enemy)
   game.progress.cleared.erase(game.region_id)
+  sync()
+  game.session.relations.set_attitude(id,"player","hostile")
   game.ui.close_modal()
-  sync(); game._save_progress()
+  game._save_progress()
   return true
  var settled:=game.progress.claims.has(person.claim)
  if settled and method!="trade": return false
@@ -97,19 +149,31 @@ func act(enemy: Enemy, method: String) -> bool:
  if not own.can_pay(costs) or not stock.can_pay(reward): return false
  var notify: Callable
  var other_notify: Callable
- if own.inventory_store and stock.inventory_store==own.inventory_store:
-  if not own.inventory_store.exchange(own.actor_id,stock.actor_id,costs,reward).accepted: return false
+ var store:=own.inventory_store
+ var transfer:=not costs.is_empty() or not reward.is_empty()
+ # A document alone must not emit an empty trade.
+ if transfer and store:
+  if stock.inventory_store!=store: return false
+  store.begin_batch()
+  if not store.exchange(own.actor_id,stock.actor_id,costs,reward).accepted:
+   store.end_batch(false)
+   game.ui.notify("行囊没有足够空间，双方都保留了物资。")
+   return false
   notify=own.changed.emit
   other_notify=stock.changed.emit
- else:
+ elif transfer:
   own.begin_transaction(); stock.begin_transaction()
   own.pay(costs); stock.pay(reward); own.grant(reward); stock.grant(costs)
   notify=own.finish_transaction(true)
   other_notify=stock.finish_transaction(true)
  if method!="trade":
-  game.progress.claim(person.claim,person.title,"你与"+enemy.enemy_name+"达成协议。其装备与剩余物资仍归本人持有。",[],[])
+  var record: String="你与"+enemy.enemy_name+"达成协议。其装备与剩余物资仍归本人持有。"
+  if id==KEEPER:
+   game.progress.choices[BRIDGE]=method
+   record="洛恩收下你的一份烤饼，答应放行。" if method=="food" else "洛恩看过运料单上的押记，答应放行。你保留了运料单。"
+   record+=" 灰苇客栈的苇娘一直在等消息。"
+  game.progress.claim(person.claim,person.title,record,[],[])
   enemy.story_truce=true
-  game.session.relations.set_attitude(id,"player","friendly")
   enemy._revenge_target=null
   enemy.attack_preparation.cancel()
   enemy.skill_manager.combinations.cancel("停战")
@@ -117,6 +181,8 @@ func act(enemy: Enemy, method: String) -> bool:
   game.active_enemies.erase(enemy)
   if game.active_enemies.is_empty(): game.progress.cleared[game.region_id]=true
  sync()
+ if method!="trade": game.session.relations.set_attitude(id,"player","friendly")
+ if transfer and store: store.end_batch()
  if notify.is_valid(): notify.call()
  if other_notify.is_valid(): other_notify.call()
  game._save_progress()
@@ -125,7 +191,13 @@ func act(enemy: Enemy, method: String) -> bool:
 func died(enemy: Enemy) -> void:
  var id:=str(enemy.get_meta("frontier_claim",""))
  if not PEOPLE.has(id) or not enemy.has_meta("story_loot_eligible"): return
- game.progress.claim(PEOPLE[id].claim,PEOPLE[id].title,"你选择以战斗结束纠纷。可取走死者实际装备和剩余物资。",[],[])
+ if id==KEEPER:
+  if game.progress.claim(BRIDGE,PEOPLE[id].title,"洛恩死在旧驿路上。灰苇客栈的苇娘还在等他。",[],[]):
+   game.progress.choices[BRIDGE]="combat"
+  else:
+   game.progress_service.record_service_result("river.bridge_aftermath","旧驿路的死讯","达成协议后，洛恩仍死在了旧驿路上。")
+ else:
+  game.progress.claim(PEOPLE[id].claim,PEOPLE[id].title,"你选择以战斗结束纠纷。可取走死者实际装备和剩余物资。",[],[])
  game.progress.story_actors.erase(id)
  actors.erase(id)
 static func valid_states(value: Variant) -> bool:

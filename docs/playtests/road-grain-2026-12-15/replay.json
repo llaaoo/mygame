@@ -1,0 +1,492 @@
+{
+  "launches": [
+    {
+      "phase": "start",
+      "revision": "3edac232a6db574f067764a2b93b27cc64c9d2c1",
+      "xdg_before": {
+        "data": false,
+        "config": false,
+        "cache": false
+      },
+      "fresh_requested": true,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    },
+    {
+      "phase": "resume",
+      "revision": "3edac232a6db574f067764a2b93b27cc64c9d2c1",
+      "xdg_before": {
+        "data": true,
+        "config": false,
+        "cache": true
+      },
+      "fresh_requested": false,
+      "seed_copied": false,
+      "native_exit_code": 0,
+      "xorg_exit_code": 0,
+      "audio": "Dummy: auditory experience unverified"
+    }
+  ],
+  "matched_save_and_repeat": {
+    "social": true,
+    "npc_accounts": true,
+    "claims": true,
+    "items": true,
+    "gear": true,
+    "materials": true,
+    "tracked_id": true
+  },
+  "samples": [
+    {
+      "phase": "start",
+      "step": 1,
+      "time": 0.73,
+      "op": "capture",
+      "input": "",
+      "capture": "arrival",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 0,
+      "trust": 0,
+      "topics": [],
+      "progress": [],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 2820.9
+    },
+    {
+      "phase": "start",
+      "step": 4,
+      "time": 5.09,
+      "op": "key",
+      "input": "F",
+      "capture": "handbook",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 0,
+      "trust": 0,
+      "topics": [],
+      "progress": [],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 2888.4
+    },
+    {
+      "phase": "start",
+      "step": 8,
+      "time": 7.9,
+      "op": "click",
+      "input": "记入日志，继续探索",
+      "capture": "",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [],
+      "progress": [],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 3074.9
+    },
+    {
+      "phase": "start",
+      "step": 14,
+      "time": 14.11,
+      "op": "click",
+      "input": "门边这碗饭留给谁？",
+      "capture": "bowl",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "start",
+      "step": 21,
+      "time": 28.28,
+      "op": "walk",
+      "input": [
+        -2010.0,
+        940.0
+      ],
+      "capture": "wreck",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 946.2
+    },
+    {
+      "phase": "start",
+      "step": 23,
+      "time": 29.36,
+      "op": "key",
+      "input": "F",
+      "capture": "manifest",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 778.9
+    },
+    {
+      "phase": "start",
+      "step": 27,
+      "time": 31.45,
+      "op": "key",
+      "input": "F",
+      "capture": "keeper",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 681.5
+    },
+    {
+      "phase": "start",
+      "step": 28,
+      "time": 37.48,
+      "op": "wait",
+      "input": 6.0,
+      "capture": "",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 681.5
+    },
+    {
+      "phase": "start",
+      "step": 29,
+      "time": 38.22,
+      "op": "click",
+      "input": "出示翻车运料单",
+      "capture": "peace",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 681.5
+    },
+    {
+      "phase": "start",
+      "step": 30,
+      "time": 41.32,
+      "op": "wait",
+      "input": 3.0,
+      "capture": "",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 681.5
+    },
+    {
+      "phase": "start",
+      "step": 31,
+      "time": 41.56,
+      "op": "key",
+      "input": "Escape",
+      "capture": "",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 681.5
+    },
+    {
+      "phase": "start",
+      "step": 33,
+      "time": 47.78,
+      "op": "walk",
+      "input": [
+        -3000.0,
+        2060.0
+      ],
+      "capture": "",
+      "region": "camp",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 0,
+      "topics": [
+        "late_cart"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": "Idle",
+      "hunter_distance": 2371.2
+    },
+    {
+      "phase": "start",
+      "step": 39,
+      "time": 56.59,
+      "op": "click",
+      "input": "洛恩认出了车夫的押记",
+      "capture": "reply",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "start",
+      "step": 41,
+      "time": 57.22,
+      "op": "save",
+      "input": "inn-after-evidence",
+      "capture": "",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "resume",
+      "step": 1,
+      "time": 0.59,
+      "op": "capture",
+      "input": "",
+      "capture": "resume",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "resume",
+      "step": 2,
+      "time": 1.01,
+      "op": "click",
+      "input": "开始河谷旅程",
+      "capture": "",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "resume",
+      "step": 3,
+      "time": 1.09,
+      "op": "state",
+      "input": "",
+      "capture": "loaded",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    },
+    {
+      "phase": "resume",
+      "step": 5,
+      "time": 1.99,
+      "op": "click",
+      "input": "洛恩认出了车夫的押记",
+      "capture": "repeat",
+      "region": "river_inn",
+      "hp": 100,
+      "damage": 0,
+      "ration": 2,
+      "trust": 10,
+      "topics": [
+        "late_cart",
+        "road_evidence"
+      ],
+      "progress": [
+        "river.caravan_manifest",
+        "river.bridge_settled"
+      ],
+      "normal_ai": true,
+      "simulation": true,
+      "paused": false,
+      "error": "",
+      "hunter": ""
+    }
+  ]
+}
