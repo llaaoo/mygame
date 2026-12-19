@@ -4,10 +4,12 @@ extends CanvasLayer
 var text: Label
 var heading: Label
 var bar: ProgressBar
-var selector: OptionButton
+var selector: Button
+var previous_button: Button
+var method_indicator: Label
 var start_button: Button
 var cancel_button: Button
-var _titles: PackedStringArray=[]
+var _method_row: HBoxContainer
 var _consuming:=false
 var _panel: PanelContainer
 var _scroll: ScrollContainer
@@ -20,7 +22,7 @@ func _ready() -> void:
 	layer = GameUIStyle.LAYER_RUN + 1
 	_panel = PanelContainer.new()
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_panel.add_theme_stylebox_override("panel", GameUIStyle.panel_style(.96, 6, GameUIStyle.BORDER_STRONG))
 	add_child(_panel)
 	var box := VBoxContainer.new()
@@ -35,7 +37,8 @@ func _ready() -> void:
 	box.add_child(_scroll)
 	var content:=VBoxContainer.new(); content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_scroll.add_child(content)
-	_summary=FoundationWidgets.label("",15); content.add_child(_summary)
+	_summary=FoundationWidgets.label("",15)
+	content.add_child(_summary)
 	_preparation=FoundationWidgets.label("",13,true); content.add_child(_preparation)
 	_cost=FoundationWidgets.label("",13); content.add_child(_cost)
 	_reason=FoundationWidgets.label("",13,true); content.add_child(_reason)
@@ -51,18 +54,31 @@ func _ready() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GameUIStyle.apply_progress(bar, GameUIStyle.GOLD, 8)
 	box.add_child(bar)
-	selector=OptionButton.new()
-	selector.fit_to_longest_item=false
-	selector.clip_text=true
-	selector.custom_minimum_size.y=34
-	box.add_child(selector)
+	# Keep method changes inside the live panel. The full title belongs in the scrollable summary.
+	_method_row=HBoxContainer.new()
+	box.add_child(_method_row)
+	previous_button=FrontierWidgets.button("上一项",Callable())
+	selector=FrontierWidgets.button("下一项",Callable())
+	for button in [previous_button,selector]:
+		button.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+		button.tooltip_text=""
+	method_indicator=FoundationWidgets.label("",13,true)
+	method_indicator.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	method_indicator.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	_method_row.add_child(previous_button)
+	_method_row.add_child(method_indicator)
+	_method_row.add_child(selector)
+	_show_methods(false)
 	var row:=HBoxContainer.new()
 	box.add_child(row)
-	start_button=FrontierWidgets.button("开始作业",func(): pass)
-	cancel_button=FrontierWidgets.button("取消",func(): pass)
+	start_button=FrontierWidgets.button("开始作业",Callable())
+	cancel_button=FrontierWidgets.button("取消",Callable())
 	GameUIStyle.primary(start_button)
 	row.add_child(start_button)
 	row.add_child(cancel_button)
+	# A mouse click must not leave a button focused and turn the next dodge into a second click.
+	for button in [previous_button,selector,start_button,cancel_button,details_toggle]:
+		button.focus_mode=Control.FOCUS_NONE
 	get_viewport().size_changed.connect(_layout)
 	# The full work form may have been laid out in the same input event.
 	# Re-anchor after the hidden controls release their minimum size.
@@ -88,7 +104,7 @@ func present_consumption(title: String,seconds: float,progress: float) -> void:
 	heading.text="%s · %.1f 秒"%[title,maxf(0,seconds)]
 	_scroll.hide()
 	details_toggle.hide()
-	selector.hide()
+	_show_methods(false)
 	start_button.hide()
 	cancel_button.text="Esc 取消"
 	bar.show()
@@ -114,7 +130,8 @@ func present_work(title: String,summary: String,seconds: float,cost: String,reas
 	if not visible: UIMotion.enter(_panel)
 	_consuming=false
 	cancel_button.text="取消"
-	if heading.text!=title: details_toggle.set_pressed_no_signal(false)
+	if not visible or heading.text!=title: details_toggle.set_pressed_no_signal(false)
+	if not visible or heading.text!=title or _summary.text!=summary: _scroll.scroll_vertical=0
 	heading.text=title
 	_summary.text=summary
 	_preparation.text=("剩余准备 %.1f 秒" if progress>=0 else "操作准备 %.1f 秒 · 可中断")%maxf(0,seconds)
@@ -131,16 +148,17 @@ func present_work(title: String,summary: String,seconds: float,cost: String,reas
 	_layout(); show()
 
 func choices(methods: Array[FieldWorkMethod], selected: int, busy: bool, reason: String) -> void:
-	var titles:=PackedStringArray()
-	for method in methods: titles.append(method.title)
-	if titles!=_titles:
-		selector.clear()
-		for title in titles: selector.add_item(title if title.length()<=24 else title.left(23)+"…")
-		_titles=titles
-	if selected<selector.item_count:
-		selector.select(selected)
-		selector.tooltip_text=titles[selected]
-	selector.visible=not titles.is_empty() and not busy
-	start_button.visible=not busy and not titles.is_empty()
+	var can_switch:=not busy and methods.size()>1
+	_show_methods(can_switch)
+	if can_switch:
+		method_indicator.text="%d / %d · %s 切换"%[selected+1,methods.size(),InputBindings.label("field_method")]
+	start_button.visible=not busy and not methods.is_empty()
 	start_button.disabled=not reason.is_empty()
 	start_button.tooltip_text=reason
+
+func _show_methods(enabled: bool) -> void:
+	_method_row.visible=enabled
+	method_indicator.visible=enabled
+	for button in [previous_button,selector]:
+		button.disabled=not enabled
+		button.visible=enabled

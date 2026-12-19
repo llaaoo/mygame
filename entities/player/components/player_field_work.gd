@@ -26,13 +26,24 @@ func _ready() -> void:
 	RuntimeRegistration.register_ticker(self)
 	panel = FieldWorkPanel.new()
 	add_child(panel)
-	panel.selector.item_selected.connect(func(index: int):
-		if not is_busy(): selected=index; _refresh_panel())
+	panel.previous_button.pressed.connect(_cycle_method.bind(-1))
+	panel.selector.pressed.connect(_cycle_method.bind(1))
+	for button in [panel.previous_button,panel.selector,panel.start_button,panel.cancel_button,panel.details_toggle]:
+		button.button_down.connect(_consume_pointer)
 	panel.start_button.pressed.connect(start_selected)
 	panel.cancel_button.pressed.connect(func(): cancel("已取消作业"); close_panel())
 	player.health_component.damaged.connect(_on_damage)
 
 func is_busy() -> bool: return not pending.is_empty() or _committing
+
+func _consume_pointer() -> void:
+	if player.input_controller: player.input_controller.pointer_consumed()
+
+func _cycle_method(step: int) -> void:
+	if not panel.visible or is_busy() or methods.size()<2 or not _in_range(): return
+	if player.ui_blocked or get_tree().paused or player.health_component.is_dead: return
+	selected=posmod(selected+step,methods.size())
+	_refresh_panel()
 
 func inspect(node: Node2D, title: String, options: Array[FieldWorkMethod], reason: Callable, commit: Callable, guide := "") -> void:
 	if is_busy() or player.ui_blocked or player.health_component.is_dead: return
@@ -48,15 +59,14 @@ func inspect(node: Node2D, title: String, options: Array[FieldWorkMethod], reaso
 	_refresh_panel()
 
 func _input(event: InputEvent) -> void:
-	if not panel.visible or not event is InputEventKey or not event.pressed or event.echo: return
-	if event.keycode == KEY_ESCAPE:
+	if not panel.visible or not (event is InputEventKey or event is InputEventMouseButton): return
+	if not event.is_pressed() or event.is_echo(): return
+	if event is InputEventKey and event.keycode == KEY_ESCAPE:
 		cancel("已取消作业")
 		close_panel()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("field_method"):
-		if not is_busy() and not methods.is_empty():
-			selected = (selected + 1) % methods.size()
-			_refresh_panel()
+	elif event.is_action_pressed("field_method",false,true):
+		_cycle_method(1)
 		get_viewport().set_input_as_handled()
 
 func interact() -> bool:
@@ -189,12 +199,14 @@ func _refresh_panel() -> void:
 	# The display does not invent another duration or advance time itself.
 	if method and method.id.begins_with("sleep:"): summary="休息 %s 小时"%method.id.get_slice(":",1)
 	var seconds:=float(pending.remaining) if not pending.is_empty() else method.duration*_efficiency() if method else 0.0
-	var cost:=player.skill_manager.combinations.supplies.describe_cost(method.material_costs) if method and not method.material_costs.is_empty() else ""
+	var cost:=player.skill_manager.combinations.supplies.describe_cost(method.material_costs,true) if method and not method.material_costs.is_empty() else ""
 	var guide:=_guide
 	if method and method.id.begins_with("eat:"):
 		guide+="\nEsc 取消"
 	else:
-		guide+="\n"+InputBindings.label("field_method")+"切换作业 · "+InputBindings.label("interact")+"开始 · Esc收起\n移动、其他动作或受伤会中断；成功完成才结算。"
+		var switch_hint:=InputBindings.label("field_method")+"切换作业 · " if methods.size()>1 and not is_busy() else ""
+		var action_hint:=InputBindings.label("interact")+("取消" if is_busy() else "开始")+" · " if method else ""
+		guide+="\n"+switch_hint+action_hint+"Esc收起\n移动、其他动作或受伤会中断。成功完成才结算。"
 	panel.present_work(_title,summary,seconds,cost,reason,guide,1-float(pending.remaining)/float(pending.duration) if not pending.is_empty() else -1.0)
 
 func _efficiency() -> float:

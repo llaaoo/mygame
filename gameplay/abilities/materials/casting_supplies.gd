@@ -169,10 +169,11 @@ func plan(action: SkillData, base: SkillData, include_required: bool = true, pre
 		costs[material_id] = int(costs.get(material_id, 0)) + 1
 	return {"skill": optional.modify(base) if optional and not is_preparation else base, "costs": costs, "material_id": material_id, "extra_mana": optional.extra_mana if optional else 0, "field_bonus": optional.field_lifetime_bonus if optional else 0.0}
 
-func describe_cost(costs: Dictionary) -> String:
+func describe_cost(costs: Dictionary,usable_only := false) -> String:
 	var parts: Array[String] = []
 	for id in costs:
-		parts.append("%s ×%d（持有%d）" % [title(id), int(costs[id]), count(id)])
+		var stock:="可用%d"%usable_count(id) if usable_only else "持有%d"%count(id)
+		parts.append("%s ×%d（%s）" % [title(id), int(costs[id]), stock])
 	return "、".join(parts)
 
 func clear_selection() -> void:
