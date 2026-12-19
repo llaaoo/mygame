@@ -255,7 +255,7 @@ func _inventory_navigation(key: int) -> void:
 		KEY_M: show_map()
 		KEY_G: player.material_wheel.open()
 func show_valley_pause() -> void:
-	ui.show_panel("灰河谷 · 系统菜单","世界持续运行，打开界面仍可能受伤。野外连续行走，遗迹沿实际入口往返。M只记录亲自到过的地点。\n\n返程需先脱离危险，再选择备粮或较慢的徒步求援；完成时推进实际行程时间，消耗补给或增加疲劳。败退可能将旅行背包留在原地，可亲自回收。F5保存当前地点与进度，F9读取。已击败敌人和永久成果保留。",[{"title":"继续旅程","callback":ui.close_modal},{"title":"重新开始灰河谷","callback":confirm_new_journey},{"title":"查看行路图","callback":show_map},{"title":"现场撤回河谷镇","disabled":is_at_base(),"callback":retreat.begin},{"title":"重试遗迹（无击杀奖励）","disabled":not can_practice(),"callback":progress_service.practice_encounters},{"title":"重置河谷遭遇（无击杀奖励）","callback":replay_encounters},{"title":"旧监狱验证场（独立存档）","callback":open_prototype}])
+	ui.show_panel("灰河谷 · 系统菜单","世界持续运行，打开界面仍可能受伤。野外连续行走，遗迹沿实际入口往返。M只记录亲自到过的地点。\n\n先脱离危险再返程。备粮最快，缺饼可携水赶路，没有补给也能徒步求援。启程后消耗时间与所选物资，疲劳也会增加。败退可能将旅行背包留在原地，可亲自回收。F5保存当前地点与进度，F9读取。已击败敌人和永久成果保留。",[{"title":"继续旅程","callback":ui.close_modal},{"title":"重新开始灰河谷","callback":confirm_new_journey},{"title":"查看行路图","callback":show_map},{"title":"现场撤回河谷镇","disabled":is_at_base(),"callback":retreat.begin},{"title":"重试遗迹（无击杀奖励）","disabled":not can_practice(),"callback":progress_service.practice_encounters},{"title":"重置河谷遭遇（无击杀奖励）","callback":replay_encounters},{"title":"旧监狱验证场（独立存档）","callback":open_prototype}])
 func replay_encounters() -> void:
 	if trial_recorder.active: trial_recorder.finish("重置河谷遭遇")
 	ui.close_modal()

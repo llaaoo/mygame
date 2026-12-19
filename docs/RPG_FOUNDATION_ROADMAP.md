@@ -48,7 +48,7 @@
 | 09 有限经济 | **已接入**。[猎获物差事](../content/social/merchant.tres)可查看制布与炼毒的实际缺料、工期和店存。[兽皮供货到回购](FIRST_EXPEDITION_LOOP.md#受控回购记录)已核对双方收支、工期与重启。[制箭](../content/crafting/arrows.tres)有排产，[整修柜台](../gameplay/frontier/refit_counter.gd)有留料方案。 | 两次自然远征核对玩家能否发现并用上供货路线。补浓缩毒剂、箭的完整收支。仅在实测反复断供时试验按库存目标开工，禁止凭空收购和补货。 |
 | 10 产权及关系 | **已接入**。[目击、纠纷、服务限制、归还与赔偿](RPG_WORLD_DEPTH.md)已有实现和[领域用例](../tests/test_world_depth_property.gd)。 | 依赖 02。日志说明被限制的服务、可去的地点和解决方式。验证无人目击、物主死亡、部分消耗、原物已落地和读档。结清后保留关系后果。 |
 | 11 报告与区域后果 | **已接入**。[首返](FIRST_EXPEDITION_LOOP.md)有缺布替代线索，已能接续多区与[最终裁定](../gameplay/frontier/prison_reckoning.gd)。 | 依赖 01、04、08。区分镇内报告与必须当面交付的人情。验证原主或代办、缺布来源失效、泵站互斥选择和巡河交卷，换区重启后只保留有效追踪，奖励一次。 |
-| 12 持续远征 | **部分验证**。[两次出门](playtests/expedition-supplies/REPORT.md)经历首趟修复返镇、重启整备、口袋满载换位、油火实战和败退掉包。另有[负重、生存与返程](SURVIVAL_EXPEDITION.md)、[首返重进用例](../tests/test_first_expedition_loop.gd)和[撤离后总损失对照](playtests/field-reactions/REPORT.md)。 | 依赖 05–11。原档还需回收背包、取名册并交卷，之后再追踪另一条委托并延续到巡河报告。 |
+| 12 持续远征 | **部分验证**。[两次出门](playtests/expedition-supplies/REPORT.md)经历整备和败退掉包。[同档续行](playtests/return-choices/REPORT.md)已回收背包、读名册、缺饼返程、交卷并重启追踪「不再守候的命令」。另有[负重、生存与返程](SURVIVAL_EXPEDITION.md)、[首返重进用例](../tests/test_first_expedition_loop.gd)和[撤离后总损失对照](playtests/field-reactions/REPORT.md)。 | 依赖 05–11。继续查旧监狱和巡河调度令，跟到巡河报告，核对同一批物资、身份和任务结果。 |
 
 ### P2　战斗决策、手动组合和预算
 

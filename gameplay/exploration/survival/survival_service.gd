@@ -377,9 +377,11 @@ func _advance_hours(hours: float) -> bool:
 	return advanced
 
 ## Travel advances the same campaign clock/effects as rest, without flat rest healing.
-func advance_journey(hours: float,portions: int,fatigue: float) -> bool:
+func advance_journey(hours: float,portions: int,fatigue: float,water_portions := -1) -> bool:
 	if not _advance_hours(hours):return false
 	needs.nutrition=clampf(needs.nutrition+portions*30,0,100)
-	needs.hydration=clampf(needs.hydration+portions*30,0,100)
+	var drinks:=portions if water_portions<0 else water_portions
+	needs.hydration=clampf(needs.hydration+drinks*30,0,100)
 	needs.fatigue=clampf(needs.fatigue+fatigue,0,100)
+	apply_recovery()
 	return true

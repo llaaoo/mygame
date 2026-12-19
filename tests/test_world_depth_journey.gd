@@ -10,13 +10,15 @@ func run() -> void:
 	var fixture:=Fixture.new(self);var game:=await fixture.boot(true,true)
 	game.session.set_process(false)
 	var store:=game.session.inventory;var player:=game.player
+	var routes:=game.rules.expedition.return_options({"hours":3.5,"portions":2})
+	check(routes[1].hours==5.25 and routes[1].costs=={"clean_water":2},"Water return rounded the interior quote or omitted a portion")
 	check(preload("res://tests/support/awakened_actor_fixture.gd").awaken(player),"Controlled journey MP fixture could not awaken")
 	player.position=Vector2(-2800,-1800)
 	store.receive("player","ration",3);store.receive("player","clean_water",3)
 	player.health_component.hp=50;player.mana_component.mp=20
 	var time:=store.clock_seconds;var ration:=store.count("player","ration");var water:=store.count("player","clean_water")
 	game.retreat.begin();var work:=player.field_work
-	check(work.panel.visible and not work.is_busy() and work.methods.size()==2,"Return skipped meaningful preparation/slow choice")
+	check(work.panel.visible and not work.is_busy() and work.methods.size()==3,"Return skipped a route")
 	var sim:=GameRuntime.instance.get_simulation_runtime()
 	sim.is_paused=true
 	check(not work.start_selected() and store.count("player","ration")==ration and store.clock_seconds==time,"Paused return took supplies or time")
@@ -35,8 +37,8 @@ func run() -> void:
 	# A lack of provisions still allows a slower, more exhausting route.
 	player.position=Vector2(-2800,-1800);store.pay("player",{"ration":store.count("player","ration"),"clean_water":store.count("player","clean_water")})
 	time=store.clock_seconds;game.retreat.begin();hours=game.retreat._quote.hours;work=player.field_work
-	check(not work.reason_for(work.methods[0]).is_empty() and work.reason_for(work.methods[1]).is_empty(),"No-resource fallback unavailable or prepared journey was free")
-	work.selected=1;check(work.start_selected(),"Slow fallback refused");work.tick(10);await settle()
+	check(not work.reason_for(work.methods[0]).is_empty() and not work.reason_for(work.methods[1]).is_empty() and work.reason_for(work.methods[2]).is_empty(),"No-resource fallback unavailable or supplied journey was free")
+	work.selected=2;check(work.start_selected(),"Slow fallback refused");work.tick(10);await settle()
 	check(is_equal_approx(store.clock_seconds-time,hours*2*game.session.production.seconds_per_hour),"Slow fallback did not cost double game time")
 	# Defeat retains exact pack contents at the real site; rescue cannot be replayed.
 	player.position=Vector2(-2800,-1800);store.receive_into("player.pack","river_spear",1)
