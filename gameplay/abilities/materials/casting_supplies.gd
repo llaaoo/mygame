@@ -42,11 +42,14 @@ func title(id: String) -> String:
 static func known_item(id: String) -> bool:
 	return id in MATERIAL_IDS or RAW_TITLES.has(id) or SurvivalCatalog.TITLES.has(id) or ItemCatalog.default_catalog().definition(id)!=null and not ItemCatalog.default_catalog().definition(id) is EquipmentData
 
+func water_capacity() -> int:
+	return inventory_store.rules.maximum_water if inventory_store and inventory_store.rules else SurvivalCatalog.WATER_CAPACITY
+
 func grant(items: Dictionary) -> void:
 	for id in items:
 		if known_item(id):
 			var added := maxi(0, int(items[id]))
-			if id in ["clean_water", "dirty_water"]: added = mini(added, maxi(0, SurvivalCatalog.WATER_CAPACITY - SurvivalCatalog.water_count(self)))
+			if id in ["clean_water", "dirty_water"]: added = mini(added, maxi(0, water_capacity() - SurvivalCatalog.water_count(self)))
 			_set_amount(id,count(id)+added)
 	_notify_changed()
 
@@ -190,7 +193,7 @@ func restore(data: Dictionary) -> void:
 	for id in data.get("amounts", {}):
 		if known_item(id):
 			var amount := maxi(0, int(data.amounts[id]))
-			if id in ["clean_water", "dirty_water"]: amount = mini(amount, maxi(0, SurvivalCatalog.WATER_CAPACITY - SurvivalCatalog.water_count(self)))
+			if id in ["clean_water", "dirty_water"]: amount = mini(amount, maxi(0, water_capacity() - SurvivalCatalog.water_count(self)))
 			_set_amount(id,amount)
 	discarded_legacy_selection = not data.get("selected", {}).is_empty()
 	_notify_changed()

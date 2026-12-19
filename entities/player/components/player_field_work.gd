@@ -146,9 +146,12 @@ func _commit() -> void:
 	_committing = false
 	_to_idle()
 	close_panel()
+	if not accepted and player.health_component.is_dead:
+		work_cancelled.emit(method,"死亡中断")
+		return
 	if accepted:
 		work_committed.emit(method)
-		if player.actor_context and not method.id.begins_with("awakening:") and not method.id.begins_with("sleep") and not method.id.begins_with("rest") and not method.id.begins_with("eat") and not method.id.begins_with("basic") and not method.id.begins_with("fill") and not method.id.begins_with("harvest") and not method.id.begins_with("cook"):
+		if player.actor_context and not method.id.begins_with("awakening:") and not method.id.begins_with("harvest") and method.id.get_slice(":",0) not in ["sleep","rest","eat","drink","discard","basic","fill","fill_one","cook"]:
 			player.actor_context.facts.publish("field_work",player.actor_context.id,{"method":method.id})
 	else:
 		work_cancelled.emit(method, "操作条件失效")
@@ -195,9 +198,6 @@ func _refresh_panel() -> void:
 	var reason:=reason_for(method) if method else ""
 	panel.choices(methods,selected,is_busy(),reason)
 	var summary:=method.title if method else "当前没有可用作业"
-	# The existing sleep operation ID is the same value used by the time service.
-	# The display does not invent another duration or advance time itself.
-	if method and method.id.begins_with("sleep:"): summary="休息 %s 小时"%method.id.get_slice(":",1)
 	var seconds:=float(pending.remaining) if not pending.is_empty() else method.duration*_efficiency() if method else 0.0
 	var cost:=player.skill_manager.combinations.supplies.describe_cost(method.material_costs,true) if method and not method.material_costs.is_empty() else ""
 	var guide:=_guide

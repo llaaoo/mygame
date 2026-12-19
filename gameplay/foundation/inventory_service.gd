@@ -76,11 +76,23 @@ func drop_pack(actor: String, region: String, position: Vector2) -> bool:
 	return true
 
 
+## Water to remove from the pocket before reattaching this actor's dropped pack.
+func pack_water_excess(actor: String) -> int:
+	var id := actor + ".pack"
+	if is_attached(id): return 0
+	var packed := count_in(id, "clean_water") + count_in(id, "dirty_water")
+	if packed == 0: return 0
+	var pocket := count_in(actor + ".pocket", "clean_water") + count_in(actor + ".pocket", "dirty_water")
+	var limit := rules.maximum_water if rules else SurvivalCatalog.WATER_CAPACITY
+	# A legacy pack may already exceed the limit. Its contents cannot be used until recovered.
+	return clampi(packed + pocket - limit, 0, pocket)
+
+
 func recover_pack(actor: String, id: String) -> bool:
 	if id != actor + ".pack" or not has_container(id) or is_attached(id):
 		return false
 	var record: Dictionary = _containers[id]
-	if record.owner != actor or record.kind != "pack":
+	if record.owner != actor or record.kind != "pack" or pack_water_excess(actor) > 0:
 		return false
 	record.attached = true
 	record.region = ""
@@ -322,6 +334,17 @@ func clean_count(actor: String,key: String,pocket_only := false) -> int:
 		for entry: ItemInstance in _containers.get(id,{}).get("items",[]):
 			if entry.definition_id==key and not entry.properties.has("stolen_from"):total+=entry.quantity
 	return total
+## A work quote covers the relevant accessible stacks in payment order.
+## Do not let a replacement with the same count satisfy an older quote.
+func cost_sources(actor: String,costs: Dictionary) -> Array[Dictionary]:
+	var sources: Array[Dictionary]=[]
+	if costs.is_empty(): return sources
+	for id in actor_containers(actor):
+		for entry: ItemInstance in _containers.get(id,{}).get("items",[]):
+			if costs.has(entry.definition_id) and not entry.properties.has("stolen_from"):
+				sources.append({"container":id,"item":entry.snapshot()})
+	return sources
+
 ## Resolve a request by type once. An explicit stack must never fall back to another.
 func clean_pocket_uid(actor: String,key: String,requested_uid := "") -> String:
 	var pocket:=actor+".pocket"
@@ -825,6 +848,14 @@ func _trade_instance(buyer: String,seller: String,uid: String,quantity: int,pric
 
 func preview_craft(actor: String,costs: Dictionary,outputs: Dictionary) -> OperationResult:
 	return _craft(actor,costs,outputs,false)
+func preview_receive(actor: String,outputs: Dictionary) -> OperationResult:
+	if not has_container(actor+".pack") or outputs.is_empty(): return OperationResult.reject("invalid_output")
+	return _try_outputs(_scratch([actor]),actor,outputs)
+func _try_outputs(scratch: InventoryService,actor: String,outputs: Dictionary) -> OperationResult:
+	for key in outputs:
+		if not key is String or not definitions.has(key) or not outputs[key] is int or outputs[key]<1 or outputs[key]>999: return OperationResult.reject("invalid_output")
+		if scratch.receive(actor,key,outputs[key])!=outputs[key]: return OperationResult.reject("capacity")
+	return OperationResult.success()
 func craft_batch(actor: String,costs: Dictionary,outputs: Dictionary) -> OperationResult:
 	return _craft(actor,costs,outputs,true)
 func _craft(actor: String,costs: Dictionary,outputs: Dictionary,commit_result: bool) -> OperationResult:
@@ -834,8 +865,8 @@ func _craft(actor: String,costs: Dictionary,outputs: Dictionary,commit_result: b
 			if not key is String or not definitions.has(key) or not group[key] is int or group[key]<1 or group[key]>999: return OperationResult.reject("invalid_recipe")
 	var scratch:=_scratch([actor])
 	if not scratch.pay(actor,costs): return OperationResult.reject("materials")
-	for key in outputs:
-		if scratch.receive(actor,key,outputs[key])!=outputs[key]: return OperationResult.reject("capacity")
+	var result:=_try_outputs(scratch,actor,outputs)
+	if not result.accepted: return result
 	if commit_result:
 		_adopt(scratch,[actor])
 		_publish("craft_committed",actor,{"inputs":costs.duplicate(),"outputs":outputs.duplicate()})

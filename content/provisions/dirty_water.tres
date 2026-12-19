@@ -8,5 +8,5 @@ nutrition = 0.0
 hydration = 25.0
 fatigue = 0.0
 seconds = 1.0
-description = "应急饮水+25，但会施加中毒；不获得饮水恢复增益。可先过滤煮沸。"
+description = "饮水+25，有中毒风险。没有饮水恢复增益，可先过滤煮沸。"
 effect = ExtResource("effect")

@@ -2,7 +2,10 @@ class_name DroppedPack
 extends Node2D
 var service: CampaignSession
 var container_id := ""
-var title := "旅行背包：拾回"
+var title: String:
+	get:
+		var excess:=service.inventory.pack_water_excess("player") if service and container_id=="player.pack" else 0
+		return "旅行背包 · 水袋需腾出%d份"%excess if excess>0 else "旅行背包：拾回"
 func _ready() -> void:
 	add_to_group("interactable")
 	var interaction:=Interactable.new()

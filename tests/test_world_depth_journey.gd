@@ -43,6 +43,7 @@ func run() -> void:
 	# Defeat retains exact pack contents at the real site; rescue cannot be replayed.
 	player.position=Vector2(-2800,-1800);store.receive_into("player.pack","river_spear",1)
 	var rows:=store.entries("player.pack");var uid: String=rows.filter(func(row):return row.definition=="river_spear")[0].uid
+	game.survival.needs.harvests["river.grain"]=240.0
 	player.take_damage(10000);await settle()
 	check(player.health_component.is_dead and not store.is_attached("player.pack") and store.item(uid)!=null and store.dropped_pack_region("player.pack")=="camp","Defeat deleted or retained equipped pack instead of actual recoverable contents")
 	time=store.clock_seconds
@@ -51,15 +52,23 @@ func run() -> void:
 	sim.is_paused=false
 	check(game.retreat.rescue(),"Dead-player rescue refused");check(not game.retreat.rescue(),"Rescue time/callback replayed");await settle()
 	check(game.is_at_base() and is_equal_approx(store.clock_seconds-time,game.rules.expedition.rescue_hours*game.session.production.seconds_per_hour) and store.item(uid)!=null,"Rescue did not preserve recoverable loss and actual hours")
+	check(absf(game.survival.needs.harvests.get("river.grain",0)-120)<.1,"Rescue froze the harvest timer")
 	game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true);store=game.session.inventory
 	check(not store.is_attached("player.pack") and store.item(uid)!=null,"Cold save refilled/re-attached lost pack")
 	game.player.position=store.dropped_pack_position("player.pack")
 	check(game.session.recover_pack("player","player.pack") and store.is_attached("player.pack") and store.item(uid)!=null,"Real-site pack recovery lost UID or refused original contents")
 	# Quitting at the death screen cannot skip the same outstanding rescue cost.
+	await fixture.travel("river_inn")
+	var bread:=store.count("river.innkeeper","ration")
+	check(game.session.production.start("inn.ration").accepted and not game.session.production.status("inn.ration").blocked,"No valid baking job for the rescue")
+	await fixture.travel("camp")
+	game.survival.needs.harvests["river.grain"]=240.0
 	game.player.position=Vector2(-2800,-1800);game.player.health_component.invincible=false;game.player.take_damage(10000);await settle()
 	check(game.session.expedition.pending_rescue,"Defeat rescue was not persistently outstanding")
 	time=store.clock_seconds;game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true);game.session.set_process(false);store=game.session.inventory
 	check(not game.session.expedition.pending_rescue and store.clock_seconds>=time+game.rules.expedition.rescue_hours*60 and not game.player.health_component.is_dead,"Cold death reload skipped actual outstanding rescue")
+	check(absf(game.survival.needs.harvests.get("river.grain",0)-120)<.1,"Cold rescue froze the harvest timer")
+	check(store.count("river.innkeeper","ration")==bread+1 and game.progress.journal.any(func(row): return row.id=="service.production.inn.ration"),"Rescue baked without the expected stock and receipt")
 	var rescued_time:=store.clock_seconds;game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true)
 	check(game.session.inventory.clock_seconds<rescued_time+10,"Cold reentry double-charged completed rescue")
 	await fixture.travel("river_workshop");game.player.position=Vector2.ZERO;game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true)

@@ -50,6 +50,8 @@
 | 11 报告与区域后果 | **已接入**。[首返](FIRST_EXPEDITION_LOOP.md)有缺布替代线索，已能接续多区与[最终裁定](../gameplay/frontier/prison_reckoning.gd)。 | 依赖 01、04、08。区分镇内报告与必须当面交付的人情。验证原主或代办、缺布来源失效、泵站互斥选择和巡河交卷，换区重启后只保留有效追踪，奖励一次。 |
 | 12 持续远征 | **部分验证**。[两次出门](playtests/expedition-supplies/REPORT.md)经历整备和败退掉包。[同档续行](playtests/return-choices/REPORT.md)已回收背包、读名册、缺饼返程、交卷并重启追踪「不再守候的命令」。另有[负重、生存与返程](SURVIVAL_EXPEDITION.md)、[首返重进用例](../tests/test_first_expedition_loop.gd)和[撤离后总损失对照](playtests/field-reactions/REPORT.md)。 | 依赖 05–11。继续查旧监狱和巡河调度令，跟到巡河报告，核对同一批物资、身份和任务结果。 |
 
+持续远征已接入[体力与食水联动、就地饮水、双份烹饪、炖汤短休和客栈排产](SURVIVAL_EXPEDITION.md)。下一次沿旧监狱路线跟踪真实支出，分别记录步行和冲刺的用水量、遭遇后剩余体力、借火节省的炭屑，以及回镇前用掉的餐食。受控输入与读档检查不能代替连续路线的平衡验证。
+
 ### P2　战斗决策、手动组合和预算
 
 | 编号与目标 | 当前进度与依据 | 下一步及验收 |

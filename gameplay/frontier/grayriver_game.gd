@@ -208,6 +208,9 @@ func discovered_places() -> String:
 		if region.map_scene and not region.open_field and progress.visited.has(region.id): text+=region.title+" · 镇中室内地点\n"
 	return text
 
+func _bind_campaign_feedback() -> void:
+	session.facts.committed.connect(_service_feedback)
+
 func _bootstrap() -> void:
 	await super._bootstrap()
 	session.equipment_page=hub.open.bind("equipment","")
@@ -226,7 +229,6 @@ func _bootstrap() -> void:
 	ui.menu_action=hub.open.bind("actions","")
 	ui.journal_action=hub.open_journal
 	ui.shortcut_action=hub.handle_shortcut
-	session.facts.committed.connect(_service_feedback)
 	frontier_hud=FrontierHUD.new()
 	frontier_hud.game=self
 	add_child(frontier_hud)
@@ -354,7 +356,10 @@ func _service_feedback(fact: Dictionary) -> void:
 	if not definition: return
 	var title:=player.skill_manager.combinations.supplies.title(definition.recipe.output_id)
 	var producer:=session.conversations.catalog.profile(definition.actor_id)
-	var text:="%s已制成%s ×%d · 返回整修铺购买。"%[producer.character.title if producer else "店家",title,definition.output_count()]
+	var location:="整修铺" if definition.actor_id==TownServices.MERCHANT else "店内"
+	if producer and producer.region_id!=rules.base_region and catalog.regions.has(producer.region_id):
+		location=catalog.regions[producer.region_id].title
+	var text:="%s已制成%s ×%d · 返回%s购买。"%[producer.character.title if producer else "店家",title,definition.output_count(),location]
 	var suffix:="货品属于店家；价格和余量以实际库存为准。"
 	if session.producer_reason(definition.actor_id)=="producer_dead":
 		text="本批%s ×%d已完成并留在生产者遗骸中；未完成的排产已经终止。"%[title,definition.output_count()]

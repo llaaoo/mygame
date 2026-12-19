@@ -13,7 +13,7 @@ func build(adapter: TownServices,focus_id: String) -> ExpeditionScreen:
 	service=adapter
 	screen=preload("res://gameplay/foundation/ui/expedition_screen.tscn").instantiate()
 	screen.add_child(self)
-	screen.get_node("Navigation/Caption").text="整修铺"
+	screen.get_node("Navigation/Caption").text=service.service_title(service.market.actor_id,"店内排产")
 	screen.tabs.add_child(W.button("出售原料",service.show.bind(true)))
 	screen.tabs.add_child(W.button("购买实物",service.show.bind(false)))
 	screen.search.placeholder_text="搜索配方或原料…"
@@ -103,7 +103,7 @@ func _refresh() -> void:
 		var state:=service.game.session.production.status(definition.id)
 		var phase:="未排产"
 		if state.scheduled:
-			var minutes:=ceili(state.remaining*60/service.game.session.production.seconds_per_hour)
+			var minutes: int=state.remaining_minutes
 			phase="等候开工" if state.blocked else "还需%d时%02d分"%[minutes/60,minutes%60]
 		if state.reason=="capacity": phase+=" · 满库"
 		if not state.missing.is_empty(): phase+=" · 缺料"

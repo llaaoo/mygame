@@ -43,9 +43,12 @@ func status(id: String) -> Dictionary:
 	var reason:=availability(definition.actor_id)
 	if reason.is_empty():
 		reason="materials" if not missing.is_empty() else store.preview_craft(definition.actor_id,inputs,definition.outputs()).reason
+	var remaining:=maxf(0,float(job.get("due",store.clock_seconds))-store.clock_seconds)
 	return {
 		"scheduled":not job.is_empty(),"batches":int(job.get("batches",0)),
-		"remaining":maxf(0,float(job.get("due",store.clock_seconds))-store.clock_seconds),
+		"remaining":remaining,
+		# Match advance() at exact deadlines and avoid displaying a spurious extra minute.
+		"remaining_minutes":ceili(maxf(0,remaining-.000001)*60/seconds_per_hour),
 		"blocked":bool(job.get("blocked",false)),"reason":reason,
 		"available":available,"missing":missing,
 		"stock":store.clean_count(definition.actor_id,definition.recipe.output_id)

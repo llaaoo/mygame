@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProductionDefinition" load_steps=4 format=3]
+[ext_resource type="Script" path="res://gameplay/foundation/data/production_definition.gd" id="def"]
+[ext_resource type="Script" path="res://gameplay/abilities/materials/crafting_recipe.gd" id="recipe"]
+[sub_resource type="Resource" id="baking"]
+script = ExtResource("recipe")
+id = "inn_ration"
+inputs = {"grain": 1}
+output_id = "ration"
+output_count = 1
+[resource]
+script = ExtResource("def")
+id = "inn.ration"
+actor_id = "river.innkeeper"
+recipe = SubResource("baking")
+work_hours = 1.0

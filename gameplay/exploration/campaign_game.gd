@@ -187,6 +187,7 @@ func _bootstrap() -> void:
 	presentation.catalog=presentation_catalog
 	add_child(presentation)
 	presentation.configure(player,session.facts,session.actor_for_id,WorldTime.instance.get_hour)
+	_bind_campaign_feedback()
 	var rescued:=retreat.resume_pending_rescue()
 	_change_region(start.region, start.position)
 	ready_for_play = true
@@ -408,7 +409,15 @@ func _on_player_died() -> void:
 	_save_progress()
 	ui.show_panel("远征中断", "返回营地后恢复半数生命和法力，并保留最低饱食饮水。到篝火主动休整或吃粗食，库存不会免费补满。已学知识、已清理区域和发现记录保留。"+("\n\n救援推进%.1f小时；野外败退的非空旅行背包留在原地，口袋与穿戴保留。M查看位置，亲自F回收。已放下的背包不会被移走或复制。"%rules.expedition.rescue_hours if rules.expedition and session.expedition.pending_rescue else ""), [{"title": "返回营地", "callback": retreat.rescue}], true)
 
+## A saved rescue may finish a production order before the first region is mounted.
+func _bind_campaign_feedback() -> void:
+	pass
+
 func reload_progress() -> void:
+	if _switching or not ready_for_play: return
+	if player.health_component.is_dead and session.expedition.pending_rescue:
+		retreat.rescue()
+		return
 	var data := SaveManager.instance.read_extension(save_slot, save_section)
 	if not SaveManager.instance.last_read.usable():
 		ui.notify("没有可读取的有效存档，当前旅程与原存档已保留。")

@@ -115,7 +115,7 @@ func _cloth_order(profile: NpcProfile,working: bool) -> Dictionary:
   message="萨芙制布缺"+"、".join(needs)+("，带去整修铺核价" if visit else "")
  elif state.reason=="capacity":message="萨芙库位不足，先腾出店内空间"
  elif state.scheduled and not state.blocked:
-  message="店内制布还需%d游戏分钟，完工后另购"%ceili(state.remaining*60/production.seconds_per_hour)
+  message="店内制布还需%d游戏分钟，完工后另购"%state.remaining_minutes
  else:
   visit=true
   message="找萨芙安排制布，成品另购" if not state.scheduled else "找萨芙核对停工的制布订单"
@@ -173,7 +173,7 @@ func rows() -> Array[Dictionary]:
   {"id":"handbook","title":"了解这趟远征","done":progress.claims.has("river.handbook"),"detail":"手册记录北路、手工压印和返程。未觉醒也可完成；首次调查会学到真实配方。","goal":fact_goal("river.handbook","读行路手册")},
   {"id":"pack","title":"领取一次性离镇补给","done":progress.claims.has("river.pack"),"detail":"回收短刀、口粮与水只领一次，返镇不会补满。","goal":fact_goal("river.pack","领取离镇口粮旧械包")},
   _weapon_row(weapon),
-  {"id":"provisions","title":"检查口袋补给","done":pocket.x>0 and pocket.y>0,"detail":"可用餐食%d份、清水%d份。口袋中有餐食%d份、清水%d份。N把补给放入口袋，在安全处站定使用。放下的背包和归属有争议的物品不计入。"%[carried.x,carried.y,pocket.x,pocket.y],"action":"supplies"},
+  {"id":"provisions","title":"检查口袋补给","done":pocket.x>0 and pocket.y>0,"detail":"可用餐食%d份、清水%d份。口袋中有餐食%d份、清水%d份。N把补给放入口袋，在安全处站定使用。放下的背包和归属有争议的物品不计入。镇中水井能装水或就地喝水。谷粮可在镇中炉灶烤成饼，也可去灰苇客栈问苇娘有没有现货。"%[carried.x,carried.y,pocket.x,pocket.y],"action":"supplies"},
   {"id":"cloth","title":"留出手工检修材料","done":progress.claims.has(PRESS) or cloth>0,"detail":"压印台已修复。" if progress.claims.has(PRESS) else "手工检修要留 1 份布，可用 %d 份。%s"%[cloth,cloth_source.get("title","")],"goal":cloth_source},
   _training_row(weapon),
   {"id":"expedition","title":"北路调查与手工修复","done":complete,"detail":"从西侧读猎营记录，在安全空地整备再接敌。档案窖可随时撤回，借书架分开应对；受伤先撤退补给，不必连续打完所有敌人。东侧压印台用布料1检修，再取名册。","goal":game.guidance.next_step(quest_data) if quest_data else {}},

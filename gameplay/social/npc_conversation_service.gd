@@ -121,7 +121,7 @@ func supply_summary(id: String,entry: NpcTopic) -> String:
 		missing.append("%s ×%d"%[items[key].display_name,state.missing[key]])
 	var phase:="尚未排产"
 	if state.scheduled:
-		phase="等待复工" if state.blocked else "还需%d游戏分钟"%ceili(state.remaining*60/session.production.seconds_per_hour)
+		phase="等待复工" if state.blocked else "还需%d游戏分钟"%state.remaining_minutes
 	if not missing.is_empty():phase=("等料" if state.scheduled else phase)+"，店缺"+"、".join(missing)
 	elif state.reason=="capacity":phase="店内库位不足"
 	elif not state.scheduled:phase+="，原料已齐"

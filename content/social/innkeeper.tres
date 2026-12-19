@@ -9,7 +9,7 @@
 script = ExtResource("topic")
 id = "about"
 title = "这里能做什么？"
-response = "西间留有客床和旅人寄存箱，炉灶在大厅东侧。休息要消耗你带来的烤饼和清水，按实际小时推进；寄存的东西不会凭空变多，药效和涂层也照常计时。公用补给柜里的少量原料可以取用，用完不补。门灯是给晚归者留的，敬灯下的神，也愿邻人平安；不会因为你信或不信就多扣一份饭钱。"
+response = "西间有客床和旅人寄存箱。歇脚要自备烤饼和清水，短休一小时也可以带碗苦叶炖汤，醒来再喝。药效和涂层照常计时。\n\n大厅东侧的灶随你用。想歇着等饼，就叫我开炉。用店里一份谷粮，一小时烤一张，出炉后到柜台买。公用补给柜里的原料可以取，用完不补。\n\n门灯是给晚归者留的，敬灯下的神，也愿邻人平安。你信不信，我都不多扣一份饭钱。"
 [sub_resource type="Resource" id="trade"]
 script = ExtResource("topic")
 id = "trade"
@@ -18,6 +18,14 @@ response = "这些是我实际留在店里的吃喝，钱袋和库存都有限�
 kind = 1
 category = "服务"
 service = "trade"
+[sub_resource type="Resource" id="production"]
+script = ExtResource("topic")
+id = "production"
+title = "安排客栈烤饼"
+response = "每炉用店里一份谷粮，烤一小时。饼上了架，记得来柜台买。"
+kind = 1
+category = "服务"
+service = "production"
 [sub_resource type="Resource" id="workshop"]
 script = ExtResource("nav")
 target_region = "river_workshop"
@@ -34,7 +42,8 @@ navigation_hints = [SubResource("workshop"), SubResource("records")]
 script = ExtResource("topic")
 id = "grain_errand"
 title = "委托：给晚归者留一份谷物"
-response = "灶边还缺1份谷物，交给我可得2河谷币，从我的钱袋里付。这批只收一次；谷物也能给你自己做饭，留不留由你决定。艾妲收药草的6币加这2币，正好够训练师的一门破势斩课；也可以把钱留作补给。"
+response = "我想给晚归的人多留一份谷粮，给你2河谷币。这份差事只收一回。谷粮交给我就入了店里的粮袋。要我烤饼，得另叫我开炉，烤好的饼在柜台卖。你也可以留着粮，自己去东边的灶上烙。\n\n艾妲收药草的6币加这2币，正好够训练师的一门破势斩课。"
+supply_order_id = "inn.ration"
 kind = 2
 category = "人情委托"
 requested_items = {"grain":1}
@@ -147,4 +156,4 @@ work_position = Vector2(160, -80)
 rest_position = Vector2(440, 30)
 greeting = "进来歇歇脚。想买些吃喝，还是问问客床和寄存箱？"
 familiar_greeting = "又回来了。你的寄存物还在原处，先看看要补些什么。"
-topics = [SubResource("late_cart"), SubResource("road_food"), SubResource("road_evidence"), SubResource("road_death"), SubResource("road_conflict"), SubResource("road_unknown"), SubResource("about"), SubResource("trade"), SubResource("directions"), SubResource("grain_errand"), SubResource("pump_lead"), SubResource("pump_debate"), SubResource("pump_restore"), SubResource("pump_contain")]
+topics = [SubResource("late_cart"), SubResource("road_food"), SubResource("road_evidence"), SubResource("road_death"), SubResource("road_conflict"), SubResource("road_unknown"), SubResource("about"), SubResource("trade"), SubResource("production"), SubResource("directions"), SubResource("grain_errand"), SubResource("pump_lead"), SubResource("pump_debate"), SubResource("pump_restore"), SubResource("pump_contain")]

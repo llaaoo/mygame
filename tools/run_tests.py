@@ -53,6 +53,7 @@ INTEGRATION = [
     "field_outpost",
     "expedition_feedback",
     "survival_needs",
+    "survival_exertion", "waterside_input", "survival_fieldcraft", "inn_baking_input",
     "survival_world",
     "survival_rest",
     "alchemy_repair",
