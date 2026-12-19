@@ -57,6 +57,12 @@ func can_pay(costs: Dictionary) -> bool:
 			return false
 	return true
 
+func pay_provision(id: String,uid: String) -> bool:
+	if not inventory_store: return uid.is_empty() and pay({id:1},true)
+	if not inventory_store.pay_pocket_unit(actor_id,id,uid): return false
+	_notify_changed()
+	return true
+
 func pay(costs: Dictionary, pocket_only := false) -> bool:
 	if inventory_store:
 		var paid:=inventory_store.pay(actor_id,costs,pocket_only)

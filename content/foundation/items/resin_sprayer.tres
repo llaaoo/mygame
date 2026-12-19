@@ -5,7 +5,7 @@
 script = ExtResource("1")
 id = "resin_sprayer"
 display_name = "树脂喷剂"
-description = "每瓶3剂；按住喷洒技能持续喷射，余量跟随此瓶保存。"
+description = "新瓶3剂。按住快捷键向前方扇面喷油，松开停喷。起喷后每0.5秒再用1剂，余量随瓶保存。油面只留2秒，先涂好火焰抹布再近身喷洒。"
 use_profile = ExtResource("use")
 weight = 0.3
 stackable = false

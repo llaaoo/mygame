@@ -225,7 +225,7 @@ func use_inventory_item(uid: String) -> void:
 					return
 			ui.notify("这瓶喷剂不在可用口袋中。")
 		elif not player.actor_context.item_actions.begin(uid,definition.use_profile.kind==ItemUseDefinition.Kind.THROWABLE,player.get_mouse_direction()): ui.notify(player.actor_context.item_actions.last_reason)
-	elif SurvivalCatalog.FOODS.has(definition.id): survival.begin_eating(definition.id)
+	elif SurvivalCatalog.FOODS.has(definition.id): survival.begin_eating(definition.id,uid)
 
 func get_active_region() -> Node2D:
 	return region_root

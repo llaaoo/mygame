@@ -382,8 +382,10 @@ func _place_hint() -> void:
 	_hint_panel.global_position = Vector2(get_viewport_rect().size.x*.5-width*.5,global_position.y-_hint_panel.size.y-12)
 
 func _show_item_hint(actor: Player, source: String) -> void:
-	var view:=QuickslotView.item_state(actor,_skill_manager.shortcuts.binding(source))
-	_combination_hint.text=InputBindings.label(InputBindings.action_for_source(source))+" · "+view.title+" · 余量%d · 指定实物"%view.count+("\n"+view.detail if not view.ready else "")
+	var binding:=_skill_manager.shortcuts.binding(source)
+	var view:=QuickslotView.item_state(actor,binding)
+	var scope:="同类口袋物品" if str(binding.get("uid","")).is_empty() else "指定实物"
+	_combination_hint.text=InputBindings.label(InputBindings.action_for_source(source))+" · "+view.title+" · 余量%d · %s"%[view.count,scope]+("\n"+view.detail if not view.ready else "")
 	_combination_hint.show(); _preparation_bar.hide()
 	_hint_panel.visible=not actor.ui_blocked and not actor.material_wheel.visible
 	_place_hint()

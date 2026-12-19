@@ -26,6 +26,15 @@ func run() -> void:
 	var plan:=manager.combinations.preview(action,actor,false,plain)
 	check(plan.ready and not plan.requires_magic and plan.cost==0 and plan.cost_label().contains("1剂"),"Ordinary preview incorrectly requires awakening or MP")
 	check(plan.status_conditions.is_empty() and plan.infusions.is_empty() and plan.field==null,"Ordinary preview consumed magical preparation")
+	check(manager.combinations.supplies.select_payload(action,"water",manager,uid),"Could not select the ordinary bottle")
+	game.workshop.show_payloads(action)
+	await frames()
+	var lines: Array[String]=[]
+	for label in game.ui.modal.find_children("*","Label",true,false):
+		if label.is_visible_in_tree(): lines.append(label.text)
+	var preview_text:="\n".join(lines)
+	check("不消耗魔力" in preview_text and "起喷用所选瓶 1 剂" in preview_text and "2 MP" not in preview_text,"Source picker contradicted the ordinary spray plan")
+	await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
 	var options:=QuickslotMaterials.usable_options(actor,"quick_e")
 	check(options.any(func(row):return row.choice==plain and not row.requires_magic and row.cost==0),"Combat selector omitted legal zero-mana ordinary spray")
 	check(not options.any(func(row):return row.choice.get("modifier","")=="venom_extract"),"Combat selector exposed unawakened magical reinforcement")

@@ -8,19 +8,24 @@ static func item_state(actor: Node2D,binding: Dictionary) -> Dictionary:
 	if not definition or not "actor_context" in actor or not actor.actor_context: return result
 	var context: ActorContext=actor.actor_context
 	var uid:=str(binding.get("uid",""))
+	var food:=ProvisionCatalog.default_catalog().definition(id)!=null
 	if not uid.is_empty():
 		var item:=context.items.item(uid)
 		if not item or item.definition_id!=id or context.items.locate(uid) not in context.items.actor_containers(context.id)+[context.id+".gear"]:
 			result.detail="绑定的实物已不在可访问库存；不会替换另一件。"; return result
+		if food and context.items.clean_pocket_uid(context.id,id,uid).is_empty():
+			result.detail="绑定的食水须在口袋中且归属无争议。不会换用另一叠。"; return result
 		result.count=int(item.properties.get("doses",0)) if definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY else item.quantity
 		result.ready=(context.items.locate(uid)==context.id+".pocket" or definition is EquipmentData) and result.count>0
 		result.detail=context.items.state_text(uid)+(" · 已装备" if uid in context.items.equipped(context.id).values() else "")
 	else:
-		result.count=context.items.count(context.id,id,false,true)
+		result.count=context.items.clean_count(context.id,id,true) if food else context.items.count(context.id,id,false,true)
 		result.ready=result.count>0
 	if not result.ready: result.detail+="\n口袋中没有可用物品；先整理或重新绑定。"
 	if definition is EquipmentData: result.detail+="\n快捷装备同一件实物，仍遵循当前换装限制。"
-	elif SurvivalCatalog.FOODS.has(id): result.detail+="\n"+SurvivalCatalog.CONSUMPTION_HINT
+	elif food:
+		if uid.is_empty(): result.detail+="\n仅计算口袋中归属无争议的同类食水。"
+		result.detail+="\n"+SurvivalCatalog.CONSUMPTION_HINT
 	elif definition.use_profile:
 		match definition.use_profile.kind:
 			ItemUseDefinition.Kind.SPRAY: result.detail+="\n按住喷洒、松开停止；逐剂消耗这瓶喷剂，不消耗魔力，空瓶停止；法术强化另需觉醒。"

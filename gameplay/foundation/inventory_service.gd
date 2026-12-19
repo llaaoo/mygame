@@ -322,6 +322,29 @@ func clean_count(actor: String,key: String,pocket_only := false) -> int:
 		for entry: ItemInstance in _containers.get(id,{}).get("items",[]):
 			if entry.definition_id==key and not entry.properties.has("stolen_from"):total+=entry.quantity
 	return total
+## Resolve a request by type once. An explicit stack must never fall back to another.
+func clean_pocket_uid(actor: String,key: String,requested_uid := "") -> String:
+	var pocket:=actor+".pocket"
+	if not requested_uid.is_empty():
+		var entry:=_instance(requested_uid)
+		if not entry or locate(requested_uid)!=pocket or entry.definition_id!=key or entry.quantity<=0 or entry.properties.has("stolen_from"): return ""
+		return requested_uid
+	for entry: ItemInstance in _containers.get(pocket,{}).get("items",[]):
+		if entry.definition_id==key and entry.quantity>0 and not entry.properties.has("stolen_from"): return entry.uid
+	return ""
+
+func pay_pocket_unit(actor: String,key: String,uid: String) -> bool:
+	if uid.is_empty() or clean_pocket_uid(actor,key,uid).is_empty(): return false
+	_deduct_quantity(actor+".pocket",_instance(uid),1)
+	return true
+
+func _deduct_quantity(id: String,entry: ItemInstance,amount: int) -> void:
+	entry.quantity-=amount
+	if entry.quantity==0:
+		_containers[id].items.erase(entry)
+		_unindex(entry)
+	_touch(id)
+
 func can_pay(actor: String,costs: Dictionary,pocket_only := false) -> bool:
 	for key in costs:
 		if int(costs[key])<0 or clean_count(actor,key,pocket_only)<int(costs[key]): return false
@@ -335,12 +358,8 @@ func pay(actor: String,costs: Dictionary,pocket_only := false) -> bool:
 			for entry: ItemInstance in _containers[id].items.duplicate():
 				if entry.definition_id!=key or entry.properties.has("stolen_from"): continue
 				var amount:=mini(remaining,entry.quantity)
-				entry.quantity-=amount
+				_deduct_quantity(id,entry,amount)
 				remaining-=amount
-				if entry.quantity==0:
-					_containers[id].items.erase(entry)
-					_unindex(entry)
-				_touch(id)
 				if remaining==0: break
 			if remaining==0: break
 	end_batch()

@@ -9,6 +9,7 @@ extends Node
 ##   PROPAGATION_DECAY = 0.5
 
 const MAX_PROPAGATION_DEPTH := 4
+const SOURCE_PREFIX := "propagation_from_"
 const MAX_JOBS_PER_TICK := 8
 const MAX_QUEUE_SIZE := 64
 const PROPAGATION_DECAY := 0.5
@@ -68,7 +69,7 @@ func _execute_job(job: PropagationJob) -> void:
 
 	# 优先用 SurfaceManager 的 ReactionRule 表
 	if _surface_manager:
-		var changed := _surface_manager.apply_tags(job.target_cell, job.tags, "propagation_from_%s" % job.source_cell)
+		var changed := _surface_manager.apply_tags(job.target_cell, job.tags, SOURCE_PREFIX + str(job.source_cell))
 
 		# 标记为 spread_to_neighbors 的反应继续传播
 		if changed and job.depth < MAX_PROPAGATION_DEPTH:
@@ -84,7 +85,7 @@ func _execute_job(job: PropagationJob) -> void:
 	var current_state: String = surf.get("state", "dry")
 
 	if current_state == "oiled" and "fire" in job.tags:
-		_surface_scheduler.set_surface(job.target_cell, "burning", 8.0, "propagation_from_%s" % job.source_cell)
+		_surface_scheduler.set_surface(job.target_cell, "burning", 8.0, SOURCE_PREFIX + str(job.source_cell))
 		_spread_neighbors(job, null)
 
 

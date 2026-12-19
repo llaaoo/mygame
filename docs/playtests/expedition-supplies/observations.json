@@ -1,0 +1,579 @@
+{
+  "godot": "4.6.2",
+  "starting_revision": "3a35df0249c5ba4ae85eb18660b35753d9552c36",
+  "graphical_runs": {
+    "first": [
+      {
+        "step": 38,
+        "seconds": 204.35,
+        "campaign_clock": 204.47,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 100,
+        "mp": 0,
+        "tracked": "",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.114"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.116"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ]
+      },
+      {
+        "step": 41,
+        "seconds": 211.69,
+        "campaign_clock": 211.8,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 110,
+        "mp": 0,
+        "tracked": "",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ]
+      },
+      {
+        "step": 109,
+        "seconds": 324.43,
+        "campaign_clock": 324.54,
+        "normal_ai": true,
+        "region": "river_archive",
+        "hp": 15,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ],
+        "pack": []
+      },
+      {
+        "step": 111,
+        "seconds": 332.52,
+        "campaign_clock": 332.65,
+        "normal_ai": true,
+        "region": "river_archive",
+        "hp": 22,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ],
+        "pack": []
+      },
+      {
+        "step": 139,
+        "seconds": 379.87,
+        "campaign_clock": 379.99,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 79,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ],
+        "pack": []
+      }
+    ],
+    "second": [
+      {
+        "step": 1,
+        "seconds": 5.04,
+        "campaign_clock": 384.99,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 79,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 4,
+            "uid": "item.119"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          }
+        ],
+        "pack": []
+      },
+      {
+        "step": 49,
+        "seconds": 97.98,
+        "campaign_clock": 477.94,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 100,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          },
+          {
+            "definition": "ration",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.122"
+          },
+          {
+            "definition": "resin_sprayer",
+            "properties": {
+              "doses": 3
+            },
+            "quantity": 1,
+            "uid": "item.140"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "fire_rag",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.139"
+          }
+        ]
+      },
+      {
+        "step": 86,
+        "seconds": 157.55,
+        "campaign_clock": 537.5,
+        "normal_ai": true,
+        "region": "river_archive",
+        "hp": 110,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "fire_rag",
+            "properties": {},
+            "quantity": 1,
+            "uid": "item.139"
+          },
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          },
+          {
+            "definition": "resin_sprayer",
+            "properties": {
+              "doses": 3
+            },
+            "quantity": 1,
+            "uid": "item.140"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "storm_dust",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.113"
+          }
+        ]
+      },
+      {
+        "step": 168,
+        "seconds": 201.39,
+        "campaign_clock": 581.36,
+        "normal_ai": true,
+        "region": "river_archive",
+        "hp": 17,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "storm_dust",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.113"
+          }
+        ]
+      },
+      {
+        "step": 180,
+        "seconds": 226.28,
+        "campaign_clock": 726.24,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 52,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "storm_dust",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.113"
+          }
+        ]
+      }
+    ],
+    "reloaded": [
+      {
+        "step": 1,
+        "seconds": 5.24,
+        "campaign_clock": 731.44,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 52,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "storm_dust",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.113"
+          }
+        ]
+      },
+      {
+        "step": 11,
+        "seconds": 29.73,
+        "campaign_clock": 755.93,
+        "normal_ai": true,
+        "region": "camp",
+        "hp": 66,
+        "mp": 0,
+        "tracked": "river.first_expedition",
+        "pocket": [
+          {
+            "definition": "cloth",
+            "properties": {},
+            "quantity": 2,
+            "uid": "item.114"
+          },
+          {
+            "definition": "clean_water",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.119"
+          }
+        ],
+        "pack": [
+          {
+            "definition": "storm_dust",
+            "properties": {},
+            "quantity": 3,
+            "uid": "item.113"
+          }
+        ]
+      }
+    ]
+  },
+  "trials": {
+    "baseline": {
+      "checkpoint_matches": {
+        "items": true,
+        "pack": true,
+        "materials": true,
+        "gear": true,
+        "tracked_id": true,
+        "claims": true,
+        "visited": true,
+        "shortcuts": true
+      },
+      "target": "river.enemy.river_archive.river_archive.1",
+      "seconds": 6.483,
+      "killed": true,
+      "normal_ai": true,
+      "start_hp": 110,
+      "hp_at_kill": 81,
+      "hp_5s_later": 81,
+      "mp_after": 0,
+      "damage": [
+        {
+          "sec": 4.483,
+          "loss": 13
+        },
+        {
+          "sec": 6.333,
+          "loss": 16
+        }
+      ],
+      "remaining_items": [
+        {
+          "definition": "fire_rag",
+          "properties": {},
+          "quantity": 1,
+          "uid": "item.139"
+        },
+        {
+          "definition": "resin_sprayer",
+          "properties": {
+            "doses": 3
+          },
+          "quantity": 1,
+          "uid": "item.140"
+        }
+      ],
+      "reactions": [],
+      "notice_on_kill": "",
+      "notice_5s_later": ""
+    },
+    "tinder": {
+      "checkpoint_matches": {
+        "items": true,
+        "pack": true,
+        "materials": true,
+        "gear": true,
+        "tracked_id": true,
+        "claims": true,
+        "visited": true,
+        "shortcuts": true
+      },
+      "target": "river.enemy.river_archive.river_archive.1",
+      "seconds": 8.191,
+      "killed": true,
+      "normal_ai": true,
+      "start_hp": 110,
+      "hp_at_kill": 92,
+      "hp_5s_later": 77,
+      "mp_after": 0,
+      "damage": [
+        {
+          "sec": 6.908,
+          "loss": 13
+        },
+        {
+          "sec": 8.075,
+          "loss": 5
+        },
+        {
+          "sec": 9.075,
+          "loss": 5
+        },
+        {
+          "sec": 10.075,
+          "loss": 5
+        },
+        {
+          "sec": 11.074,
+          "loss": 5
+        }
+      ],
+      "remaining_items": [
+        {
+          "definition": "resin_sprayer",
+          "properties": {
+            "doses": 2
+          },
+          "quantity": 1,
+          "uid": "item.140"
+        }
+      ],
+      "reactions": [
+        {
+          "sec": 6.758,
+          "rule": "oil_fire",
+          "source": "元素近战"
+        },
+        {
+          "sec": 6.775,
+          "rule": "dry_fire",
+          "source": "propagation_from_(-2, 1)"
+        },
+        {
+          "sec": 6.775,
+          "rule": "dry_fire",
+          "source": "propagation_from_(-2, 1)"
+        },
+        {
+          "sec": 6.775,
+          "rule": "dry_fire",
+          "source": "propagation_from_(-2, 1)"
+        },
+        {
+          "sec": 6.775,
+          "rule": "dry_fire",
+          "source": "propagation_from_(-2, 1)"
+        }
+      ],
+      "notice_on_kill": "已验证：油地＋火→燃烧地面（8秒） · J日志查看元素关系",
+      "notice_5s_later": "蔓延 · 已验证：干地＋火→燃烧地面（5秒） · J日志查看元素关系"
+    }
+  },
+  "first_return": {
+    "items": true,
+    "pack": true,
+    "materials": true,
+    "gear": true,
+    "tracked_id": true,
+    "claims": true,
+    "visited": true,
+    "shortcuts": true
+  },
+  "after_rescue": {
+    "items": true,
+    "pack": true,
+    "materials": true,
+    "gear": true,
+    "tracked_id": true,
+    "claims": true,
+    "visited": true,
+    "shortcuts": true
+  },
+  "checkpoint_sha256": "1d19462f8da169763bad0483fbf5e93bfc8736d136c19700f71fe877c9e428d4"
+}
