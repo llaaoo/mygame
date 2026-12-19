@@ -77,7 +77,34 @@ func run() -> void:
  var saved:=game.session.conversations.snapshot()
  await fixture.close(); fixture=Fixture.new(self); game=await fixture.boot(true)
  check(game.session.conversations.snapshot()==saved and game.progress.tracked_quest==tracked and game.session.inventory.count(Residents.TRAINER,"coin")==8 and game.session.inventory.count(Residents.MERCHANT,"coin")==32,"Real save/re-entry lost independently owned service results or personal objective history")
- await fixture.close(); extension.release()
+ extension.release()
+ # Controlled knowledge, stock, death and positions. Track and hand over using actual input.
+ GameRuntime.instance.set_process(true)
+ for foe in game.active_enemies: foe.process_mode=Node.PROCESS_MODE_INHERIT
+ var provider:=game.session.actor_for_id(TownServices.MERCHANT) as ServiceNPC
+ check(game.session.fieldcraft.learn("player","skinning") and game.session.fieldcraft.learn("player","gland_work"),"Estate fixture lacked prerequisite fieldcraft")
+ store=game.session.inventory
+ store.receive("player","gland_sample",1)
+ game.player.position=provider.position+Vector2(-35,0); await frames(8)
+ await key(KEY_F,true); await key(KEY_F,false); await click("差事：毒腺液供给"); await click("接受委托")
+ check(game.session.conversations.favor_state(TownServices.MERCHANT,"glands")=="accepted","Actual conversation failed to accept the contract before death")
+ await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
+ provider.take_damage(10000); await frames(8)
+ var estate_id:="npc.favor.river.merchant/glands"
+ aida=game.session.actor_for_id("river.aida") as ServiceNPC
+ await key(KEY_J,true); await key(KEY_J,false)
+ await click("差事：毒腺液供给"); await click("追踪这个人情")
+ check(game.progress.tracked_quest==estate_id and game.guidance.tracked().position==aida.position,"J did not point to the surviving successor")
+ await capture("estate-delegate-small")
+ await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
+ game.player.position=aida.position+Vector2(0,35); await frames(8)
+ var money:=store.count("player","coin")
+ await key(KEY_F,true); await key(KEY_F,false); await click("处理私产纠纷与遗产委托"); await click("代办遗产委托：差事：毒腺液供给")
+ check(store.count("player","coin")==money+8 and store.count("player","gland_sample")==0,"Estate UI did not exchange real items")
+ await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false); await key(KEY_F5,true); await key(KEY_F5,false)
+ await fixture.close(); fixture=Fixture.new(self); game=await fixture.boot(true)
+ check(game.session.inventory.count("player","coin")==money+8 and game.progress.tracked_quest==estate_id and game.session.conversations.favor_state(TownServices.MERCHANT,"glands")=="waiting","Reload lost estate tracking, payment or cooldown")
+ await fixture.close()
  intervals.sort()
  if not intervals.is_empty(): print("COHERENCE_FRAME_SAMPLE "+JSON.stringify({"platform":DisplayServer.get_name(),"frames":intervals.size(),"interval_p50_ms":intervals[int(intervals.size()*.5)],"interval_p95_ms":intervals[mini(intervals.size()-1,int(intervals.size()*.95))],"maximum_interval_ms":intervals[-1],"peak_nodes":peak_nodes,"peak_process_ms":peak_process_ms,"scope":"software/cloud input fixture, not target-device or two-hour performance"}))
  if failures.is_empty(): print("PASS coherence input: real P effective recovery and stable focus under XP, two independent service owners/purses, typed leads, shared J tracking, actual delivery and save/re-entry; controlled authored content/needs/stock/position with normal world/AI")

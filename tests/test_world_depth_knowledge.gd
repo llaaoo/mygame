@@ -5,6 +5,15 @@ func _init() -> void:call_deferred("run")
 func check(ok: bool,message: String) -> void:
 	if not ok:failures.append(message);push_error(message)
 func run() -> void:
+	var relations:=RelationService.new()
+	relations.facts=GameplayFacts.new()
+	var values: Array[int]=[]
+	var read_both:=func(_fact: Dictionary):
+		values.append(relations.disposition("a","player")+relations.disposition("b","player"))
+	relations.facts.committed.connect(read_both)
+	relations.adjust_dispositions("player",{"a":10,"b":5})
+	relations.facts.committed.disconnect(read_both)
+	check(values==[15,15],"First disposition observer saw an incomplete set of relationships")
 	var fixture:=Fixture.new(self);var game:=await fixture.boot(true,true)
 	var session:=game.session;var store:=session.inventory;var context:=game.player.actor_context;var query:=context.learning_query
 	check(not query.knows("skinning",WorldCondition.Knowledge.FIELDCRAFT),"Unlearned professional knowledge passed")
@@ -53,13 +62,25 @@ func run() -> void:
 	var points:=game.player.stats_component.attribute_points
 	var reputation:=session.relations.disposition(TownServices.MERCHANT,"player")
 	var route:=quest.approaches.filter(func(entry):return entry.relation_changes.has(TownServices.MERCHANT))[0] as ExplorationQuestApproachData
+	game.progress.tracked_quest=quest.id
+	var notices: Array[String]=[]
+	var watch:=func(fact: Dictionary):
+		if fact.kind not in ["disposition_changed","quest_reported"]:return
+		notices.append(fact.kind)
+		check(game.player.stats_component.attribute_points==points+1 and session.relations.disposition(TownServices.MERCHANT,"player")==reputation+10,"Report observer saw incomplete rewards at "+fact.kind)
+		check(game.progress.tracked_quest.is_empty() and game.progress.choices.get("quest."+quest.id)==route.id and game.progress.claims.has("quest."+quest.id),"Report observer saw stale tracking or choice")
+		if notices.size()<=2:check(not game.progress_service.claim_quest(quest,route.id),"Reentrant report paid twice")
+	session.facts.committed.connect(watch)
 	check(game.progress_service.claim_quest(quest,route.id) and not game.progress_service.claim_quest(quest) and not game.progress_service.claim_quest(quest,route.id) and game.player.stats_component.attribute_points==points+1 and session.relations.disposition(TownServices.MERCHANT,"player")==reputation+10,"Alternative report did not award actual relationship/points exactly once")
+	session.facts.committed.disconnect(watch)
+	check(notices==["disposition_changed","quest_reported"],"Refused or reentrant report emitted extra facts")
 	var charter:=CharterCatalog.default_catalog().definition("hunters")
 	var team: String=session.relations.memberships.player
 	check(charter.enroll(context) and context.martial.learned.has("hunter_pin") and not charter.enroll(context) and not CharterCatalog.default_catalog().definition("wardens").enroll(context),"Affiliation prerequisites/exclusive knowledge failed")
 	check(session.relations.memberships.player==team and session.relations.affiliation("player")=="hunters","Social identity changed combat faction or failed condition")
 	game.player.position=Vector2(-3500,2100);game._save_progress();await fixture.close()
 	fixture=Fixture.new(self);game=await fixture.boot(true,true);session=game.session
+	check(game.progress.choices.get("quest."+quest.id)==route.id and game.player.stats_component.attribute_points==points+1 and session.relations.disposition(TownServices.MERCHANT,"player")==reputation+10,"Cold save lost report rewards or choice")
 	check(session.relations.affiliation("player")=="hunters" and session.fieldcraft.harvest_count("player","skinning")==2 and game.player.actor_context.martial.learned.has("hunter_pin"),"Cold save lost identity, practice or unlocked art")
 	before=float(session.proficiency.get("survival",0));session.facts.publish("corpse_harvested","player",{"raw_uid":receipts[0],"skill":"skinning","family":receipts[0]})
 	check(float(session.proficiency.get("survival",0))==before,"Cold reload renewed a completed practice receipt")

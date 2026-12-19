@@ -105,28 +105,50 @@ func record_text(record: Dictionary) -> String:
 			if str(record.id)=="npc.topic."+profile.actor_id+"."+entry.id and seen(profile.actor_id,entry.id): return response_for(profile.actor_id,entry)+"\n交谈线索；地图仍只记录亲自踏足的地点。"
 	return ""
 func favor_reason(id: String,entry: NpcTopic) -> String:
+	if session.actor_records.get(id,{}).get("dead",false):return "委托人已死亡，无法亲自收货。"
+	return _delivery_reason(id,entry,catalog.profile(id),_missing_goods(entry))
+
+func _missing_goods(entry: NpcTopic) -> Dictionary:
+	var missing: Dictionary={}
+	for key in entry.requested_items:
+		var amount:=int(entry.requested_items[key])-session.inventory.clean_count("player",key)
+		if amount>0:missing[key]=amount
+	return missing
+
+## Readiness away from the counter. Actual handover also requires a live,
+## nearby speaker, a valid topic and a successful exchange at commit time.
+func _delivery_reason(id: String,entry: NpcTopic,receiver: NpcProfile,missing: Dictionary) -> String:
+	if not receiver or session.actor_records.get(receiver.actor_id,{}).get("dead",false):
+		return "委托人已死亡，没有可代办的接收人。"
 	var property_reason:=session.law.service_reason(id)
 	if not property_reason.is_empty():return property_reason
-	if favor_state(id,entry.id)=="completed": return "已经交付，不会重复领取报酬。"
-	if favor_state(id,entry.id)=="waiting":return "下一批还需%.1f游戏小时"%((float(_cycles[id+"/"+entry.id].ready_at)-session.inventory.clock_seconds)/session.production.seconds_per_hour)
-	if favor_state(id,entry.id)!="accepted": return "先明确接受委托。"
-	if session.actor_records.get(id,{}).get("dead",false): return "委托人已死亡，无法继续交付。"
+	var state:=favor_state(id,entry.id)
+	if state=="completed":return "已经交付，不会重复领取报酬。"
+	if state=="waiting":return "下一批还需%.1f游戏小时"%((float(_cycles[id+"/"+entry.id].ready_at)-session.inventory.clock_seconds)/session.production.seconds_per_hour)
+	if state!="accepted":return "先明确接受委托。"
 	var refused:=topic_reason(id,entry)
 	if not refused.is_empty(): return refused
-	if session.relations.attitude(id,"player")=="hostile": return "委托人与你敌对，暂时无法交付。"
-	var npc:=session.actor_for_id(id) as ServiceNPC
-	var profile:=catalog.profile(id)
-	var routine:=profile.daily_schedule().get_entry_for_hour(float(session.hour_query.call())) if session.hour_query.is_valid() else null
-	if npc and not npc.on_duty() or not npc and routine and routine.target_marker!="work": return "委托人未当值，准备好物资后在当值时返回。"
-	if not session.inventory.can_pay("player",entry.requested_items): return "随身交付物不足，放下的背包不算在内。"
-	if not session.inventory.can_pay(id,entry.payment): return "对方实有报酬不足，不能凭空付款。"
+	if session.relations.attitude(receiver.actor_id,"player")=="hostile":return "对方与你敌对，暂时无法交付。"
+	var npc:=session.actor_for_id(receiver.actor_id) as ServiceNPC
+	var routine:=receiver.daily_schedule().get_entry_for_hour(float(session.hour_query.call())) if session.hour_query.is_valid() else null
+	if npc and not npc.on_duty():return npc.off_duty_reason()
+	if not npc and routine and routine.target_marker!="work":return "当前未当值，请在当值时返回。"
+	if not session.inventory.can_pay(id,entry.payment):
+		return "原委托人的遗产不足，代办人无法垫付。" if receiver.actor_id!=id else "对方实有报酬不足，不能凭空付款。"
+	if not missing.is_empty():return "可交付物资不足。归属有争议的物品和放下的背包不计入。"
 	return ""
 func favor_details(tracked_id: String) -> Dictionary:
 	if not tracked_id.begins_with("npc.favor."): return {}
 	var key:=tracked_id.trim_prefix("npc.favor.")
 	if not _favors.has(key): return {}
 	var parts:=key.split("/"); var profile:=catalog.profile(parts[0]); var entry:=profile.topic(parts[1])
-	return {"profile":profile,"topic":entry,"state":favor_state(profile.actor_id,entry.id),"dead":bool(session.actor_records.get(profile.actor_id,{}).get("dead",false)),"reason":favor_reason(profile.actor_id,entry)}
+	var dead:=bool(session.actor_records.get(profile.actor_id,{}).get("dead",false))
+	var receiver:=catalog.profile(entry.successor_actor_id) if dead else profile
+	var terminal:=not receiver or bool(session.actor_records.get(receiver.actor_id,{}).get("dead",false))
+	var missing:=_missing_goods(entry)
+	return {"profile":profile,"topic":entry,"state":favor_state(profile.actor_id,entry.id),"dead":dead,
+		"receiver":receiver,"terminal":terminal,"missing":missing,
+		"reason":_delivery_reason(profile.actor_id,entry,receiver,missing)}
 func _favor(token: int,id: String,entry: NpcTopic,operation: String) -> Dictionary:
 	var refused:=handle_reason(token,true)
 	if not refused.is_empty(): return {"accepted":false,"reason":refused}
@@ -168,11 +190,24 @@ func restore(data: Dictionary) -> bool:
 func favor_entries() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for key: String in _favors:
-		var parts:=key.split("/"); var profile:=catalog.profile(parts[0]); var entry:=profile.topic(parts[1])
-		var done: bool=favor_state(profile.actor_id,entry.id)=="completed"
-		var dead: bool=session.actor_records.get(profile.actor_id,{}).get("dead",false)
-		var ready:=not done and not dead and favor_reason(profile.actor_id,entry).is_empty()
-		result.append({"id":"npc.favor."+key,"rank":1 if ready else 2,"title":entry.title,"text":"委托人："+profile.character.title+"\n"+entry.response+"\n"+(("公署可依据登记代理交付，报酬仍取自原遗产。" if not entry.successor_actor_id.is_empty() else "对方已经死亡；不会转移给另一人。") if dead and not done else "已当面交付，报酬和关系已结算。" if done else "物资齐备时，回到委托人身边，在当值时交付。"),"subtitle":"已完成" if done else "委托人已死亡" if dead else "可当面交付" if ready else "进行中","npc_favor":true,"done":done,"ready":ready})
+		var id:="npc.favor."+key
+		var detail:=favor_details(id)
+		var entry:=detail.topic as NpcTopic
+		var done: bool=detail.state=="completed"
+		var ready: bool=detail.reason.is_empty()
+		var subtitle:="可当面交付" if ready else "进行中"
+		var hint:="物资齐备后，在委托人当值时当面交付。"
+		if done:
+			subtitle="已完成"
+			hint="已当面交付，报酬和关系已结算。"
+		elif detail.terminal:
+			subtitle="无法交付"
+			hint=detail.reason
+		elif detail.dead:
+			hint="找%s代办，交谈时选择「处理私产纠纷与遗产委托」。报酬取自原遗产。"%detail.receiver.character.title
+			subtitle="代办 · "+subtitle
+		result.append({"id":id,"rank":1 if ready else 2,"title":entry.title,"text":"委托人："+detail.profile.character.title+"\n"+entry.response+"\n"+hint,
+			"subtitle":subtitle,"npc_favor":true,"done":done,"ready":ready})
 	return result
 static func valid_state(data: Variant) -> bool:
 	if not data is Dictionary: return false
@@ -201,16 +236,10 @@ static func valid_state(data: Variant) -> bool:
 
 func estate_reason(id: String,topic_id: String,delegate: String) -> String:
 	var profile:=catalog.profile(id);var entry:=profile.topic(topic_id) if profile else null
-	if not entry or entry.successor_actor_id!=delegate or not session.actor_records.get(id,{}).get("dead",false):return "没有可代理的遗产委托"
-	var property_reason:=session.law.service_reason(id)
-	if not property_reason.is_empty():return property_reason
+	if not entry or delegate.is_empty() or entry.successor_actor_id!=delegate or not session.actor_records.get(id,{}).get("dead",false):return "没有可代理的遗产委托"
 	var refused:=reason(delegate,true)
 	if not refused.is_empty():return refused
-	if favor_state(id,topic_id)!="accepted":return "委托尚未接受、未到下一批时刻或已经结清"
-	refused=topic_reason(id,entry)
-	if not refused.is_empty():return refused
-	if not session.inventory.can_pay("player",entry.requested_items) or not session.inventory.can_pay(id,entry.payment):return "交付物或原遗产中的实有报酬不足"
-	return ""
+	return _delivery_reason(id,entry,catalog.profile(delegate),_missing_goods(entry))
 func deliver_estate(id: String,topic_id: String,delegate: String) -> Dictionary:
 	var refused:=estate_reason(id,topic_id,delegate)
 	return {"accepted":false,"reason":refused} if not refused.is_empty() else _deliver(id,catalog.profile(id).topic(topic_id),delegate)

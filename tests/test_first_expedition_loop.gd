@@ -31,6 +31,14 @@ func test_leads_and_cloth() -> void:
  var fixture:=Fixture.new(self);game=await fixture.boot()
  var store:=game.session.inventory
  var guide:=game.guidance.journey
+ store.receive_into("player.pack","clean_water",1)
+ store.receive_into("player.pack","ration",1)
+ check(not row("provisions").done and row("provisions").detail.contains("口袋中有餐食0份、清水0份"),"Pack provisions were advertised as ready to consume")
+ for id in ["ration","clean_water"]:
+  var provision: Dictionary=store.entries("player.pack").filter(func(part):return part.definition==id)[0]
+  check(store.commit(store.preview("player.pack","player.pocket",provision.uid,1)).accepted,"Could not prepare pocket provisions")
+ check(row("provisions").done,"Pocket provisions did not complete the checklist")
+ store.pay("player",{"ration":1,"clean_water":1})
  var leads:=game.hub.entries()
  check(leads.size()==1 and leads[0].id=="river_relief","New journal exposed distant objectives")
  var legacy:=ExplorationProgress.new()
@@ -155,7 +163,14 @@ func run() -> void:
  await key(KEY_J,true);await key(KEY_J,false)
  check(game.hub.selected==quest.id and game.hub.page=="quests","First return did not focus the available report")
  await capture("first-report-ready")
+ var rewards: Array[int]=[]
+ var watch:=func(fact: Dictionary):
+  if fact.kind=="quest_reported" and fact.data.quest==quest.id:
+   rewards.append(game.player.stats_component.attribute_points)
+ game.session.facts.committed.connect(watch)
  await click("在镇中报告")
+ game.session.facts.committed.disconnect(watch)
+ check(rewards==[points+quest.attribute_points],"First report notified before awarding its point")
  check(game.progress.claims.has(FirstExpeditionGuide.REPORT) and game.progress.tracked_quest.is_empty() and game.hub.selected==quest.id and game.hub.filter_index==2,"Report did not leave a readable receipt")
  await capture("first-report-receipt")
  check(game.player.stats_component.attribute_points==points+1 and not game.progress_service.claim_quest(quest),"Report duplicated or lost earned growth")

@@ -7,7 +7,30 @@ func check(value: bool, message: String) -> void:
 	if not value:
 		errors.append(message)
 		push_error(message)
+
+func steer(horizontal: int, north: bool) -> void:
+	for key in ["move_left","move_right","move_up"]:
+		Input.action_release(key)
+	if north: Input.action_press("move_up")
+	elif horizontal: Input.action_press("move_right" if horizontal>0 else "move_left")
+
+func sidestep(player: Player, boss: Enemy) -> void:
+	var warning:=boss.attack_preparation
+	if warning.kind=="aoe" and warning.is_preparing():
+		# Clear the marked burst and its burning cells. Let the boss close
+		# the gap instead of walking back through the fire to chase it.
+		steer(0,player.global_position.distance_to(warning.point)<warning.radius+50.0)
+	else:
+		var offset:=boss.global_position-player.global_position
+		steer(int(signf(offset.x)) if absf(offset.x)>40 and offset.length()>50 else 0,false)
+
 func run() -> void:
+	await compare(false)
+	await compare(true)
+	if errors.is_empty():print("PASS tactical balance: live AI, stationary storm exposure and matched evasive melee, retained guard saves at least 25HP")
+	quit(0 if errors.is_empty() else 1)
+
+func compare(moving: bool) -> void:
 	var results: Array[Dictionary] = []
 	for guarded in [false, true]:
 		var fixture := Fixture.new(self)
@@ -37,17 +60,42 @@ func run() -> void:
 		boss.position = Vector2(48, -30)
 		var started := Time.get_ticks_msec()
 		var swings := 0
+		var hits: Array[int]=[]
+		var record_hit:=func(amount: int,periodic: bool):
+			if not periodic:hits.append(amount)
+		player.health_component.damaged.connect(record_hit)
+		var saw_storm:=false
 		while is_instance_valid(boss) and not player.health_component.is_dead and Time.get_ticks_msec() - started < 14000:
 			player.combat_component.perform_melee_attack(player.global_position.direction_to(boss.global_position))
 			swings += 1
-			await create_timer(.65).timeout
+			if not moving:
+				await create_timer(.65).timeout
+				continue
+			var pause:=create_timer(.65)
+			while pause.time_left>0 and is_instance_valid(boss) and not player.health_component.is_dead:
+				if boss.attack_preparation.kind=="aoe":saw_storm=true
+				sidestep(player,boss)
+				await physics_frame
+			steer(0,false)
+			if pause.time_left>0:await pause.timeout
+		player.health_component.damaged.disconnect(record_hit)
+		check(not hits.is_empty() and hits[0]==(9 if guarded else 15),"Guard did not reduce the first physical hit by 40%")
+		if moving:
+			check(saw_storm and player.position.distance_to(Vector2(0,-30))>80,"No movement in response to the storm")
+		else:
+			check((18 if guarded else 30) in hits,"Stationary melee did not take the aimed storm with expected mitigation")
 		var result := {"guarded": guarded, "seconds": (Time.get_ticks_msec() - started) / 1000.0, "swings": swings, "hp": player.health_component.hp, "mp": player.mana_component.mp, "boss_hp": boss.health_component.hp if is_instance_valid(boss) else 0, "dead": player.health_component.is_dead}
+		result["moving"]=moving
+		result["hits"]=hits
 		results.append(result)
 		print("Live AI timed melee sample: " + JSON.stringify(result))
 		check(player.combat_component.attack_damage == 18, "Balance sample did not use new melee damage")
 		await fixture.close()
+	# Since the boss targets the player's current ground, stationary actors
+	# can both die. Compare their mitigation above and survival with equal movement.
+	if not moving:
+		check(results[0].mp==60 and results[1].mp==44,"Stationary pair spent unexpected mana")
+		return
 	check(not results[0].dead and results[0].boss_hp == 0 and results[0].hp <= 25, "Unprepared melee no longer carries the observed high health cost")
 	check(results[1].hp >= results[0].hp + 25, "Retained guard lost its measurable defensive advantage")
 	check(not results[1].dead and results[1].boss_hp == 0 and results[1].mp == 44, "Retaining defensive preparation did not create a viable alternative")
-	if errors.is_empty(): print("Tactical balance passed: 100HP/60MP, unchanged 210HP cooled boss and live AI; timed melee barely survives telegraphed boss, retained guard saves at least 25HP")
-	quit(0 if errors.is_empty() else 1)

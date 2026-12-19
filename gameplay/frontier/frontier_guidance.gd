@@ -57,12 +57,12 @@ func goal_for(id: String) -> Dictionary:
 		if quest.id==id: return next_step(quest)
 	var detail:=game.session.conversations.favor_details(id)
 	if detail.is_empty() or detail.state=="completed": return {}
-	var profile:=detail.profile as NpcProfile; var entry:=detail.topic as NpcTopic
-	if detail.dead: return {"title":entry.title+" · 原委托人已死亡","region":profile.region_id,"position":profile.work_location(),"known":false,"terminal":true}
+	var profile:=detail.receiver as NpcProfile
+	if detail.terminal:return {"title":detail.reason,"region":"","position":Vector2.ZERO,"known":false,"terminal":true}
+	if detail.state=="waiting":return {"title":detail.reason,"region":"","position":Vector2.ZERO,"known":false}
 	var missing: PackedStringArray=[]
-	for item_id in entry.requested_items:
-		var amount:=maxi(0,int(entry.requested_items[item_id])-game.session.inventory.count("player",item_id))
-		if amount<=0: continue
+	for item_id in detail.missing:
+		var amount:=int(detail.missing[item_id])
 		missing.append("%s ×%d"%[game.session.inventory.definitions[item_id].display_name,amount])
 		var site:=known_gathering(item_id)
 		if not site.is_empty(): return {"title":"收集："+missing[-1]+" · "+site.title,"region":site.region,"position":site.position,"known":true}
@@ -70,7 +70,9 @@ func goal_for(id: String) -> Dictionary:
 	var npc:=game.session.actor_for_id(profile.actor_id)
 	var routine:=profile.daily_schedule().get_entry_for_hour(float(game.session.hour_query.call()))
 	var point: Vector2=npc.position if is_instance_valid(npc) else profile.rest_location() if routine and routine.target_marker=="rest" else profile.work_location()
-	return {"title":("返回"+profile.character.title+"交付" if str(detail.reason).is_empty() else str(detail.reason)),"region":profile.region_id,"position":point,"known":true}
+	var title:="找"+profile.character.title+("代办交付" if detail.dead else "交付")
+	if not str(detail.reason).is_empty():title=profile.character.title+" · "+str(detail.reason)
+	return {"title":title,"region":profile.region_id,"position":point,"known":true}
 func known_gathering(item_id: String) -> Dictionary:
 	var candidates: Array[Dictionary]=[]
 	for region: ExplorationRegionData in game.catalog.regions.values():

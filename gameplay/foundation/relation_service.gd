@@ -38,9 +38,20 @@ func restore(data: Dictionary) -> void:
 func disposition(a: String,b: String) -> int:
 	return int(_dispositions.get(a+"|"+b,0))
 func adjust_disposition(a: String,b: String,amount: int) -> void:
-	if a.is_empty() or b.is_empty() or a==b: return
-	_dispositions[a+"|"+b]=clampi(disposition(a,b)+amount,-100,100)
-	if facts: facts.publish("disposition_changed",a,{"target":b,"value":disposition(a,b)})
+	adjust_dispositions(b,{a:amount})
+
+## Apply every participant's change before synchronous observers see the first one.
+func adjust_dispositions(target: String,changes: Dictionary) -> void:
+	if target.is_empty():return
+	var applied: Dictionary={}
+	for actor: String in changes:
+		if actor.is_empty() or actor==target:continue
+		var value:=clampi(disposition(actor,target)+int(changes[actor]),-100,100)
+		_dispositions[actor+"|"+target]=value
+		applied[actor]=value
+	if facts:
+		for actor: String in applied:
+			facts.publish("disposition_changed",actor,{"target":target,"value":applied[actor]})
 func disposition_title(a: String,b: String) -> String:
 	var value:=disposition(a,b)
 	return "不信任" if value<0 else "信任" if value>=25 else "熟悉" if value>=10 else "初识"

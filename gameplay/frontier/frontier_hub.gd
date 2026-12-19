@@ -326,12 +326,13 @@ func _show_detail() -> void:
 			_detail.add_child(W.button("查看本次施法材料",func(): game.workshop.show_materials()))
 		"quests":
 			if entry.get("npc_favor",false):
-				card.add_child(W.label("人情委托需回到原委托人身边交付；日志不提供远程领取。服务日程与实际库存仍需重新核对。",13,true))
 				var detail:=game.session.conversations.favor_details(entry.id)
 				var goal:=game.guidance.goal_for(entry.id)
-				if not goal.is_empty(): card.add_child(W.label("下一步："+str(goal.title),14,true))
-				if not str(detail.get("reason","")).is_empty() and not entry.done: card.add_child(W.label(str(detail.reason),14,true))
-				_detail.add_child(W.button("追踪这个人情",_pin.bind(entry.id),entry.done or bool(detail.get("dead",false))))
+				if not goal.is_empty() and not goal.get("terminal",false):
+					card.add_child(W.label("下一步："+str(goal.title),14,true))
+					if detail.state=="accepted" and not detail.missing.is_empty() and not str(detail.reason).is_empty():
+						card.add_child(W.label(str(detail.reason),14,true))
+				_detail.add_child(W.button("追踪这个人情",_pin.bind(entry.id),entry.done or bool(detail.get("terminal",false))))
 				return
 			var quest: ExplorationQuestData
 			for candidate in game.quests:

@@ -6,13 +6,13 @@
 
 **让一个未觉醒角色靠游戏内提示完成两次出征，能处理一次计划外的短缺或委托变故，并在重启后继续旅程。** 这能同时检验物品身份、服务条件、世界时间和战斗消耗。后续再用同一条路线走到巡河交卷。
 
-最先做三件事，分别解决物品能否找回、奖励何时生效、玩家下一步能去哪。
+首批已接入下面三处修复。下一步优先核对 05 世界时间与 06 存档恢复，再做两次自然远征验证。
 
 1. **归还失败仍保留每件实物。** 把同一纠纷的物资拆为两堆，让物主只收得下第一堆。失败后逐个 UID 查物品、位置和归属，核对双方容器与通知。
 2. **交卷回调能立即读到奖励。** 记录订阅者第一次收到交卷事件时看到的属性点、关系、追踪和任务选择。让回调再尝试交卷，确认只结算一次。
 3. **日志给出真正能交货的人和物。** 有合法代办时能追踪到代办，带着有归属争议的货物时能看见真实缺额。委托人死亡、店家缺钱与临时不当值分别提示。
 
-**26 项中，4 项主要玩法已接入，16 项部分实现，4 项以补验证为主，2 项需要新增正式功能。** 结论依据主线代码、测试用例和已提交的试玩报告。下文标出的风险需要复现，规划中的验收均待执行。定向测试、受控场景和自动走位各自只支持对应结论。
+初次核对时，26 项中有 4 项主要玩法已接入，16 项部分实现，4 项以补验证为主，2 项需要新增正式功能。下表补记首批改动，保留尚未覆盖的验收条件。定向测试、受控场景和自动走位各自只支持对应结论。
 
 ## 已实现，后续直接复用
 
@@ -32,10 +32,10 @@
 
 | 编号与目标 | 当前进度与依据 | 下一步及验收 |
 | --- | --- | --- |
-| 01 库存查询 | **部分**。[库存服务](../gameplay/foundation/inventory_service.gd)已有持有量、合法量和限定口袋的查询。[出发清单](../gameplay/frontier/first_expedition_guide.gd)对布用合法量，餐饮仍用总数。 | 同一份只读结果区分有多少、能付款多少、能立刻用多少、已穿戴或暂不可及多少。背包有水而口袋为空时提示转移，落包、私产和失效来源分开解释。查询不改库存或选择。 |
-| 02 多方库存事务 | **部分**。交换和整修已有副本试算。[归还](../gameplay/social/law_service.gd#L48)仍逐堆转移，再逐物主恢复。 | 优先验证第二堆失败的回滚风险。成功一次提交，失败后双方索引、标签、版本、案件状态一致，UID 分配器不倒退。补满包互换、部分转移和旧报价。 |
-| 03 制造预览 | **部分**。生产已有 `preview_craft` 与 `craft_batch`。[营地加工页](../gameplay/exploration/casting_workshop.gd#L153)明细用总量，按钮看付款，[加工执行](../gameplay/abilities/materials/casting_supplies.gd#L80)另行扣料并发货。 | 统一成本、特长产量和扣料后的空间试算。覆盖仅有私产原料、扣料腾格与不腾格、临提交换料。保留旧入口兼容及生产者自己的条件。 |
-| 04 提交后通知 | **部分**。[任务结算](../gameplay/exploration/exploration_progress_service.gd#L182)在发属性点之前[同步广播](../gameplay/foundation/gameplay_facts.gd) `quest_reported`。 | 先完成关系、选择、奖励和追踪，再通知。用重入回调检验任务、NPC 交付、生产、停战、觉醒和施法。被拒操作不发成功事件，保留战斗命中时序。 |
+| 01 库存查询 | **部分**。[出发清单](../gameplay/frontier/first_expedition_guide.gd)分开计算可携食水与口袋食水。工作台和委托排除归属有争议的原料。 | 将持有量、合法量、立即可用量和不可及原因推广至其他操作。核对落包、已穿戴和失效来源，查询不改库存或选择。 |
+| 02 多方库存事务 | **部分**。[归还](../gameplay/foundation/inventory_service.gd)先在副本试算全部物品，成功才整体替换并在结案后通知。 | 继续检查满包互换、部分转移和旧报价。保留拆堆失败后按 UID 重试的回归。 |
+| 03 制造试算 | **部分**。[工作台](../gameplay/exploration/casting_workshop.gd)和出发引导共用[配方试算](../gameplay/abilities/materials/casting_supplies.gd)。制造按特长产量和扣料后的实际容量整批提交。 | 保留[临提交换料与腾格](../tests/test_flow_input.gd)、[特长产量](../tests/test_rpg_progression.gd)回归。继续核对整修与生产者的额外条件。 |
+| 04 提交后通知 | **部分**。[任务结算](../gameplay/exploration/exploration_progress_service.gd)在通知关系与交卷之前写完属性点、追踪、选择和关系。 | 将重入回调检验推广到 NPC 交付、生产、停战、觉醒和施法。被拒操作不发成功事件，保留战斗命中时序。 |
 | 05 世界时间 | **部分**。[生产](../gameplay/foundation/production_service.gd)按到期时刻推进。[休息和旅行](../gameplay/exploration/survival/survival_service.gd)有 1 秒步长，[表面交互](../gameplay/interaction/simulation_runtime.gd#L119)每次调用最多结算一次半秒周期。 | 在允许推进相同系统的场景比较 2 × 1 秒和 4 × 0.5 秒。明确正常、休息、旅行、救援、离区各推进什么。核对持续伤害、涂层、地面和排产，暂停及离线不补时。 |
 | 06 存档与迁移 | **部分**。有 [v10 存档](../core/save/save_repository.gd)、[分区校验](../core/save/save_sections.gd)、[旧位置纠正](../gameplay/frontier/grayriver_progress.gd)和正常关窗保存。 | 给 [NPC 法力与停战](../gameplay/foundation/campaign_session.gd#L421)、[地面容器的 attached 与区域](../gameplay/exploration/exploration_progress.gd#L56)构造异常档。恢复前拒绝矛盾记录，保留合法超容量旧档并限制新增，不覆盖未来档。 |
 
@@ -44,7 +44,7 @@
 | 编号与目标 | 当前进度与依据 | 下一步及验收 |
 | --- | --- | --- |
 | 07 共同角色能力 | **部分**。[ActorContext](../gameplay/foundation/actor_context.gd)注入规则、库存、动作、技艺与魔法。[实际食用](../gameplay/foundation/actor_item_use.gd)从口袋支付。 | 给玩家、敌人和服务 NPC 同样的物品与资格，比较能否使用及被拒原因。模式差异由 [RulesetDefinition](../gameplay/foundation/data/ruleset_definition.gd)解释。 |
-| 08 日程与代办 | **部分**。[商人配置](../content/social/merchant.tres)指定艾妲，[代办结算](../gameplay/social/npc_conversation_service.gd#L202)检查原主遗产。[导航](../gameplay/frontier/frontier_guidance.gd#L61)遇原主死亡直接终止，[日志](../gameplay/frontier/frontier_hub.gd#L329)禁用追踪。 | 将可找谁、何时能交、物资和报酬缺额做成同一查询，供日志、地图与[调解](../gameplay/frontier/grayriver_community.gd#L40)使用。只让配置过的代办接手，生产者死亡不补钱、不自动复工。 |
+| 08 日程与代办 | **部分**。[交付条件](../gameplay/social/npc_conversation_service.gd)用于手札、[追踪](../gameplay/frontier/frontier_guidance.gd)和交谈。萨芙死亡后可追踪艾妲，报酬来自萨芙遗产。 | 继续核对跨日、换区和代办失效。生产者死亡不补钱、不自动复工。 |
 | 09 有限经济 | **已接入**。[完整兽皮与铭刻灰制布](../content/crafting/hide_bindings.tres)、[毒腺液与苦叶制浓缩毒剂](../content/crafting/gland_venom.tres)、[炭屑与金属碎料制箭](../content/crafting/arrows.tres)均有[店家排产配置](../content/production/catalog.tres)，[整修柜台](../gameplay/frontier/refit_counter.gd)有留料方案。 | 先核对兽皮从交货到回购的账，再复用到浓毒、箭。仅在实测反复断供时试验按库存目标开工，禁止凭空收购和补货。 |
 | 10 产权及关系 | **已接入**。[目击、纠纷、服务限制、归还与赔偿](RPG_WORLD_DEPTH.md)已有实现和[领域用例](../tests/test_world_depth_property.gd)。 | 依赖 02。日志说明被限制的服务、可去的地点和解决方式。验证无人目击、物主死亡、部分消耗、原物已落地和读档。结清后保留关系后果。 |
 | 11 报告与区域后果 | **已接入**。[首返](FIRST_EXPEDITION_LOOP.md)有缺布替代线索，已能接续多区与[最终裁定](../gameplay/frontier/prison_reckoning.gd)。 | 依赖 01、04、08。区分镇内报告与必须当面交付的人情。验证原主或代办、缺布来源失效、泵站互斥选择和巡河交卷，换区重启后只保留有效追踪，奖励一次。 |
@@ -98,11 +98,11 @@
 | 7 | 19–22，在已稳定的查询上扩展 UI | `interface_navigation`、`accessibility_input`、`unified_quickslots`、`world_feedback_input` | 小窗口和放大显示下能比较、规划、确认、取消，返回世界后无意外动作。 |
 | 8 | 23 → 24 → 25，汇总 26 | `content_preflight`、`grayriver_content`、`map_authoring`、`map_preview_input`、`project_optimization` | 用已有生产链做一次完整预检，故意破坏引用能定位，恢复后干净导入。性能结论注明设备及测量条件。 |
 
-### 前三项的复现设计
+### 首批修复的回归场景
 
-1. **拆堆归还。** [已有用例](../tests/test_world_depth_property.gd)覆盖物主完全满包。再设携水上限 4，物主有 3 份未净化水、无清水且背包有空位。玩家从登记私箱取 2 份清水，拆为 1+1。第一堆可完整转移，第二堆超过上限。按[当前恢复逻辑](../gameplay/foundation/inventory_service.gd#L513)，先恢复玩家、后清理物主容器，可能删除玩家刚恢复的同一 UID 索引。失败后同时查 `item(uid)`、`locate(uid)`、纠纷标签和双方快照，再腾出水量重试。若复现，优先复用现有副本试算及一次性替换。
+1. **拆堆归还。** [归还回归](../tests/test_world_depth_property.gd)让物主有 3 份未净化水，在上限 4 下归还两堆各 1 份清水。这曾导致第二堆失败时第一堆的 UID 索引丢失。现在检查双方快照、索引与归属，腾出水量后可再次归还。
 2. **交卷重入。** 分别选普通报告和带关系变化的选项。订阅关系与报告通知，在回调内读取属性点、选择、关系、追踪，再次请求同一奖励。记录首个可见状态、通知次数以及重启结果。报告被拒时所有记录不变。
-3. **委托转交。** [现有测试](../tests/test_world_depth_economy.gd#L65)已覆盖代办支付和重复拒绝。补 J 打开手札、追踪、移动到当值代办、F 交谈、交货、重启的真实输入。再分支检查只有争议物资、代办休班、无代办和遗产缺钱。提示要指出下一步或已无法继续的原因。
+3. **委托转交。** [交付条件](../tests/test_world_depth_economy.gd)覆盖争议物资、休班、无代办和遗产不足。[输入回归](../tests/test_coherence_input.gd)预置人物状态、物资与位置，以 J 追踪、F 交谈、点击交付并保存重进。自然探索和步行寻路另行验收。
 
 ### 如何验收两次远征
 

@@ -118,7 +118,7 @@ func _items(amounts: Dictionary,owner: String) -> String:
 	var parts: PackedStringArray=[]
 	for id in amounts:
 		var store:=conversation.session.inventory
-		parts.append("%s ×%d（%s持有%d）"%[store.definitions[id].display_name,amounts[id],"你" if owner=="player" else "对方",store.count(owner,id)])
+		parts.append("%s ×%d（%s可交%d）"%[store.definitions[id].display_name,amounts[id],"你" if owner=="player" else "对方",store.clean_count(owner,id)])
 	return " · ".join(parts)
 func _favor() -> void:
 	var operation: String="accept" if conversation.favor_state(npc_id,_selected).is_empty() else "deliver"

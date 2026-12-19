@@ -4,9 +4,51 @@ var failures: Array[String]=[]
 func _init() -> void:call_deferred("run")
 func check(ok: bool,message: String) -> void:
 	if not ok:failures.append(message);push_error(message)
+func check_split_return(definitions: Dictionary) -> void:
+	var store:=InventoryService.new()
+	store.definitions=definitions
+	var facts:=GameplayFacts.new()
+	store.facts=facts
+	var law:=LawService.new()
+	law.configure(store,RelationService.new(),facts)
+	store.ensure_actor("player")
+	store.ensure_actor("owner")
+	store.ensure_container("private","source","cache",4)
+	law.register_source("private","owner")
+	store.receive_into("private","clean_water",2)
+	store.receive("owner","dirty_water",3)
+	var uid: String=store.entries("private")[0].uid
+	check(law.take("player","private","player.pack",uid,2,Vector2.ZERO).accepted,"Split return fixture could not take water")
+	var id: String=law.pending("owner")[0].id
+	var split:=store.split_stack("player",uid,1)
+	check(split.accepted,"Split return fixture could not split tagged water")
+	var before:=store.snapshot()
+	var events: Array[String]=[]
+	var capture:=func(fact: Dictionary):
+		events.append(fact.kind)
+		if fact.kind=="item_transferred":
+			check(law.cases[id].settled and store.clean_count("owner","clean_water")==2,"Transfer observer saw a partial return")
+			check(fact.data.quantity==1 and fact.data.uids==[uid] and fact.data.to=="owner.pack","Transfer receipt lost merged UID")
+	var notify:=func():events.append("changed")
+	facts.committed.connect(capture)
+	store.changed.connect(notify)
+	# One unit fits the water limit and keeps its UID. The second must reject the whole return.
+	check(not law.return_goods(id).accepted and not law.cases[id].settled,"Partial return closed an outstanding case")
+	check(events.is_empty() and store.snapshot()==before,"Refused return changed inventory, revisions or notifications")
+	for key in [uid,split.item_uids[0]]:
+		var part:=store.item(key)
+		check(part!=null and part.quantity==1 and part.properties.get("property_case")==id and part.properties.get("stolen_from")=="owner" and store.locate(key)=="player.pack","Refused return lost indexed tagged item "+key)
+	store.remove_from("owner.pocket","dirty_water",1)
+	events.clear()
+	check(law.return_goods(id).accepted and not law.return_goods(id).accepted,"Freed water capacity did not allow exactly one retry")
+	check(store.clean_count("owner","clean_water")==2 and store.count("player","clean_water")==0 and store.with_property("property_case",id).is_empty(),"Successful retry lost or duplicated returned water")
+	check(events==["item_transferred","item_transferred","changed","property_settled"],"Return notifications missing or duplicated")
+	facts.committed.disconnect(capture)
+	store.changed.disconnect(notify)
 func run() -> void:
 	var fixture:=Fixture.new(self);var game:=await fixture.boot(true,true)
 	var store:=game.session.inventory;var law:=game.session.law;var merchant:=TownServices.MERCHANT
+	check_split_return(store.definitions)
 	var spec: WorldStorageData
 	for box in game.current_data.storage:
 		if box.id=="storage.town.merchant.sealed":spec=box

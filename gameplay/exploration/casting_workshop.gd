@@ -123,16 +123,22 @@ func _craft_rows(screen: ExpeditionScreen, selected: String, query: String) -> v
 	for id in recipe_ids:
 		var recipe: CraftingRecipe=supplies.crafting_recipes[id]
 		if not query.is_empty() and not (supplies.title(recipe.output_id)+supplies.describe_cost(recipe.inputs)).to_lower().contains(query.to_lower()): continue
-		var learned:=supplies.knows_recipe(id)
+		var preview:=supplies.preview_craft(id)
 		var title:=recipe.title if not recipe.title.is_empty() else supplies.title(recipe.output_id)
-		var button:=FoundationWidgets.button(title+"
-"+("原料齐备" if supplies.can_pay(recipe.inputs) else "缺少原料") if learned else title+"
-尚未学会",_craft_select.bind(screen,id))
+		var status:="可加工 ×%d"%preview.moved if preview.accepted else _craft_reason(preview.reason)
+		var button:=FoundationWidgets.button(title+"\n"+status,_craft_select.bind(screen,id))
 		button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text=true
 		GameUIStyle.apply_button(button,GameUIStyle.ACCENT,id==selected)
 		screen.rows.add_child(button)
 	_craft_detail(screen,selected)
+
+func _craft_reason(reason: String) -> String:
+	match reason:
+		"materials":return "缺少可用原料"
+		"capacity":return "成品空间不足"
+		"unknown_recipe":return "尚未学会"
+		_:return "暂时无法加工"
 
 func _craft_select(screen: ExpeditionScreen,id: String) -> void:
 	screen.set_meta("selected_recipe",id)
@@ -149,14 +155,19 @@ func _craft_detail(screen: ExpeditionScreen,id: String) -> void:
 	var definition:=ItemCatalog.default_catalog().definition(recipe.output_id)
 	if definition: card.add_child(FoundationWidgets.label(definition.description,14))
 	card.add_child(HSeparator.new())
-	card.add_child(FoundationWidgets.label("所需原料",15))
+	var preview:=supplies.preview_craft(id)
+	card.add_child(FoundationWidgets.label("原料 · 可用 / 所需",15))
 	for material in recipe.inputs:
-		var count:=supplies.count(material)
-		var line:=FoundationWidgets.label("%s    %d / %d"%[supplies.title(material),count,recipe.inputs[material]],14)
+		var count:=supplies.usable_count(material)
+		var disputed:=supplies.count(material)-count
+		var note:="（另有 %d 份归属有争议）"%disputed if disputed>0 else ""
+		var line:=FoundationWidgets.label("%s    %d / %d%s"%[supplies.title(material),count,recipe.inputs[material],note],14)
 		if count<int(recipe.inputs[material]): line.add_theme_color_override("font_color",GameUIStyle.GOLD)
 		card.add_child(line)
 	if not supplies.knows_recipe(id): card.add_child(FoundationWidgets.label("尚未学会 · "+("学习野外技艺："+FieldcraftCatalog.default_catalog().skill(recipe.fieldcraft_skill).title if not recipe.fieldcraft_skill.is_empty() else "探索记录可解锁"),14,true))
-	var action:=FoundationWidgets.button("加工："+supplies.title(recipe.output_id),_craft_selected.bind(screen,id),not supplies.knows_recipe(id) or not supplies.can_pay(recipe.inputs))
+	elif not preview.accepted:
+		card.add_child(FoundationWidgets.label(_craft_reason(preview.reason)+("，扣料后仍放不下整批成品。" if preview.reason=="capacity" else ""),14,true))
+	var action:=FoundationWidgets.button("加工："+supplies.title(recipe.output_id),_craft_selected.bind(screen,id),not preview.accepted)
 	action.icon=GameUIStyle.icon("anvil"); action.expand_icon=true; action.add_theme_constant_override("icon_max_width",20)
 	screen.detail.add_child(action)
 	if supplies.inventory_store:
@@ -172,11 +183,12 @@ func _craft_selected(screen: ExpeditionScreen,id: String) -> void:
 	# Same domain transaction as keyboard interaction; the view only refreshes its snapshot.
 	var supplies: CastingSupplies=game.player.skill_manager.combinations.supplies
 	var recipe:=supplies.crafting_recipes.get(id) as CraftingRecipe
-	var message:="未完成：请检查工作台范围、配方、原料及产出空间。"
-	if game.is_at_base() and recipe and supplies.craft(id):
+	var result:=supplies.craft_result(id) if game.is_at_base() else OperationResult.reject("out_of_range")
+	var message:="请回到工作台附近。" if result.reason=="out_of_range" else _craft_reason(result.reason)
+	if result.accepted:
 		game._save_progress()
 		var pocket:=supplies.inventory_store.count(supplies.actor_id,recipe.output_id,false,true) if supplies.inventory_store else supplies.count(recipe.output_id)
-		message="制成%s ×%d · 当前口袋%d / 背包%d"%[supplies.title(recipe.output_id),supplies.craft_output(recipe),pocket,supplies.count(recipe.output_id)-pocket]
+		message="制成%s ×%d · 当前口袋%d / 背包%d"%[supplies.title(recipe.output_id),result.moved,pocket,supplies.count(recipe.output_id)-pocket]
 		if pocket==0 and supplies.inventory_store:
 			var full:=supplies.inventory_store.space(supplies.actor_id+".pocket",recipe.output_id)==0
 			message+=" · 点整理 → 整叠换位，选一叠收回背包。" if full else " · 点整理 → 移至口袋。"
