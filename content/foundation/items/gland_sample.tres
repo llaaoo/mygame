@@ -4,7 +4,7 @@
 script = ExtResource("item")
 id = "gland_sample"
 display_name = "毒腺液"
-description = "可与草药精炼浓缩毒剂，再装瓶或喷剂。"
+description = "配苦叶精炼浓缩毒剂，也可交给整修铺的萨芙。制成浓毒喷剂还要另备清水。"
 weight = 0.2
 stackable = true
 max_stack = 99

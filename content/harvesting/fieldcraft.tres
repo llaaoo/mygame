@@ -5,7 +5,7 @@
 script = ExtResource("skill")
 id = "skinning"
 title = "剥皮"
-description = "保留完整兽皮，可制成缚带与抹布。"
+description = "剥取完整兽皮，学会用铭刻灰鞣制布料。也能把皮留给防具整修或交给萨芙。"
 prerequisites = PackedStringArray()
 costs = {"coin":6}
 [sub_resource type="Resource" id="fang_work"]

@@ -23,6 +23,8 @@ enum Kind { INFORMATION, SERVICE, FAVOR }
 @export var repeat_hours := 0.0
 @export var maximum_deliveries := 1
 @export var successor_actor_id := ""
+## Optional workshop link for a delivery. Never starts a job or reserves stock.
+@export var supply_order_id := ""
 @export var navigation_hints: Array[ExplorationNavigationHint]=[]
 
 func validation_errors() -> Array[String]:
@@ -42,4 +44,5 @@ func validation_errors() -> Array[String]:
 			for key in amounts:
 				if not key is String or not ItemCatalog.default_catalog().definition(key) or not amounts[key] is int or amounts[key]<1 or amounts[key]>99: errors.append("Invalid favor inventory: "+id)
 	elif not requested_items.is_empty() or not payment.is_empty(): errors.append("Only favors exchange inventory: "+id)
+	if not supply_order_id.is_empty() and kind!=Kind.FAVOR: errors.append("Only favors link supply orders: "+id)
 	return errors

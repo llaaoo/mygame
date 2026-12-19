@@ -108,6 +108,25 @@ func favor_reason(id: String,entry: NpcTopic) -> String:
 	if session.actor_records.get(id,{}).get("dead",false):return "委托人已死亡，无法亲自收货。"
 	return _delivery_reason(id,entry,catalog.profile(id),_missing_goods(entry))
 
+## The delivery and the workshop share stock, but are separate decisions.
+func supply_summary(id: String,entry: NpcTopic) -> String:
+	if not entry or entry.supply_order_id.is_empty() or not session.production.catalog:return ""
+	var order:=session.production.catalog.definition(entry.supply_order_id)
+	if not order or order.actor_id!=id or not session.production.availability(id).is_empty():return ""
+	var state:=session.production.status(order.id)
+	var items:=session.inventory.definitions
+	var output: String=items[order.recipe.output_id].display_name
+	var missing: PackedStringArray=[]
+	for key in state.missing:
+		missing.append("%s ×%d"%[items[key].display_name,state.missing[key]])
+	var phase:="尚未排产"
+	if state.scheduled:
+		phase="等待复工" if state.blocked else "还需%d游戏分钟"%ceili(state.remaining*60/session.production.seconds_per_hour)
+	if not missing.is_empty():phase=("等料" if state.scheduled else phase)+"，店缺"+"、".join(missing)
+	elif state.reason=="capacity":phase="店内库位不足"
+	elif not state.scheduled:phase+="，原料已齐"
+	return "店制%s ×%d · 每批%s小时 · 店存%d\n%s。成品归店，需另购。"%[output,order.output_count(),String.num(order.work_hours,2),state.stock,phase]
+
 func _missing_goods(entry: NpcTopic) -> Dictionary:
 	var missing: Dictionary={}
 	for key in entry.requested_items:
@@ -206,6 +225,11 @@ func favor_entries() -> Array[Dictionary]:
 		elif detail.dead:
 			hint="找%s代办，交谈时选择「处理私产纠纷与遗产委托」。报酬取自原遗产。"%detail.receiver.character.title
 			subtitle="代办 · "+subtitle
+		if detail.state=="waiting" and not detail.terminal:
+			subtitle="已交一批 · 等待下批"
+			hint=detail.reason+("\n"+hint if detail.dead else "")
+		var supply:=supply_summary(detail.profile.actor_id,entry)
+		if not supply.is_empty():hint+="\n"+supply
 		result.append({"id":id,"rank":1 if ready else 2,"title":entry.title,"text":"委托人："+detail.profile.character.title+"\n"+entry.response+"\n"+hint,
 			"subtitle":subtitle,"npc_favor":true,"done":done,"ready":ready})
 	return result

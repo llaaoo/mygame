@@ -4,7 +4,7 @@
 script = ExtResource("1")
 id = "ash"
 display_name = "铭刻灰"
-description = "火/霜法阵持续时间+10秒，额外2 MP；不增加触发次数。"
+description = "和完整兽皮一起鞣制布料，也可卖给整修铺。用作火阵或霜阵的修饰材料时，持续时间增加10秒，额外消耗2 MP，触发次数不变。"
 weight = 0.1
 stackable = true
 max_stack = 99
