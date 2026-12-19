@@ -1,9 +1,10 @@
 extends "res://tests/support/input_scene_probe.gd"
 const Fixture=preload("res://tests/support/grayriver_fixture.gd")
+const PREVIEW:=preload("res://demos/map_preview.tscn")
 func tap(code: Key) -> void:
 	await key(code,true);await key(code,false)
 func boot_preview(path: String) -> MapPreviewGame:
-	var preview:=load("res://demos/map_preview.tscn").instantiate() as MapPreviewGame
+	var preview:=PREVIEW.instantiate() as MapPreviewGame
 	preview.preview_scene=load(path) as PackedScene
 	root.add_child(preview);current_scene=preview;game=preview
 	while not preview.preview_ready: await process_frame
@@ -30,12 +31,17 @@ func run() -> void:
 	game.player.health_component.hp=31
 	await tap(KEY_F9);await frames(8)
 	var memory:=SaveManager.instance.repository as MemorySaveRepository
+	var old_progress: WeakRef=weakref(game.progress)
+	var section:=game.save_section
 	check(game.region_id=="camp" and game.player.health_component.hp>90 and memory!=null and not memory.snapshots.is_empty(),"Real F5/F9 did not restore the saved preview location/state")
 	check(FileAccess.get_file_as_bytes("user://save_3.sav")==original,"Preview F5/F9 overwrote a formal save")
 	await click("重置地图试玩");await frames(30);game=current_scene as MapPreviewGame
 	preview=game as MapPreviewGame
 	while not preview.preview_ready: await process_frame
 	check(game.region_id=="river_inn" and not game.progress.claims.has("test.formal.journey"),"Preview reset lost the selected map or loaded formal state")
+	check(memory.sections.owner_for(section)==null and old_progress.get_ref()==null,"Detached preview repository retained a live campaign provider")
+	check(SaveManager.instance.repository.sections.owner_for(section)==game.progress,"Reset cleared the replacement provider")
+	memory=null
 	await capture("preview-inn-start");await close_game()
 	preview=await boot_preview("res://content/maps/grayriver/archive.tscn")
 	check(game.region_id=="river_archive" and game.active_enemies.size()==3 and game.active_enemies.all(func(enemy):return enemy.can_process()),"Dungeon preview changed its encounter budget or disabled normal AI")
