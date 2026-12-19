@@ -64,7 +64,7 @@ func dropped_pack_position(id: String) -> Vector2:
 
 func drop_pack(actor: String, region: String, position: Vector2) -> bool:
 	var id := actor + ".pack"
-	if not is_attached(id) or region.is_empty() or not position.is_finite():
+	if not is_attached(id) or region.is_empty() or not position.is_finite() or absf(position.x)>100000 or absf(position.y)>100000:
 		return false
 	var record: Dictionary = _containers[id]
 	if record.owner != actor or record.kind != "pack":
@@ -255,6 +255,8 @@ func _stack_limit(key: String) -> int:
 	return 1 if data is EquipmentData else maxi(1,data.max_stack) if data and data.stackable else 99 if CastingSupplies.known_item(key) else 1
 func space(id: String,key: String,properties: Dictionary = {}) -> int:
 	if not _containers.has(id): return 0
+	# Keep legacy overflow intact, but do not add to its stacks until it fits.
+	if _containers[id].items.size()>int(_containers[id].capacity):return 0
 	var limit:=_stack_limit(key)
 	var total:=maxi(0,int(_containers[id].capacity)-_containers[id].items.size())*limit
 	for entry: ItemInstance in _containers[id].items:
@@ -575,7 +577,23 @@ func _touch(id: String) -> void:
 	_containers[id].revision+=1
 	_dirty=true
 	if _batch_depth==0: end_batch()
-static func valid_snapshot(data: Variant) -> bool:
+static func _valid_location(id: String,c: Dictionary,regions: Dictionary) -> bool:
+	# Ground caches keep the normal cache attachment flag. Only dropped
+	# backpacks are detached. Both kinds require a real location.
+	if c.owner.is_empty():return false
+	if c.kind!="cache" and id!=c.owner+"."+c.kind:return false
+	if c.kind=="cache" and id in [c.owner+".gear",c.owner+".pocket",c.owner+".pack"]:return false
+	if id.begins_with("ground."):
+		if c.kind!="cache" or c.owner!="world" or not c.attached:return false
+	elif c.attached:
+		return c.region.is_empty() and c.position.is_empty()
+	elif c.kind!="pack":return false
+	if c.region.is_empty() or c.position.size()!=2 or not regions.is_empty() and not regions.has(c.region):return false
+	for n in c.position:
+		if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(n)) or absf(float(n))>100000:return false
+	return true
+
+static func valid_snapshot(data: Variant,regions: Dictionary={}) -> bool:
 	if not data is Dictionary or not data.get("next_uid") is int or data.next_uid<1 or data.next_uid>1000000000 or not data.get("containers") is Dictionary or data.containers.size()>4096: return false
 	var seen: Dictionary={}
 	var highest:=0
@@ -583,13 +601,7 @@ static func valid_snapshot(data: Variant) -> bool:
 		var c=data.containers[id]
 		if not id is String or id.is_empty() or not c is Dictionary or not c.get("owner") is String or c.get("kind","") not in ["pocket","pack","gear","cache"] or not c.get("capacity") is int or c.capacity<1 or c.capacity>100000 or not c.get("items") is Array or c.items.size()>100000 or not c.get("equipped") is Dictionary: return false
 		if not c.get("revision") is int or c.revision<0 or not c.get("attached") is bool or not c.get("region") is String or not c.get("position") is Array: return false
-		if not c.attached and (c.kind != "pack" or c.region.is_empty() or c.position.size() != 2):
-			return false
-		if id.begins_with("ground.") and (c.kind!="cache" or c.owner!="world" or c.region.is_empty() or c.position.size()!=2): return false
-		if not c.position.is_empty():
-			if c.position.size()!=2: return false
-			for n in c.position:
-				if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(n)) or absf(float(n))>100000: return false
+		if not _valid_location(id,c,regions):return false
 		for raw in c.items:
 			if not raw is Dictionary or not raw.get("uid") is String or not raw.uid.begins_with("item.") or not raw.uid.trim_prefix("item.").is_valid_int() or seen.has(raw.uid) or not raw.get("definition") is String or raw.definition.is_empty() or not raw.get("quantity") is int or raw.quantity<1 or raw.quantity>1000000 or not raw.get("properties",{}) is Dictionary: return false
 			var instance_properties: Dictionary=raw.get("properties",{})

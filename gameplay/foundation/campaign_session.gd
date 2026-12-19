@@ -72,7 +72,9 @@ func configure(content: ExplorationContentCatalog,profile: RulesetDefinition) ->
 	for item: EquipmentData in catalog.equipment.values(): inventory.register_definition(item)
 	facts.committed.connect(_on_fact)
 func restore(data: Dictionary,legacy_journey := false) -> bool:
-	if not valid_snapshot(data): return false
+	# A standalone migration session can own actors before a map is mounted.
+	var unmounted:=region.id.is_empty() and not is_instance_valid(_simulation)
+	if not valid_snapshot(data,catalog.regions if catalog else {},unmounted): return false
 	if snapshot_read_status(data)!=SaveSections.Status.VALID: return false
 	if data.has("inventory") and not inventory.valid_definitions(data.inventory): return false
 	_pending_effect_time.clear()
@@ -86,10 +88,19 @@ func restore(data: Dictionary,legacy_journey := false) -> bool:
 	proficiency=data.get("proficiency",{}).duplicate(true)
 	return save_sections.restore(data)
 func snapshot_read_status(data: Variant) -> int:
-	if data is Dictionary and data.get("actors") is Dictionary:
+	if not data is Dictionary:return SaveSections.Status.INVALID
+	if _newer_schema(data) or _newer_schema(data,"shortcut_schema"):return SaveSections.Status.UNSUPPORTED
+	for id in ["production","conversations"]:
+		if _newer_schema(data.get(id)):return SaveSections.Status.UNSUPPORTED
+	if data.get("actors") is Dictionary:
 		for record: Variant in data.actors.values():
-			if record is Dictionary and record.get("magic") is Dictionary and record.magic.get("schema",1) is int and record.magic.get("schema",1)>1:return SaveSections.Status.UNSUPPORTED
+			if not record is Dictionary:continue
+			if _newer_schema(record,"provision_schema") or _newer_schema(record.get("magic")) or _newer_schema(record.get("effects")):
+				return SaveSections.Status.UNSUPPORTED
 	return int(save_sections.prepare(data).status)
+
+static func _newer_schema(data: Variant,key: String="schema") -> bool:
+	return data is Dictionary and data.get(key) is int and data[key]>1
 static func _valid_relation_state(data: Variant) -> bool:
 	return data is Dictionary and RelationService.valid_dispositions(data.get("dispositions",{})) and RelationService.valid_affiliations(data.get("affiliations",{}))
 func _exit_tree() -> void:
@@ -404,7 +415,7 @@ func knows(id: String,key: String,kind: int) -> bool:
 		if not actor and actor_records.get(id,{}).get("martial",{}).get("learned",{}).has(key): return true
 	if kind in [WorldCondition.Knowledge.ANY,WorldCondition.Knowledge.PERK] and actor and "mastery_manager" in actor and actor.mastery_manager: return actor.mastery_manager.has_perk(key)
 	return false
-static func valid_snapshot(data: Variant) -> bool:
+static func valid_snapshot(data: Variant,regions: Dictionary={},allow_unplaced_actors:=false) -> bool:
 	if not data is Dictionary: return false
 	if data.is_empty(): return true
 	if not NpcConversationService.valid_state(data.get("conversations",{})): return false
@@ -421,13 +432,19 @@ static func valid_snapshot(data: Variant) -> bool:
 		for binding in data.belt:
 			if not binding is Dictionary or not binding.get("id") is String or binding.get("method","") not in ["use","throw"]: return false
 			if not valid_belt_item(binding.id,binding.method): return false
-	if data.get("schema")!=1 or not InventoryService.valid_snapshot(data.get("inventory",{})) or not data.get("actors") is Dictionary or not data.get("relations") is Dictionary or not data.get("proficiency") is Dictionary: return false
+	if not data.get("schema") is int or data.schema!=1 or not InventoryService.valid_snapshot(data.get("inventory",{}),regions) or not data.get("actors") is Dictionary or not data.get("relations") is Dictionary or not data.get("proficiency") is Dictionary: return false
 	if not LawService.valid_inventory_links(data.inventory,law_state.get("cases",{})):return false
 	for id in data.actors:
 		var record=data.actors[id]
 		if not id is String or not record is Dictionary or not record.get("hp") is int or record.hp<0 or record.hp>100000 or not record.get("dead") is bool or not record.get("region") is String: return false
+		if id.is_empty():return false
+		if not regions.is_empty() and not regions.has(record.region):
+			if not allow_unplaced_actors or not record.region.is_empty():return false
+		if record.dead!=(record.hp==0) or not record.get("truce",false) is bool:return false
+		if record.has("mp") and (not record.mp is int or record.mp<0 or record.mp>100000):return false
 		if not SurvivalNeeds.valid(record.get("needs",{})) or not MartialArts.valid(record.get("martial",{})) or not BuffManager.valid_provisions(record.get("provisions",[])) or not StatusBuildup.valid(record.get("buildup",{})): return false
 		if record.has("magic") and not ActorMagicState.valid_state(record.magic):return false
+		if record.has("magic") and not record.magic.awakened and record.get("mp",0)!=0:return false
 		if record.has("provision_schema") and (not record.provision_schema is int or record.provision_schema!=1): return false
 		if record.has("effects") and not BuffManager.valid_campaign_state(record.effects): return false
 		if not SkillManager.valid_campaign_cooldowns(record.get("cooldowns",{})): return false
@@ -439,7 +456,7 @@ static func valid_snapshot(data: Variant) -> bool:
 		var point=record.get("position",[])
 		if not point is Array or point.size()!=2: return false
 		for n in point:
-			if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(n)): return false
+			if typeof(n) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(n)) or absf(float(n))>100000: return false
 	for category in ["personal","factions","memberships"]:
 		if not data.relations.get(category,{}) is Dictionary: return false
 		for key in data.relations.get(category,{}):

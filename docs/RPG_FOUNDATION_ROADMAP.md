@@ -6,7 +6,7 @@
 
 **让一个未觉醒角色靠游戏内提示完成两次出征，能处理一次计划外的短缺或委托变故，并在重启后继续旅程。** 这能同时检验物品身份、服务条件、世界时间和战斗消耗。后续再用同一条路线走到巡河交卷。
 
-首批已接入下面三处修复。第二批统一了世界时钟与地面接触的推进。下一步优先核对 06 存档恢复，再做两次自然远征验证。
+首批已接入下面三处修复。第二批统一了世界时钟与地面接触的推进。第三批补齐角色、地面容器和未来版本的存档保护，并加入[长程读档检查](DEVELOPMENT_TOOLS.md#存档与跨区检查)。下一步做两次自然远征验证。
 
 1. **归还失败仍保留每件实物。** 把同一纠纷的物资拆为两堆，让物主只收得下第一堆。失败后逐个 UID 查物品、位置和归属，核对双方容器与通知。
 2. **交卷回调能立即读到奖励。** 记录订阅者第一次收到交卷事件时看到的属性点、关系、追踪和任务选择。让回调再尝试交卷，确认只结算一次。
@@ -36,8 +36,8 @@
 | 02 多方库存事务 | **部分**。[归还](../gameplay/foundation/inventory_service.gd)先在副本试算全部物品，成功才整体替换并在结案后通知。 | 继续检查满包互换、部分转移和旧报价。保留拆堆失败后按 UID 重试的回归。 |
 | 03 制造试算 | **部分**。[工作台](../gameplay/exploration/casting_workshop.gd)和出发引导共用[配方试算](../gameplay/abilities/materials/casting_supplies.gd)。制造按特长产量和扣料后的实际容量整批提交。 | 保留[临提交换料与腾格](../tests/test_flow_input.gd)、[特长产量](../tests/test_rpg_progression.gd)回归。继续核对整修与生产者的额外条件。 |
 | 04 提交后通知 | **部分**。[任务结算](../gameplay/exploration/exploration_progress_service.gd)在通知关系与交卷之前写完属性点、追踪、选择和关系。 | 将重入回调检验推广到 NPC 交付、生产、停战、觉醒和施法。被拒操作不发成功事件，保留战斗命中时序。 |
-| 05 世界时间 | **主流程已接入**。[步长回归](../tests/test_world_time.gd)覆盖短火面、状态伤害、生命法力恢复、暂停、触发冷却、涂层和两批工单。休息、旅行和救援复用[战役推进](../gameplay/foundation/campaign_session.gd)。 | [时间契约](SYSTEM_DEPTH.md#时间和休息)按场景区分可推进内容。与 06、26 一起补长程跨区和多次冷启动，检查工期、计时与服务日程。 |
-| 06 存档与迁移 | **部分**。有 [v10 存档](../core/save/save_repository.gd)、[分区校验](../core/save/save_sections.gd)、[旧位置纠正](../gameplay/frontier/grayriver_progress.gd)和正常关窗保存。 | 给 [NPC 法力与停战](../gameplay/foundation/campaign_session.gd#L421)、[地面容器的 attached 与区域](../gameplay/exploration/exploration_progress.gd#L56)构造异常档。恢复前拒绝矛盾记录，保留合法超容量旧档并限制新增，不覆盖未来档。 |
+| 05 世界时间 | **主流程已接入**。[步长回归](../tests/test_world_time.gd)覆盖短火面、状态伤害、生命法力恢复、暂停、触发冷却、涂层和两批工单。[跨进程回归](../tests/test_save_soak.gd)跟踪丢下的武器和商人工单。 | 按[时间契约](SYSTEM_DEPTH.md#时间和休息)在两次远征中核对日程、休息和救援对营业窗口的影响。 |
+| 06 存档与迁移 | **本批边界已接入**。沿用 [v10 存档](../core/save/save_repository.gd)和[分区校验](../core/save/save_sections.gd)。[异常档回归](../tests/test_save_integrity.gd)覆盖角色状态、地面容器归属与区域、超容量旧档、主备恢复及未来版本保护。 | 继续在真实远征中检查换装、交付、物品余量与重启后的引导。新增子版本时同步覆盖主档与备份的拒写。 |
 
 ### P1　共同角色和持续世界
 
@@ -81,7 +81,7 @@
 | 23 类型化内容目录 | **部分**。已有[物品目录](../gameplay/foundation/data/item_catalog.gd)、[配方目录](../gameplay/abilities/materials/crafting_catalog.gd)、[章节目录](../gameplay/exploration/content_catalog.gd)和[原始数据预检](../gameplay/frontier/grayriver_validator.gd)。 | 先列各 ID 的定义、装配者、读取者和旧档别名。以制箭链试点消除重复登记，保持资源 UID 和旧 ID 可迁移，保留按领域划分的目录。 |
 | 24 跨目录校验 | **部分**。[内容校验](../gameplay/exploration/content_validator.gd)已查依赖环、条件、材料和反应，[使用审计](../tools/audit_content_usage.gd)可复用。 | 依赖 23。追踪获得途径、知识门槛、消耗处和互斥后果。缺定义、确定循环或必经路径断裂报错，动态来源不确定给警告。损坏样例应定位到文件、字段和依赖链。 |
 | 25 编辑器预检 | **待建设**。已有[地图面板](../addons/map_authoring/plugin.gd)与[操作文档](MAP_AUTHORING.md)，尚缺同等的跨领域检查。 | 依赖 24。先从兽皮委托点到来源、角色、加工和回购，再覆盖物品、任务、世界条件与组合。预览使用隔离实例，退出不改正式存档或共享定义。 |
-| 26 性能与稳定性 | **待验证**。已有[离屏标签热点修复](STUDIO_REVIEW_FIXES.md)和软件渲染样本。 | 从 06 开始随批次采样，最终覆盖密集 NPC、多人交战、满库存、反复开关界面、跨区与读档。记录 CPU、GPU、物理帧、内存、节点、存读耗时与存档大小，按硬件分别比较分位数和增长趋势。 |
+| 26 性能与稳定性 | **部分验证**。已有[离屏标签热点修复](STUDIO_REVIEW_FIXES.md)和软件渲染样本。[独立检查](DEVELOPMENT_TOOLS.md#存档与跨区检查)记录跨区与读档耗时、订阅、节点、静态内存与文件大小。 | 补同进程长时运行、密集 NPC、多人交战、满库存与反复开关界面。分别记录实际渲染设备的 CPU、GPU、物理帧、内存分位数与增长趋势。 |
 
 ## 开发顺序与放行条件
 
@@ -91,7 +91,7 @@
 | --- | --- | --- | --- |
 | 1 | 02 → 04，分别修归还和交卷 | `world_depth_property`、`inventory_stability`、`campaign_effects`、`first_expedition_loop` | 失败后每件实物仍可按 UID 操作。回调读到最终奖励，重复提交不再发放。 |
 | 2 | 01 → 07、08、11 的交付与追踪，再接 03 | `shared_characters`、`world_depth_economy`、`npc_interaction_input`、`production_learning`、`refit_input` | 从清单或日志看到的可用量、接收人、产量和拒绝原因与实际操作一致。 |
-| 3 | 05 → 06，开始 26 的长程采样 | `survival_rest`、`realtime_interaction`、`save_recovery`、`save_sections_game` | 比较时钟分步，累计 100 次跨区、30 次冷启动。查实物、计时和订阅，不能复制物资或恢复瞬态动作。 |
+| 3 | 05 → 06，开始 26 的长程采样 | `world_time`、`save_recovery`、`save_sections_game`、`save_integrity`，另跑 `save_soak` | 比较时钟分步，累计 100 次跨区、30 次冷启动。查实物、计时和订阅，不能复制物资或恢复瞬态动作。 |
 | 4 | 09–12，验收世界连续性 | `world_depth_journey`、`world_depth_input`、`pump_decision_input`、`prison_input` | 两趟自然远征收支对得上。再走完整巡河，检查永久选择、代理交付、救援和终局防重。 |
 | 5 | 14 → 13、15 → 16 | `tactical_ai`、`enemy_preparation`、`weapon_actions`、`bow_draw_input`、`support_lines_input`、`item_actions`、`reaction_sources` | 评估动作无副作用，承诺与扣费时点一致。手动组合有可追溯的条件和触发证据。 |
 | 6 | 17 → 18，建立同一起点的对照 | `rpg_progression`、`practice_input`、`combat_learning`、`counterplay_encounters` | 各构筑有收益和代价的实测。确定问题来自触发、可读性还是数值，再决定改哪一项。 |
