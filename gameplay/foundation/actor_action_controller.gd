@@ -44,6 +44,8 @@ var _hit_targets: Dictionary={}
 var _family := ""
 var _attack_sequence := 0
 var _credited_dodge := false
+var _dodge_burn_version := -1
+var _dodge_region_generation := -1
 var _move_age := 0.0
 var _buffer: Action
 var _buffer_time := 0.0
@@ -384,16 +386,27 @@ func try_action(action: Action) -> OperationResult:
 		Action.ActionType.DODGE:
 			if busy() and mode!="attack": return OperationResult.reject("busy")
 			if mode=="attack" and elapsed<profile.windup+profile.active: return OperationResult.reject("committed_attack")
-			if not stamina.spend(20*burden_cost()*clampf(1+equipment_value("dodge_cost"),.6,1.5)*float(ActorProgression.values(context.actor).dodge_multiplier)): return OperationResult.reject("stamina")
+			if not stamina.spend(dodge_cost()): return OperationResult.reject("stamina")
 			_clear_sequences(); _buffer=null; _buffer_time=0
 			_cancel_work(); _cancel_cast()
 			needs.exert(.5,context.actor.get_node("StatsComponent").effective_stat("endurance"))
 			mode="dodge"; elapsed=0; remaining=.35
 			_credited_dodge=false
+			_dodge_burn_version=buffs.status_version("burning") if buffs and buffs.has_buff("burning") else -1
+			_dodge_region_generation=context.region.generation if context.region and context.region.available() else -1
 			facing=action.direction.normalized() if action.direction.length_squared()>.01 else facing
 			guarding=false
 			return OperationResult.success()
 	return OperationResult.reject("unsupported_action")
+func _finish_dodge(buffs: BuffManager) -> void:
+	# Only the fire present at takeoff is eligible. A refresh or a new fire is a new exposure.
+	var version:=_dodge_burn_version
+	_dodge_burn_version=-1
+	if version<0 or not buffs or buffs.status_version("burning")!=version: return
+	if _dodge_region_generation<0 or not context.region or not context.region.available(_dodge_region_generation): return
+	var surfaces:=SurfaceManager.instance
+	if surfaces and surfaces.surface_at(context.actor.global_position).get("state","")=="dry":
+		buffs.consume_status("burning",1)
 func _queue(action: Action) -> OperationResult:
 	if mode=="stagger": return OperationResult.reject("stagger")
 	_buffer=action.copy_intent()
@@ -548,7 +561,9 @@ func advance(delta: float) -> void:
 			if mode=="stagger": stability.recovered()
 			if mode=="attack" and _release_committed:
 				combo.complete(); weapon_art.complete(maxf(0,delta-completion_offset))
+			var finished_dodge:=mode=="dodge"
 			mode="idle"
+			if finished_dodge: _finish_dodge(status)
 			# Compare the expiry with the completion inside this physics step,
 			# before aging it. Exact-boundary presses must not be discarded.
 			if _buffer and _buffer_time+TIME_EPSILON>=completion_offset:
@@ -738,6 +753,7 @@ func defend(hit: HitContext,result: HitResult,impact: float) -> void:
 func interrupt(seconds: float) -> void:
 	# Repeated impact may drain stability, but cannot renew a committed stagger.
 	if mode=="stagger": return
+	_dodge_burn_version=-1
 	_clear_sequences(); _ammo_uid=""
 	counter_remaining=0; counter_strike=false; _push_remaining=0
 	if context.item_actions: context.item_actions.cancel("失衡中断使用")
@@ -747,6 +763,7 @@ func interrupt(seconds: float) -> void:
 	mode="stagger"; elapsed=0; remaining=seconds
 func cancel(_reason := "cancelled") -> void:
 	bow_sight.clear()
+	_dodge_burn_version=-1
 	if _reason in ["dead","scope_left","rest_time"]: push_recovery=0
 	_clear_sequences(); _ammo_uid=""
 	counter_remaining=0; counter_strike=false; _push_remaining=0
@@ -760,6 +777,8 @@ func clear_input() -> void:
 	_buffer=null; _buffer_time=0
 func burden_cost() -> float:
 	return maxf(1,context.items.weight(context.id)/maxf(1,context.rules.carry_limit+float(ActorProgression.values(context.actor).carry_bonus))) if context.items else 1.0
+func dodge_cost() -> float:
+	return 20*burden_cost()*clampf(1+equipment_value("dodge_cost"),.6,1.5)*float(ActorProgression.values(context.actor).dodge_multiplier)
 func burden_speed() -> float:
 	return clampf(1.0/burden_cost(),.35,1)
 func _cancel_cast() -> void:

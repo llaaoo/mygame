@@ -12,6 +12,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not GameRuntime.instance: return
 	var simulation := GameRuntime.instance.get_simulation_runtime()
+	for cell: Vector2i in simulation.pending_ignitions():
+		var center := to_local(Vector2(cell * 64) + Vector2(32, 32))
+		var ember := Color(1.0, .6, .16, .8 + .18 * sin(_phase * 13))
+		for corner: Vector2 in [Vector2(-1,-1), Vector2(1,-1), Vector2(-1,1), Vector2(1,1)]:
+			var tip := center + corner * 27
+			draw_polyline(PackedVector2Array([tip - Vector2(corner.x * 13,0), tip, tip - Vector2(0,corner.y * 13)]), ember, 2.5, true)
 	for cell: Vector2i in simulation.surface_cells():
 		var medium: Dictionary = simulation.surface_at(cell)
 		var state: String = medium.state

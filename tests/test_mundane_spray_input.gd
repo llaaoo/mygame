@@ -41,11 +41,15 @@ func run() -> void:
 	var mastery:=actor.mastery_manager.get_mastery(SkillMastery.School.DESTRUCTION)
 	var before_level:=mastery.level;var before_xp:=mastery.xp
 	await aim_world(actor.position+Vector2(120,0))
+	var surfaces:=GameRuntime.instance.get_simulation_runtime().get_surface_manager()
+	var quench:=SurfaceManager.cell_at(actor.global_position+Vector2(64,0))
+	surfaces.force_set_surface(quench,"burning",8)
 	await key(KEY_E,true)
 	var deadline:=Time.get_ticks_msec()+1500
 	while int(store.item(uid).properties.doses)==3 and Time.get_ticks_msec()<deadline:await frames(1)
 	await key(KEY_E,false)
 	check(int(store.item(uid).properties.doses)==2 and actor.mana_component.mp==0,"Actual unawakened E failed one real dose at zero MP")
+	check(surfaces.get_surface(quench).state=="wet","Ordinary spray did not replace actual fire with wet ground")
 	check(casts.is_empty() and manager.spell_forms.affinity.is_empty() and mastery.level==before_level and mastery.xp==before_xp,"Mundane spraying granted casting practice or changed intelligent spell following")
 	await capture("mundane-spray-zero-mana")
 	manager.shortcuts.set_selection("quick_e",enhanced)

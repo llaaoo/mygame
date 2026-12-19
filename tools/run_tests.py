@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 QUICK = ["gut_domain", "save_system", "save_recovery", "skill_catalog", "skill_upgrades", "room_generation"]
 INTEGRATION = [
+    "surface_propagation", "dodge_extinguish",
     "provision_source_input", "craft_search_input",
     "world_time", "save_integrity", "supply_favor_input",
     "first_expedition_loop", "refit_input", "exchange_input", "worldview_journey", "magic_awakening", "mundane_spray_input",

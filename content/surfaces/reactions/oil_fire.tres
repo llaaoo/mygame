@@ -8,5 +8,6 @@ required_tags = ["fire"]
 result_state = "burning"
 result_duration = 8.0
 spread_to_neighbors = true
+spread_delay = 0.5
 spread_tags = ["fire"]
 spread_damage = 1.0

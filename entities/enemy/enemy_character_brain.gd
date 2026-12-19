@@ -240,9 +240,10 @@ func _safe_side(target: Node2D,seek_lane:=false) -> Vector2:
 	var sign_side:=1.0 if actor.get_instance_id()%2==0 else -1.0
 	for sign_value in [sign_side,-sign_side]:
 		var side: Vector2=toward.orthogonal()*float(sign_value)
-		if actor.test_move(actor.global_transform,side*64): continue
-		var point:=actor.global_position+side*64
-		var danger:=surfaces.danger_at(point,actor) if surfaces else 0.0
+		var motion:=side*EnemySurfaceAwareness.LOOKAHEAD
+		if actor.test_move(actor.global_transform,motion): continue
+		var point:=actor.global_position+motion
+		var danger:=actor.surface_awareness.path_danger(surfaces,motion) if surfaces else 0.0
 		var score:=danger*6+(0 if not seek_lane or shot_lane_clear(target,point) else 2)
 		if score<best: best=score; selected=side
 	return selected

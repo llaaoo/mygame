@@ -5,7 +5,7 @@
 script = ExtResource("1")
 id = "water_sprayer"
 display_name = "清水喷剂"
-description = "每瓶3剂；按住喷洒技能持续喷射，余量跟随此瓶保存。"
+description = "新瓶3剂。向前喷湿地面，走进清水洗去燃烧和中毒。水面也会导电，别把水路接到敌人的雷击下。按住续喷，松开即停。"
 use_profile = ExtResource("use")
 weight = 0.3
 stackable = false

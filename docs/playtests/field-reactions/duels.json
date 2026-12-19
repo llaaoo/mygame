@@ -1,0 +1,238 @@
+[
+  {
+    "style": "baseline",
+    "enemy": "river.enemy.river_archive.river_archive.1",
+    "killed": true,
+    "seconds": 6.48440700000017,
+    "damage": 29,
+    "damage_5s": 29,
+    "hp": 81,
+    "hp_5s": 81,
+    "mp": 0,
+    "roll": null,
+    "damage_events": [
+      {
+        "amount": 13,
+        "hp_after": 97,
+        "t": 9.5210703333334
+      },
+      {
+        "amount": 16,
+        "hp_after": 81,
+        "t": 11.3710703333335
+      }
+    ],
+    "reaction_ids": null,
+    "start": [
+      {
+        "definition": "fire_rag",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.139"
+      },
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ],
+    "end": [
+      {
+        "definition": "fire_rag",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.139"
+      },
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ]
+  },
+  {
+    "style": "blade",
+    "enemy": "river.enemy.river_archive.river_archive.1",
+    "killed": true,
+    "seconds": 7.79791600000022,
+    "damage": 13,
+    "damage_5s": 13,
+    "hp": 97,
+    "hp_5s": 98,
+    "mp": 0,
+    "roll": null,
+    "damage_events": [
+      {
+        "amount": 13,
+        "hp_after": 97,
+        "t": 11.9189596666668
+      }
+    ],
+    "reaction_ids": null,
+    "start": [
+      {
+        "definition": "fire_rag",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.139"
+      },
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ],
+    "end": [
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ]
+  },
+  {
+    "style": "tinder",
+    "enemy": "river.enemy.river_archive.river_archive.1",
+    "killed": true,
+    "seconds": 8.21800733333352,
+    "damage": 13,
+    "damage_5s": 33,
+    "hp": 97,
+    "hp_5s": 77,
+    "mp": 0,
+    "roll": null,
+    "damage_events": [
+      {
+        "amount": 13,
+        "hp_after": 97,
+        "t": 11.9726560000001
+      },
+      {
+        "amount": 5,
+        "hp_after": 92,
+        "t": 13.3975986666669
+      },
+      {
+        "amount": 5,
+        "hp_after": 87,
+        "t": 14.3666666666669
+      },
+      {
+        "amount": 5,
+        "hp_after": 82,
+        "t": 15.3749446666669
+      },
+      {
+        "amount": 5,
+        "hp_after": 77,
+        "t": 16.3748824444447
+      }
+    ],
+    "reaction_ids": [
+      "oil_fire",
+      "dry_fire",
+      "dry_fire",
+      "dry_fire",
+      "dry_fire"
+    ],
+    "start": [
+      {
+        "definition": "fire_rag",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.139"
+      },
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ],
+    "end": [
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 2
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ]
+  },
+  {
+    "style": "roll",
+    "enemy": "river.enemy.river_archive.river_archive.1",
+    "killed": true,
+    "seconds": 8.19363677777799,
+    "damage": 13,
+    "damage_5s": 13,
+    "hp": 97,
+    "hp_5s": 98,
+    "mp": 0,
+    "roll": {
+      "after": 0,
+      "fire": 1,
+      "hp": 97,
+      "hp_after": 97,
+      "landed": "(-176.1479, 271.2318)",
+      "mode": "dodge",
+      "position": "(-176.1479, 63.43934)",
+      "t": 0.14166
+    },
+    "damage_events": [
+      {
+        "amount": 13,
+        "hp_after": 97,
+        "t": 12.0698456666668
+      }
+    ],
+    "reaction_ids": [
+      "oil_fire",
+      "dry_fire",
+      "dry_fire",
+      "dry_fire",
+      "dry_fire"
+    ],
+    "start": [
+      {
+        "definition": "fire_rag",
+        "properties": {},
+        "quantity": 1,
+        "uid": "item.139"
+      },
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 3
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ],
+    "end": [
+      {
+        "definition": "resin_sprayer",
+        "properties": {
+          "doses": 2
+        },
+        "quantity": 1,
+        "uid": "item.140"
+      }
+    ]
+  }
+]

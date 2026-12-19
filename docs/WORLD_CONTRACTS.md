@@ -155,32 +155,22 @@ func propagate(source, depth):
         propagate(target, depth + 1)  # 禁止！栈爆炸 / 不可控
 ```
 
-### ✅ 正确的队列模式
+### 现行队列与预警
 
-```gdscript
-# PropagationQueue
-var _jobs: Array[PropagationJob]
+[油火规则](../content/surfaces/reactions/oil_fire.tres)在起点立即生效，四邻每跳延迟 0.5 模拟秒。[传播队列](../gameplay/interaction/propagation_scheduler.gd)按到期时间排列，同一时间按入队顺序执行。模拟在地面接触和传播到期处分步，同一时刻先结算介质过期。暂停冻结倒计时，离区清空待处理作业。
 
-func enqueue(source, target, depth, damage):
-    if depth > MAX_DEPTH: return
-    _jobs.append(PropagationJob.new(source, target, depth, damage))
+每个作业绑定源格版本，熄灭后同格重燃不能继承旧作业。到期重新核对源、中心连线上的第 1 层实体墙和目标介质。连片水域导电也逐边验墙，单次最多 48 格。只有实际写入成功才发布反应和下一代，传播不直接扣血。
 
-func _process(delta):
-    var processed = 0
-    while _jobs.size() > 0 and processed < MAX_JOBS_PER_TICK:
-        var job = _jobs.pop_front()
-        _execute_job(job)
-        processed += 1
-```
+橙角从已入队作业查询，按到期时的自然干涸、融化和可用空位估计风险，同一格只绘一次。新喷洒、移动障碍、队列拥塞或其他反应会改变结果。详见[档案窖的退路与扑火](playtests/field-reactions/REPORT.md)。
 
 ### 防火墙
 
 | 限制 | 值 | 说明 |
 |------|-----|------|
 | `MAX_PROPAGATION_DEPTH` | 4 | 最大传播代数 |
-| `MAX_JOBS_PER_TICK` | 8 | 每帧最多处理的传播作业数 |
+| `MAX_JOBS_PER_TICK` | 8 | 每次传播调度最多处理的作业数 |
 | `MAX_QUEUE_SIZE` | 64 | 队列最大容量（超出丢弃） |
-| `PROPAGATION_DECAY` | 0.5 | 每代伤害衰减系数 |
+| `PROPAGATION_DECAY` | 0.5 | 作业携带的强度衰减，地面状态伤害仍由状态定义结算 |
 
 **原则**: 传播是**世界模拟**，不是函数调用。必须可中断、可限速、可观察。
 

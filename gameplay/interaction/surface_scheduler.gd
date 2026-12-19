@@ -34,13 +34,11 @@ func tick(delta: float) -> void:
 				break
 
 
-func set_surface(cell: Vector2i, state: String, duration: float, source: String = "") -> void:
-	if not _active_surfaces.has(cell) and _active_surfaces.size() >= MAX_SURFACE_CELLS:
-		return
-
+func set_surface(cell: Vector2i, state: String, duration: float, source: String = "") -> bool:
 	if state == "dry" or duration <= 0:
-		take_surface(cell)
-		return
+		return not take_surface(cell).is_empty()
+	if not _active_surfaces.has(cell) and _active_surfaces.size() >= MAX_SURFACE_CELLS:
+		return false
 	if not _active_surfaces.has(cell) or _active_surfaces[cell].state != state:
 		_serial += 1
 		_versions[cell] = _serial
@@ -49,6 +47,31 @@ func set_surface(cell: Vector2i, state: String, duration: float, source: String 
 		"remaining": duration,
 		"source": source
 	}
+	return true
+
+func state_at(cell: Vector2i) -> String:
+	return _active_surfaces[cell].state if _active_surfaces.has(cell) else "dry"
+
+## Forecast only natural transitions. A spray, removal or new source invalidates
+## this projection at the next query and is always rechecked at execution.
+func state_after(cell: Vector2i, delay: float) -> String:
+	if not _active_surfaces.has(cell): return "dry"
+	var state := state_at(cell)
+	var remaining := float(_active_surfaces[cell].remaining)
+	while delay + 0.000001 >= remaining:
+		var definition := SurfaceCatalog.definition(state)
+		if not definition or definition.expiry_state.is_empty() or definition.expiry_duration <= 0:
+			return "dry"
+		delay = maxf(0, delay - remaining)
+		state = definition.expiry_state
+		remaining = definition.expiry_duration
+	return state
+
+func available_cells_after(delay: float) -> int:
+	var slots := MAX_SURFACE_CELLS - active_count()
+	for cell: Vector2i in _active_surfaces:
+		if state_after(cell, delay) == "dry": slots += 1
+	return slots
 
 
 func get_surface(cell: Vector2i) -> Dictionary:
