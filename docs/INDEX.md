@@ -1,8 +1,10 @@
 # 📚 项目文档索引
 
-> 版本: v3.1 | 最后更新: 2026-11-07
+> v3.2 · 2026-12-19 更新规划入口
 
 ---
+
+后续开发先看 [RPG 系统基座开发路线图](RPG_FOUNDATION_ROADMAP.md)。其中按当前主线核对 26 个工作包，区分已实现的玩法、待验证的边界与下一步开发顺序。
 
 当前阅读入口：[施法体系审查与统一快捷槽](SPELL_SYSTEM_REVIEW.md)、[战斗、探索与鼠标整备](CONTROL_SCHEME.md)、[技能能力迁移与新键位](LEGACY_SKILL_INTEGRATION.md)、[项目使用审计](PROJECT_USAGE_AUDIT.md)、[灰河谷首玩验证](GRAYRIVER_FIRST30.md)、[架构边界](ARCHITECTURE.md)。下方早期分析与各轮交付记录含历史范围，不能当作当前接入清单。
 
@@ -51,7 +53,7 @@ PROJECT_ANALYSIS.md (历史项目分析 — 当前使用情况见PROJECT_USAGE_A
 
 每份文档回答不同层级的问题。从上往下读，逐层深入。
 
-> 当前设计重点：探索获得知识、法术组合规则、技能与装备；自由搭配；世界反馈；优先完善条件组合。后续玩法规划先阅读 `EXPLORATION_COMBINATION_DESIGN.md`。该文档包含已落地的MVP方向与后续产品规划；实现范围见MVP_RELEASE，当前架构以ARCHITECTURE和REFACTOR_PROGRESS为准。旧房间制roguelite保留作战斗试验场。
+> 探索、知识与现场组合的设计沿革见[探索与组合设计](EXPLORATION_COMBINATION_DESIGN.md)。当前系统的优先级与验收条件见[基座路线图](RPG_FOUNDATION_ROADMAP.md)，职责划分见[架构边界](ARCHITECTURE.md)。旧房间制 roguelite 保留作战斗试验场。
 
 > 历史阶段顺序：技能用途与世界条件 → Buff层数、防护与兑现 → 装备构筑。魂术、层数消费、净化/保护、4件固定装备已接通，详见`SPELL_BUFF_EQUIPMENT_ITERATION.md`；该阶段之后生存与真实库存已继续接入，当前范围见RPG_FOUNDATION、ITEM_ACTIONS_AND_REACTIONS及PROJECT_USAGE_AUDIT。
 
@@ -207,7 +209,7 @@ A—D批次实现与验收，包含施法/状态事务、命中结果、周期�
 - 地图生成实现见 `MAP_GENERATION.md`，包含可复现 seed、模板池和可达性约束。
 - 第一阶段验收标准：最小可玩 run 闭环、复用资产验证、构筑感验证。
 
-**何时阅读**: 理解历史转型、现有 run 流程或维护可选房间试验场时。当前产品规划优先阅读 `EXPLORATION_COMBINATION_DESIGN.md`。
+理解历史转型、现有 run 流程或维护可选房间试验场时可阅读本篇。后续系统开发顺序见[基座路线图](RPG_FOUNDATION_ROADMAP.md)。
 
 ---
 
