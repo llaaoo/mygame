@@ -66,10 +66,27 @@ func run() -> void:
 	game.session.fieldcraft.learn("player","gland_work")
 	store.receive("player","gland_sample",1);game.player.position=npc.position+Vector2(-35,0);handle=domain.begin(merchant)
 	check(domain.choose(handle.token,"glands","accept").accepted,"Qualified estate contract fixture refused")
+	var tracked:="npc.favor."+merchant+"/glands"
+	var gland:=store.find_owned("player","gland_sample")
+	var props:=store.item(gland).properties
+	store.set_properties(gland,{"stolen_from":merchant,"property_case":"test"})
+	check(domain.favor_details(tracked).missing.get("gland_sample")==1 and game.guidance.goal_for(tracked).title.begins_with("收集") and not domain.choose(handle.token,"glands","deliver").accepted,"Tagged supplies counted as payable")
+	store.set_properties(gland,props)
 	npc.take_damage(10000);await process_frame
 	var aida:=game.session.actor_for_id("river.aida") as ServiceNPC;aida.set_physics_process(false);aida.actor_context.actions.set_physics_process(false);aida.hour_query=func():return 10.0
 	game.player.position=aida.position+Vector2(0,35);purse=store.count(merchant,"coin");coins=store.count("player","coin")
+	game.guidance.pin(tracked)
+	var goal:=game.guidance.tracked()
+	check(game.progress.tracked_quest==tracked and goal.position==aida.position and goal.title.contains("代办") and domain.favor_details(tracked).reason.is_empty(),"Estate marker did not follow its registered receiver")
+	aida.hour_query=func():return 23.0
+	check(game.guidance.tracked().title.contains("未当值") and not domain.deliver_estate(merchant,"glands","river.aida").accepted,"Off-duty successor accepted goods")
+	aida.hour_query=func():return 10.0
+	check(store.pay(merchant,{"coin":purse}),"Could not isolate empty estate")
+	check(game.guidance.tracked().title.contains("遗产不足") and not domain.deliver_estate(merchant,"glands","river.aida").accepted and store.count("player","coin")==coins,"Empty estate advertised or paid a reward")
+	store.receive(merchant,"coin",purse)
+	check(not domain.deliver_estate(merchant,"glands",merchant).accepted,"Unregistered delegate accepted goods")
 	check(domain.deliver_estate(merchant,"glands","river.aida").accepted and store.count(merchant,"coin")==purse-8 and store.count("player","coin")==coins+8,"Named successor fabricated money or blocked actual estate delivery")
+	check(game.guidance.tracked().title.contains("下一批") and not game.guidance.route_target(game.guidance.tracked()).is_finite(),"Waiting estate batch still directed player to deliver")
 	check(not domain.deliver_estate(merchant,"glands","river.aida").accepted,"Estate delivery replayed")
 	game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true)
 	check(game.session.inventory.item(uid).properties.upgrade_path=="control" and game.session.actor_for_id(merchant)==null,"Cold reentry lost refit or resurrected provider")

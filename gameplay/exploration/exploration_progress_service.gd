@@ -181,11 +181,11 @@ func claim_quest(quest: ExplorationQuestData, approach_id: String = "") -> bool:
 		return false
 	if game.progress.tracked_quest==quest.id: game.progress.tracked_quest=""
 	game.progress.choices["quest." + quest.id] = approach_id if approach else "standard"
+	game.player.stats_component.attribute_points += quest.attribute_points
 	if approach:
 		for key in approach.grants_claims:game.progress.claims[key]=true
-		for npc in approach.relation_changes:game.session.relations.adjust_disposition(npc,"player",int(approach.relation_changes[npc]))
+		game.session.relations.adjust_dispositions("player",approach.relation_changes)
 	game.session.facts.publish("quest_reported","player",{"quest":quest.id,"approach":approach_id})
-	game.player.stats_component.attribute_points += quest.attribute_points
 	_save_progress()
 	changed.emit()
 	return true

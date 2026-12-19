@@ -377,6 +377,37 @@ func commit(plan: TransferPlan,received_annotations: Dictionary={}) -> Operation
 	end_batch()
 	_publish("item_transferred",source_owner,{"from":plan.source,"to":plan.destination,"definition":key,"quantity":accepted,"uids":result.item_uids})
 	return result
+## Simulate all stacks together. Restoring owners one at a time after a
+## partial transfer can erase a UID already restored to its original owner.
+func return_property(actor: String,owner: String,case_id: String,expected_quantity: int) -> OperationResult:
+	var items:=with_property("property_case",case_id)
+	if actor==owner or case_id.is_empty() or items.is_empty():return OperationResult.reject("invalid_return")
+	var total:=0
+	var sources:=actor_containers(actor)
+	for row in items:
+		if locate(row.uid) not in sources:return OperationResult.reject("inaccessible")
+		if row.properties.get("stolen_from")!=owner:return OperationResult.reject("invalid_return")
+		total+=int(row.quantity)
+	if expected_quantity>0 and total!=expected_quantity:return OperationResult.reject("incomplete")
+	var owners: Array[String]=[actor,owner]
+	var scratch:=_scratch(owners)
+	scratch.begin_batch()
+	for row in items:
+		var source:=scratch.locate(row.uid)
+		var properties: Dictionary=row.properties.duplicate(true)
+		properties.erase("property_case")
+		properties.erase("stolen_from")
+		scratch.set_properties(row.uid,properties)
+		var transfer:=scratch.commit(scratch.preview(source,owner+".pack",row.uid,row.quantity))
+		if not transfer.accepted:return transfer
+	# Keep the exact transfer receipts, including UIDs merged into existing stacks.
+	begin_batch()
+	_adopt(scratch,owners)
+	_pending_facts.append_array(scratch._pending_facts)
+	scratch.end_batch(false)
+	end_batch()
+	return OperationResult.success(items.size())
+
 func exchange(a: String,b: String,costs: Dictionary,returns: Dictionary,return_uid := "") -> OperationResult:
 	if a==b or not can_pay(a,costs) or not can_pay(b,returns): return OperationResult.reject("insufficient_items")
 	if not return_uid.is_empty():

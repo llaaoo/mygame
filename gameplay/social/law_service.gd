@@ -48,26 +48,19 @@ func pending(owner: String,actor_id := "player") -> Array[Dictionary]:
 func return_goods(id: String) -> OperationResult:
 	var entry: Dictionary=cases.get(id,{})
 	if entry.is_empty() or entry.settled:return OperationResult.reject("纠纷已结清")
-	var items:=store.with_property("property_case",id)
-	if items.is_empty():return OperationResult.reject("物资已消耗或不在可归还状态，可选择赔偿")
-	var own:=store.actor_containers(entry.actor)
-	var total:=0
-	for item in items:
-		if store.locate(item.uid) not in own:return OperationResult.reject("先亲自取回相关物品，再当面归还")
-		total+=int(item.quantity)
-	if total!=int(entry.get("quantity",total)):return OperationResult.reject("相关物资已不完整，可选择赔偿")
-	var snapshot:=store.snapshot_owners([entry.actor,entry.owner])
 	store.begin_batch()
-	for item in items:
-		_clear_tag(item.uid)
-		var result:=store.commit(store.preview(store.locate(item.uid),entry.owner+".pack",item.uid,item.quantity))
-		if not result.accepted:
-			store.restore_actor(entry.actor,snapshot);store.restore_actor(entry.owner,snapshot);store.end_batch(false);return OperationResult.reject("物主容器没有空间，未转移物品")
-	for item in store.with_property("property_case",id):_clear_tag(item.uid)
+	var result:=store.return_property(entry.actor,entry.owner,id,int(entry.get("quantity",0)))
+	if not result.accepted:
+		store.end_batch(false)
+		match result.reason:
+			"inaccessible":return OperationResult.reject("先亲自取回相关物品，再当面归还")
+			"incomplete":return OperationResult.reject("相关物资已不完整，可选择赔偿")
+			"capacity":return OperationResult.reject("物主容器没有空间，未转移物品")
+			_:return OperationResult.reject("物资已消耗或不在可归还状态，可选择赔偿")
 	entry.settled=true
 	store.end_batch()
 	facts.publish("property_settled",entry.actor,{"case":id,"method":"return"})
-	return OperationResult.success(items.size())
+	return result
 func compensate(id: String) -> OperationResult:
 	var entry: Dictionary=cases.get(id,{})
 	if entry.is_empty() or entry.settled:return OperationResult.reject("纠纷已结清")

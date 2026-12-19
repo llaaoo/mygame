@@ -155,7 +155,14 @@ func run() -> void:
  await key(KEY_J,true);await key(KEY_J,false)
  check(game.hub.selected==quest.id and game.hub.page=="quests","First return did not focus the available report")
  await capture("first-report-ready")
+ var rewards: Array[int]=[]
+ var watch:=func(fact: Dictionary):
+  if fact.kind=="quest_reported" and fact.data.quest==quest.id:
+   rewards.append(game.player.stats_component.attribute_points)
+ game.session.facts.committed.connect(watch)
  await click("在镇中报告")
+ game.session.facts.committed.disconnect(watch)
+ check(rewards==[points+quest.attribute_points],"First report notified before awarding its point")
  check(game.progress.claims.has(FirstExpeditionGuide.REPORT) and game.progress.tracked_quest.is_empty() and game.hub.selected==quest.id and game.hub.filter_index==2,"Report did not leave a readable receipt")
  await capture("first-report-receipt")
  check(game.player.stats_component.attribute_points==points+1 and not game.progress_service.claim_quest(quest),"Report duplicated or lost earned growth")
