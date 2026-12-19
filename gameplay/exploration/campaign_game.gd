@@ -108,7 +108,9 @@ func _bootstrap() -> void:
 	var saved_progress:=saves.read_extension(save_slot, save_section)
 	progress.deserialize_save_data(saved_progress)
 	session.restore(progress.foundation,not saved_progress.is_empty() and not saved_progress.has("magic_schema"))
-	if rules.physical_inventory: WorldTime.instance.bind_elapsed(session.elapsed_seconds)
+	if rules.physical_inventory:
+		session.bind_simulation(GameRuntime.instance.get_simulation_runtime())
+		WorldTime.instance.bind_elapsed(session.elapsed_seconds)
 	var load_status := saves.last_read.status
 	player.skill_manager.combinations.supplies.restore(progress.casting_supplies)
 	GameRuntime.instance.get_world_runtime().state_manager.set_all_states(progress.world_states)

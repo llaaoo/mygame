@@ -60,9 +60,10 @@ func tick(delta: float) -> void:
 	# 脱战自回
 	if is_dead or hp >= max_hp:
 		return
+	var recovery_time := delta - maxf(0.0, regen_delay - _time_since_damage)
 	_time_since_damage += delta
-	if _time_since_damage >= regen_delay:
-		_regen_accumulator += (regen_rate + regen_bonus) * regen_multiplier * delta
+	if recovery_time > 0:
+		_regen_accumulator += (regen_rate + regen_bonus) * regen_multiplier * recovery_time
 		var heal_amt := int(_regen_accumulator)
 		if heal_amt > 0:
 			_regen_accumulator -= heal_amt

@@ -17,6 +17,10 @@ func run() -> void:
 	var time:=store.clock_seconds;var ration:=store.count("player","ration");var water:=store.count("player","clean_water")
 	game.retreat.begin();var work:=player.field_work
 	check(work.panel.visible and not work.is_busy() and work.methods.size()==2,"Return skipped meaningful preparation/slow choice")
+	var sim:=GameRuntime.instance.get_simulation_runtime()
+	sim.is_paused=true
+	check(not work.start_selected() and store.count("player","ration")==ration and store.clock_seconds==time,"Paused return took supplies or time")
+	sim.is_paused=false
 	player.position+=Vector2(20,0)
 	check(not work.reason_for(work.methods[0]).is_empty() and not work.start_selected(),"Stale departure quote remained usable after moving")
 	work.close_panel();game.retreat.begin()
@@ -39,7 +43,11 @@ func run() -> void:
 	var rows:=store.entries("player.pack");var uid: String=rows.filter(func(row):return row.definition=="river_spear")[0].uid
 	player.take_damage(10000);await settle()
 	check(player.health_component.is_dead and not store.is_attached("player.pack") and store.item(uid)!=null and store.dropped_pack_region("player.pack")=="camp","Defeat deleted or retained equipped pack instead of actual recoverable contents")
-	time=store.clock_seconds;check(game.retreat.rescue(),"Dead-player rescue refused");check(not game.retreat.rescue(),"Rescue time/callback replayed");await settle()
+	time=store.clock_seconds
+	sim.is_paused=true
+	check(not game.retreat.rescue() and game.session.expedition.pending_rescue and store.clock_seconds==time,"Paused rescue lost the debt or advanced the clock")
+	sim.is_paused=false
+	check(game.retreat.rescue(),"Dead-player rescue refused");check(not game.retreat.rescue(),"Rescue time/callback replayed");await settle()
 	check(game.is_at_base() and is_equal_approx(store.clock_seconds-time,game.rules.expedition.rescue_hours*game.session.production.seconds_per_hour) and store.item(uid)!=null,"Rescue did not preserve recoverable loss and actual hours")
 	game._save_progress();await fixture.close();fixture=Fixture.new(self);game=await fixture.boot(true,true);store=game.session.inventory
 	check(not store.is_attached("player.pack") and store.item(uid)!=null,"Cold save refilled/re-attached lost pack")

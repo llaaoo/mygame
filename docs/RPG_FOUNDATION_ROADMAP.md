@@ -6,7 +6,7 @@
 
 **让一个未觉醒角色靠游戏内提示完成两次出征，能处理一次计划外的短缺或委托变故，并在重启后继续旅程。** 这能同时检验物品身份、服务条件、世界时间和战斗消耗。后续再用同一条路线走到巡河交卷。
 
-首批已接入下面三处修复。下一步优先核对 05 世界时间与 06 存档恢复，再做两次自然远征验证。
+首批已接入下面三处修复。第二批统一了世界时钟与地面接触的推进。下一步优先核对 06 存档恢复，再做两次自然远征验证。
 
 1. **归还失败仍保留每件实物。** 把同一纠纷的物资拆为两堆，让物主只收得下第一堆。失败后逐个 UID 查物品、位置和归属，核对双方容器与通知。
 2. **交卷回调能立即读到奖励。** 记录订阅者第一次收到交卷事件时看到的属性点、关系、追踪和任务选择。让回调再尝试交卷，确认只结算一次。
@@ -36,7 +36,7 @@
 | 02 多方库存事务 | **部分**。[归还](../gameplay/foundation/inventory_service.gd)先在副本试算全部物品，成功才整体替换并在结案后通知。 | 继续检查满包互换、部分转移和旧报价。保留拆堆失败后按 UID 重试的回归。 |
 | 03 制造试算 | **部分**。[工作台](../gameplay/exploration/casting_workshop.gd)和出发引导共用[配方试算](../gameplay/abilities/materials/casting_supplies.gd)。制造按特长产量和扣料后的实际容量整批提交。 | 保留[临提交换料与腾格](../tests/test_flow_input.gd)、[特长产量](../tests/test_rpg_progression.gd)回归。继续核对整修与生产者的额外条件。 |
 | 04 提交后通知 | **部分**。[任务结算](../gameplay/exploration/exploration_progress_service.gd)在通知关系与交卷之前写完属性点、追踪、选择和关系。 | 将重入回调检验推广到 NPC 交付、生产、停战、觉醒和施法。被拒操作不发成功事件，保留战斗命中时序。 |
-| 05 世界时间 | **部分**。[生产](../gameplay/foundation/production_service.gd)按到期时刻推进。[休息和旅行](../gameplay/exploration/survival/survival_service.gd)有 1 秒步长，[表面交互](../gameplay/interaction/simulation_runtime.gd#L119)每次调用最多结算一次半秒周期。 | 在允许推进相同系统的场景比较 2 × 1 秒和 4 × 0.5 秒。明确正常、休息、旅行、救援、离区各推进什么。核对持续伤害、涂层、地面和排产，暂停及离线不补时。 |
+| 05 世界时间 | **主流程已接入**。[步长回归](../tests/test_world_time.gd)覆盖短火面、状态伤害、生命法力恢复、暂停、触发冷却、涂层和两批工单。休息、旅行和救援复用[战役推进](../gameplay/foundation/campaign_session.gd)。 | [时间契约](SYSTEM_DEPTH.md#时间和休息)按场景区分可推进内容。与 06、26 一起补长程跨区和多次冷启动，检查工期、计时与服务日程。 |
 | 06 存档与迁移 | **部分**。有 [v10 存档](../core/save/save_repository.gd)、[分区校验](../core/save/save_sections.gd)、[旧位置纠正](../gameplay/frontier/grayriver_progress.gd)和正常关窗保存。 | 给 [NPC 法力与停战](../gameplay/foundation/campaign_session.gd#L421)、[地面容器的 attached 与区域](../gameplay/exploration/exploration_progress.gd#L56)构造异常档。恢复前拒绝矛盾记录，保留合法超容量旧档并限制新增，不覆盖未来档。 |
 
 ### P1　共同角色和持续世界

@@ -39,6 +39,7 @@ func _show_journey() -> void:
 	var slow:=FieldWorkMethod.new();slow.id="journey:slow";slow.title="徒步求援 · %.1f小时 · 无额外物资 / 疲劳+25"%(hours*2);slow.duration=5
 	game.player.field_work.inspect(game.player,"规划返程",[prepared,slow],_journey_reason,_journey_complete,"返程推进世界时间、需求、效果和店内工期；没有休息的固定治疗。徒步求援保留缺料时的退路，但更耗时、更疲劳。移动、受伤、离区均取消，确认完成才扣料。")
 func _journey_reason(method: FieldWorkMethod) -> String:
+	if not game.session.can_advance_time():return "当前无法推进时间"
 	var refused:=reason()
 	if not refused.is_empty():return refused
 	if _quote.is_empty() or _quoted_region!=game.region_id or method.id not in ["journey:prepared","journey:slow"]:return "返程路线已变化，请重新规划"
@@ -52,12 +53,21 @@ func _journey_reason(method: FieldWorkMethod) -> String:
 func _journey_complete(method: FieldWorkMethod) -> bool:
 	if not _journey_reason(method).is_empty():return false
 	var quote:=_quote.duplicate(true);_quote.clear()
-	if not game.session.inventory.pay("player",method.material_costs):_quote=quote;return false
+	var supplies:=game.survival.supplies
+	supplies.begin_transaction()
+	if not supplies.pay(method.material_costs):
+		supplies.finish_transaction(false)
+		_quote=quote
+		return false
 	var prepared:=method.id=="journey:prepared"
 	var hours:=float(quote.hours)*(1 if prepared else 2)
 	var portions:=int(quote.portions) if prepared else 0
-	_quote.clear()
-	game.survival.advance_journey(hours,portions,5 if prepared else 25)
+	if not game.survival.advance_journey(hours,portions,5 if prepared else 25):
+		supplies.finish_transaction(false)
+		_quote=quote
+		return false
+	var notify:=supplies.finish_transaction(true)
+	if notify.is_valid():notify.call()
 	game.progress_service.record_service_result("journey.return.%d"%int(game.session.inventory.clock_seconds),"返抵河谷镇","%s，行程%.1f小时；补给与时间已实际结算。"%["备粮返程" if prepared else "徒步求援",hours])
 	game.session.facts.publish("journey_completed","player",{"hours":hours,"mode":method.id})
 	game.request_travel("camp")
@@ -71,13 +81,15 @@ func on_defeat() -> void:
 			game.progress_service.record_service_result("journey.recover_pack","遗失的旅行背包","背包留在"+game.current_data.title+"的败退地点。口袋与穿戴保留；M显示回收位置，亲自靠近F拾回，物品UID与余量不变。")
 func rescue() -> bool:
 	if game._switching or not game.player.health_component.is_dead or _rescue_death==game.progress.deaths:return false
+	if game.session.expedition.pending_rescue and not resume_pending_rescue():return false
 	_rescue_death=game.progress.deaths
-	resume_pending_rescue()
 	game.ui.close_modal();game.request_travel("camp")
 	return true
 
 func resume_pending_rescue() -> bool:
 	if not game.rules.expedition or not game.session.expedition.pending_rescue:return false
 	game.session.expedition.pending_rescue=false
-	game.survival.advance_journey(game.rules.expedition.rescue_hours,0,10)
+	if not game.survival.advance_journey(game.rules.expedition.rescue_hours,0,10):
+		game.session.expedition.pending_rescue=true
+		return false
 	return true

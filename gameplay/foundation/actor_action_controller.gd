@@ -802,12 +802,20 @@ func can_guard() -> bool:
 	return manager and manager.get_all_equipped().any(func(item): return item.world_shape in ["shield","blade","spear","staff"])
 
 ## A time jump advances recovery but never moves a physics body by hours of delta.
-func rest_elapsed(seconds: float) -> void:
+func begin_time_skip() -> void:
 	if context.item_actions: context.item_actions.cancel()
 	if context.spray: context.spray.stop()
 	_cancel_cast()
 	cancel("rest_time")
-	stamina.advance(seconds)
+
+func advance_time_skip(seconds: float) -> void:
+	var actor:=context.actor
+	if context.id!="player":
+		needs.tick(seconds,actor.get_node("StatsComponent").effective_stat("endurance"),context.rules.is_base(context.region.id,actor.position))
+		NeedsRecovery.apply(actor,needs)
+	parry_retry=maxf(0,parry_retry-seconds)
+	if stamina.current<stamina.maximum or stamina.delay>0:
+		stamina.advance(seconds)
 	stability.advance(seconds)
 
 func _art_profiles() -> Array[AttackProfile]:

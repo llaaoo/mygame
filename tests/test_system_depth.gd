@@ -112,6 +112,10 @@ func run() -> void:
 	game.survival.inspect_rest(rest); actor.field_work.selected=1
 	var rations:=store.count("player","ration")
 	var water:=store.count("player","clean_water")
+	var simulation:=GameRuntime.instance.get_simulation_runtime()
+	simulation.is_paused=true
+	check(not actor.field_work.start_selected() and store.count("player","ration")==rations and store.clock_seconds==time_before,"Paused rest accepted payment or time")
+	simulation.is_paused=false
 	check(actor.field_work.start_selected(),"Restarted rest refused")
 	actor.field_work.tick(4)
 	check(absf(store.clock_seconds-time_before-180)<.2 and WorldTime.instance.get_hour()>=11,"Rest failed to advance selected world hours")

@@ -15,6 +15,8 @@
 
 外部通过surface_cells/surface_at/reactions_for等API查询，不直接读写调度器容器。表面到期按剩余时间迁移，超出时间继续推进后继状态；frozen/electrified/steam到wet再到dry，不凭大帧延长存活。
 
+实体接触以本区每 0.5 秒为边界。跨过多个边界时，按顺序分别推进表面寿命和角色状态，再检查当时脚下的介质。恰好到期的地面按迁移后的状态处理。首次接触新加的状态从接触时刻开始计时。暂停保留本区未满半秒的余量，清区时丢弃。见[世界时间用例](../tests/test_world_time.gd)。
+
 SpellWorldObject只消费已接受的命中并发出solved/inspected信号，不直接访问MVP界面。机关、发现、遭遇、出口和选择使用类型化Resource，并由内容验证器检查引用、步骤、奖励与路线。
 
 ---
