@@ -3,6 +3,7 @@ extends "res://tests/support/input_scene_probe.gd"
 const Fixture:=preload("res://tests/support/grayriver_fixture.gd")
 const SITE:=Vector2(-2800,-1800)
 var receipts: Array[Dictionary]=[]
+var recoveries:=0
 
 func tap(code: Key) -> void:
 	await key(code,true)
@@ -10,6 +11,7 @@ func tap(code: Key) -> void:
 
 func _observe(fact: Dictionary) -> void:
 	if fact.kind=="journey_completed": receipts.append(fact.duplicate(true))
+	if fact.kind=="pack_recovered" and fact.data.container=="player.pack": recoveries+=1
 
 func _open() -> void:
 	await tap(KEY_ESCAPE)
@@ -123,6 +125,52 @@ func run() -> void:
 	store=game.session.inventory
 	check(game.is_at_base() and store.item(disputed)!=null and not store.item(replacement) and absf(store.clock_seconds-saved_time)<2,"Reentry lost inventory or charged the trip again")
 	check(not game.player.field_work.is_busy() and not game.player.field_work.panel.visible,"Reentry restored the transient quote")
-	await fixture.close()
-	if failures.is_empty():print("PASS journey options: mouse, keyboard, real rebind, small viewport, source replacement, clean water only, time, fatigue, no free food or duplicate return")
+	if failures.is_empty(): await _pack_after_refill(fixture,disputed)
+	else: await fixture.close()
+	if failures.is_empty():print("PASS journey options: mouse, keyboard, real rebind, small viewport, source replacement, time, fatigue, return and dropped-pack water capacity across reload")
 	quit(0 if failures.is_empty() else 1)
+
+func _pack_after_refill(fixture: Fixture,pocket_uid: String) -> void:
+	var site:=Vector2(-4000,800)
+	game.session.set_process(false)
+	game.session.facts.committed.connect(_observe)
+	var store:=game.session.inventory
+	game.player.position=site
+	check(store.receive_into("player.pack","dirty_water",1)==1,"Could not pack untreated water")
+	var packed:=store.entries("player.pack")
+	check(game.session.drop_pack("player"),"Failed to leave the pack at the original site")
+	game.player.position=Vector2(-3700,1860)
+	await frames(8)
+	await tap(KEY_F)
+	var work:=game.player.field_work
+	check(work.panel.visible and work.methods.size()>0 and work.methods[0].id=="fill:clean_water:3","Well counted unreachable pack contents")
+	await tap(KEY_F)
+	work.tick(2)
+	check(store.count_in("player.pocket","clean_water")==4 and store.locate(pocket_uid)=="player.pocket","Detached refill lost the original pocket stack")
+	game.player.position=site
+	await frames(6)
+	var before:=store.snapshot_owners(["player"])
+	await tap(KEY_F)
+	check("饮用或丢弃" in game.ui.message.text and "腾出1份" in game.ui.message.text,"Refused recovery did not explain how much pocket water to remove")
+	check(recoveries==0 and store.snapshot_owners(["player"])==before and not store.is_attached("player.pack"),"Refused recovery changed the dropped pack, UID, revision or inventory")
+	await tap(KEY_F5)
+	await fixture.close()
+	fixture=Fixture.new(self)
+	game=await fixture.boot(true)
+	game.session.set_process(false)
+	game.session.facts.committed.connect(_observe)
+	store=game.session.inventory
+	check(not store.is_attached("player.pack") and store.dropped_pack_position("player.pack")==site and store.entries("player.pack")==packed,"Reentry moved or replaced the inaccessible pack")
+	check(store.locate(pocket_uid)=="player.pocket" and store.count("player","clean_water")==4 and not store.recover_pack("player","player.pack"),"Reentry lost water or bypassed the inventory limit")
+	game.player.position=site
+	check(game.survival.begin_eating("clean_water",pocket_uid),"Could not drink from the exact carried stack")
+	game.player.field_work.tick(2)
+	await frames(6)
+	await tap(KEY_F)
+	check(recoveries==1 and store.is_attached("player.pack") and store.entries("player.pack")==packed and not game.session.recover_pack("player","player.pack"),"Retry lost or duplicated pack contents")
+	check(store.count("player","dirty_water")==1 and store.count("player","clean_water")==3 and store.locate(pocket_uid)=="player.pocket","Drinking and reattaching did not yield exactly four mixed servings")
+	# An older save can have an oversized pack. It must remain retrievable with an empty pocket.
+	check(store.pay("player",{"clean_water":3}) and store.receive_into("player.pack","dirty_water",4,true)==4,"Legacy stock fixture failed")
+	var legacy:=store.entries("player.pack")
+	check(game.session.drop_pack("player") and game.session.recover_pack("player","player.pack") and store.entries("player.pack")==legacy and store.receive("player","clean_water",1)==0,"Legacy overflow blocked recovery, changed identity or admitted additional water")
+	await fixture.close()

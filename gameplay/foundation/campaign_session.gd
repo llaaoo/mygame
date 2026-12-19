@@ -347,6 +347,9 @@ func recover_pack(actor_id: String,id: String) -> bool:
 	var pack:=_pack_nodes[id] as Node2D
 	if not is_instance_valid(actor) or not is_instance_valid(pack) or actor.position.distance_to(pack.position)>=80: return false
 	if not inventory.recover_pack(actor_id, id):
+		if actor_id=="player" and id==actor_id+".pack" and notify.is_valid():
+			var excess:=inventory.pack_water_excess(actor_id)
+			if excess>0: notify.call("水袋容量不足。请先饮用或丢弃口袋里的水，至少腾出%d份，再拾回背包。"%excess)
 		return false
 	pack.queue_free(); _pack_nodes.erase(id)
 	facts.publish("pack_recovered",actor_id,{"container":id})

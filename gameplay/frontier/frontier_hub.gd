@@ -186,7 +186,7 @@ func _refresh_rows() -> void:
 		if page=="actions" and (a.id=="journey")!=(b.id=="journey"): return a.id=="journey"
 		if page=="quests" and a.rank!=b.rank: return a.rank<b.rank
 		return a.title.naturalnocasecmp_to(b.title)<0)
-	_status.text="%d项 · 背包 %d/%d格 · 水囊 %d/%d"%[available.size(),game.player.inventory.capacity-game.player.inventory.empty_slot_count(),game.player.inventory.capacity,SurvivalCatalog.water_count(game.survival.supplies),SurvivalCatalog.WATER_CAPACITY]
+	_status.text="%d项 · 背包 %d/%d格 · 水囊 %d/%d"%[available.size(),game.player.inventory.capacity-game.player.inventory.empty_slot_count(),game.player.inventory.capacity,SurvivalCatalog.water_count(game.survival.supplies),game.survival.supplies.water_capacity()]
 	if not available.any(func(entry: Dictionary): return entry.id==selected):
 		selected=available[0].id if not available.is_empty() else ""
 		if page=="settings" and available.any(func(entry: Dictionary): return entry.id=="controls"): selected="controls"
@@ -301,9 +301,9 @@ func _show_detail() -> void:
 			if not reason.is_empty(): card.add_child(W.label(reason,13,true))
 			_detail.add_child(W.button("移一份到随身口袋",_repack.bind(id,true,str(entry.get("uid",""))),packed==0 or not str(entry.get("uid","")).is_empty() and store.locate(entry.uid)!="player.pack" or not reason.is_empty()))
 			_detail.add_child(W.button("移一份到背包",_repack.bind(id,false,str(entry.get("uid",""))),pocket==0 or not str(entry.get("uid","")).is_empty() and store.locate(entry.uid)!="player.pocket" or not reason.is_empty()))
-			if SurvivalCatalog.FOODS.has(id):
-				var food: Dictionary=SurvivalCatalog.FOODS[id]
-				card.add_child(W.label("饱食 %+.0f · 饮水 %+.0f · 疲劳 %+.0f\n持续 %.0f秒"%[food.nutrition,food.hydration,food.fatigue,food.duration],14))
+			var food:=ProvisionCatalog.default_catalog().definition(id)
+			if food:
+				card.add_child(W.label(food.use_hint(game.player.actor_context.magic.awakened),14))
 				var available:=store.clean_count("player",id,true)>0
 				_detail.add_child(W.button("使用一份" if available else "口袋中无可用食水",_use_supply.bind(id),not available))
 			elif game.survival.supplies.catalog.has(id): card.add_child(W.label(game.survival.supplies.catalog[id].description,14))

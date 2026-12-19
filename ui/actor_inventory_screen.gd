@@ -166,7 +166,7 @@ func _build() -> void:
  _portrait=PaperDollView.new(); _portrait.actor=actor; _portrait.select_slot=_select_slot; _portrait.equip_uid=_equip; gear.add_child(_portrait)
  _stats=FoundationWidgets.label("",12,true); gear.add_child(_stats)
  _needs_label=FoundationWidgets.label("",12,true); gear.add_child(_needs_label)
- if actor.survival: gear.add_child(FoundationWidgets.button("恢复与休整",actor.survival.show_rules))
+ if actor.survival: gear.add_child(FoundationWidgets.button("恢复与休整",_show_survival_rules))
  _columns.add_child(VSeparator.new())
  _bag=VBoxContainer.new(); _bag.add_theme_constant_override("separation",7); _bag.size_flags_horizontal=Control.SIZE_EXPAND_FILL; _bag.size_flags_stretch_ratio=.34; _columns.add_child(_bag)
  var bag_heading:=HBoxContainer.new(); bag_heading.name="BagHeading"; _bag.add_child(bag_heading)
@@ -327,10 +327,16 @@ func _refresh() -> void:
   _binding_open=false; _compare_open=false; _more_open=false
   if not session.inventory.item(selected): selected=""
  _show_detail()
+func _show_survival_rules() -> void:
+ close()
+ actor.survival.show_rules()
 func _refresh_stats() -> void:
  if actor.survival:
   var needs:=actor.survival.needs
   _needs_label.text="旅途状态\n饱食 %.0f · 饮水 %.0f\n疲劳 %.0f"%[needs.nutrition,needs.hydration,needs.fatigue]
+  if actor.actor_context.rules.tactical_combat:
+   _needs_label.text+="\n"+actor.survival.stamina_hint()
+   if needs.hydration<=20: _needs_label.text+="\n缺水 · 先喝清水"
   _needs_label.tooltip_text=actor.survival.timers_line()
  var stats:=actor.stats_component
  _stats.text="力量 %d · 智力 %d\n敏捷 %d · 耐力 %d\n生命 %d · %s"%[stats.effective_stat("strength"),stats.effective_stat("intelligence"),stats.effective_stat("agility"),stats.effective_stat("endurance"),actor.health_component.max_hp,QuickslotView.magic_status(actor)]
@@ -353,7 +359,10 @@ func _item_state_text(item: ItemInstance,definition: ItemData) -> String:
  var text:=session.inventory.state_text(item.uid)
  var food:=ProvisionCatalog.default_catalog().definition(definition.id)
  if food:
-  text+="\n食用：饱食%+.0f · 饮水%+.0f · 疲劳%+.0f"%[food.nutrition,food.hydration,food.fatigue]
+  text+="\n食用 · "+food.use_hint(actor.actor_context.magic.awakened)
+  if food.effect and food.effect.provision_group=="meal" and actor.survival and actor.survival.needs.meal_remaining>0:
+   var active:=actor.survival.needs.meal
+   text+="\n"+("刷新本餐" if active==definition.id else "替换"+actor.survival.supplies.title(active))+" · 尚余%.0f秒"%actor.survival.needs.meal_remaining
   var reason:=_provision_reason(item)
   if not reason.is_empty(): text+="\n"+reason
  return text
@@ -510,6 +519,7 @@ func _material_uses(definition: ItemData) -> void:
   if used and configure_request.is_valid():
    _details.add_child(FoundationWidgets.button("配置「"+operation.action.display_name+"」",configure_request.bind(operation.action),not actor.skill_manager.knows_action(operation.action)))
  var supplies:=actor.skill_manager.combinations.supplies
+ if actor.survival: uses.append_array(actor.survival.cooking_uses(definition.id))
  for recipe_id in supplies.crafting_recipes:
   var recipe: CraftingRecipe=supplies.crafting_recipes[recipe_id]
   if recipe.inputs.has(definition.id) and supplies.knows_recipe(recipe_id): uses.append("制造 · "+actor.skill_manager.combinations.supplies.title(recipe.output_id))

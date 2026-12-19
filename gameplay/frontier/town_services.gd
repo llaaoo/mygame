@@ -118,7 +118,10 @@ func show(selling := true,filter_id := "",order_id := "") -> void:
 	if market.production_services: _screen.tabs.add_child(W.button("店内排产",show_production.bind(order_id)))
 	if not filter_id.is_empty(): _screen.search.text=game.session.inventory.definitions[filter_id].display_name
 	_screen.search.text_changed.connect(func(query: String): _rows(query))
-	var hint:=W.label(("交易库存有限；穿戴中可整修，出售或拆解须先卸下。" if market.equipment_services else "交易库存和店家钱袋有限；此店不提供拆解、强化或排产。")+(" 熟客购买减价10%，出售原价。" if game.session.relations.disposition(market.actor_id,"player")>=10 else " 与店主交谈、履行委托可获得熟客买价。"),12,true)
+	var terms:="交易库存和店家钱袋有限。"
+	if market.equipment_services: terms+="穿戴中可整修，出售或拆解须先卸下。"
+	elif market.production_services: terms+="可安排店内排产，成品另购。"
+	var hint:=W.label(terms+(" 熟客购买减价10%，出售原价。" if game.session.relations.disposition(market.actor_id,"player")>=10 else " 与店主交谈、履行委托可获得熟客买价。"),12,true)
 	hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	_screen.footer.add_child(hint)
 	var timer:=Timer.new()

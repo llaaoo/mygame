@@ -40,7 +40,11 @@ func run() -> void:
 	var keeper:=game.session.actor_for_id("river.innkeeper") as ServiceNPC
 	check(keeper!=null and keeper.get_parent()==game.region_root and store.count("river.innkeeper","coin")==16,"Indoor host is not a real independently owned actor")
 	var adapter:=game.residents.adapter_for("river.innkeeper")
-	check(not adapter.market.equipment_services and not adapter.market.production_services and not adapter.salvage("missing",true).accepted,"Inn falsely offers blacksmith/production services")
+	check(not adapter.market.equipment_services and adapter.market.production_services and not adapter.salvage("missing",true).accepted,"Inn must allow baking without equipment services")
+	game.player.position=keeper.position+Vector2.DOWN*42
+	check(adapter.reason().is_empty(),"Innkeeper was not available for the order check")
+	adapter.production_request("town.arrows",false)
+	check(not game.session.production.status("town.arrows").scheduled,"Innkeeper accepted another shop's order")
 	var spec:=game.current_data.storage[0] as WorldStorageData
 	game.player.position=spec.pos+Vector2(0,25)
 	store.receive("player","resin_sprayer",1)

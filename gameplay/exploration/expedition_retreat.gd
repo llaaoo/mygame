@@ -44,23 +44,11 @@ func _show_journey() -> void:
 		method.title="%s · %s小时 · 额外疲劳+%d"%[option.name,str(option.hours),option.fatigue]
 		method.duration=option.seconds
 		method.material_costs=option.costs.duplicate()
-		option.sources=_provisions(option.costs)
+		option.sources=game.session.inventory.cost_sources("player",option.costs)
 		option.fingerprint=method.fingerprint()
 		_quote.options[method.id]=option
 		methods.append(method)
 	game.player.field_work.inspect(game.player,"规划返程",methods,_journey_reason,_journey_complete,"备粮最快。没有烤饼可携水赶路，只补饮水。徒步求援无需物资。途中饱食和饮水下降，疲劳自然累积，抵达时每份饼补30饱食，每份清水补30饮水，再加行程疲劳。工期和临时效果照常推进。")
-
-## Only the relevant clean stacks participate in this quote. A changed source
-## requires a fresh choice, even if a replacement makes the totals identical.
-func _provisions(costs: Dictionary) -> Array[Dictionary]:
-	var sources: Array[Dictionary]=[]
-	if costs.is_empty():return sources
-	var store:=game.session.inventory
-	for container in store.actor_containers("player"):
-		for row in store.entries(container):
-			if costs.has(row.definition) and not row.properties.has("stolen_from"):
-				sources.append({"container":container,"item":row})
-	return sources
 
 func _journey_reason(method: FieldWorkMethod) -> String:
 	if not game.session.can_advance_time():return "当前无法推进时间"
@@ -69,12 +57,13 @@ func _journey_reason(method: FieldWorkMethod) -> String:
 	if _quote.is_empty() or _quoted_region!=game.region_id or not _quote.options.has(method.id):return "返程路线已变化，请重新规划"
 	if game.player.position.distance_to(_quoted_point)>12:return "出发位置已变化，请关闭面板重新规划返程"
 	if game.has_hostiles_near(game.player.position):return "附近仍有敌人，先脱离危险再安排返程"
+	if game.survival.unsafe_ground():return "脚下有危险，请移到安全地面再返程"
 	for status in game.player.get_node("BuffManager").get_active_buff_entries():
 		if status.category in [Buff.Category.DEBUFF,Buff.Category.DOT,Buff.Category.CONTROL]:return "先处理有害状态再返程"
 	var option: Dictionary=_quote.options[method.id]
 	if method.fingerprint()!=option.fingerprint:return "返程方案已变化，请重新规划"
-	if _provisions(option.costs)!=option.sources:return "随身补给已变化，请关闭面板重新规划"
 	var store:=game.session.inventory
+	if store.cost_sources("player",option.costs)!=option.sources:return "随身补给已变化，请关闭面板重新规划"
 	if store.can_pay("player",option.costs):return ""
 	if method.id=="journey:prepared" and store.can_pay("player",_quote.options["journey:water"].costs):
 		return "烤饼不足，可改选携水赶路"
@@ -98,6 +87,9 @@ func _journey_complete(method: FieldWorkMethod) -> bool:
 		return false
 	var notify:=supplies.finish_transaction(true)
 	if notify.is_valid():notify.call()
+	if game.player.health_component.is_dead:
+		game._save_progress()
+		return false
 	game.progress_service.record_service_result("journey.return.%d"%int(game.session.inventory.clock_seconds),"返抵河谷镇","%s，行程%s小时。消耗烤饼%d、清水%d，额外疲劳+%d。"%[option.name,str(hours),food,water,option.fatigue])
 	game.session.facts.publish("journey_completed","player",{"hours":hours,"mode":method.id,"costs":option.costs.duplicate(),"fatigue":option.fatigue})
 	game.request_travel("camp")

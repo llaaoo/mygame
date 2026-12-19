@@ -15,3 +15,11 @@ const RECIPES := {
 
 static func water_count(supplies: CastingSupplies) -> int:
 	return supplies.count("clean_water") + supplies.count("dirty_water")
+
+## Ingredients and filters scale per serving. A cold pot needs one fire per batch.
+static func cooking_inputs(recipe_id: String,portions: int,heated: bool) -> Dictionary:
+	var costs: Dictionary={}
+	var inputs: Dictionary=RECIPES[recipe_id].inputs
+	for key in inputs: costs[key]=int(inputs[key])*portions
+	if not heated: costs["charcoal"]=int(costs.get("charcoal",0))+1
+	return costs

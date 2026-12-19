@@ -352,7 +352,7 @@ func try_action(action: Action) -> OperationResult:
 			var release:=action.action_type==Action.ActionType.TECHNIQUE and bool(action.params.get("release_enchantment",false))
 			if release and (not coating or not coating.enchantment): return OperationResult.reject("武器没有可释放的元素附魔")
 			if release and action.params.has("enchantment_state") and (str(action.params.get("enchantment_weapon_uid",""))!=weapon_uid or action.params.enchantment_state!=context.items.coating_state(weapon_uid)): return OperationResult.reject("所选附魔已改变")
-			stamina.spend(cost)
+			if not _spend_physical_stamina(cost,.2): return OperationResult.reject("stamina")
 			counter_strike=counter_remaining>0 and candidate.projectile_speed==0
 			if counter_strike:
 				candidate=candidate.duplicate(true) as AttackProfile
@@ -376,7 +376,6 @@ func try_action(action: Action) -> OperationResult:
 			if action.action_type in [Action.ActionType.MELEE,Action.ActionType.HEAVY_ATTACK]: weapon_art.begin(weapon_uid,"light" if action.action_type==Action.ActionType.MELEE else "heavy",_family,weapon.moveset.chain_window if weapon and weapon.moveset else .65,float(_weapon_reservation.get("grace",0)) if reserved and bool(_weapon_reservation.get("history",false)) else 0.0)
 			else: weapon_art.reset()
 			_weapon_reservation.clear()
-			needs.exert(.2,context.actor.get_node("StatsComponent").effective_stat("endurance"))
 			mode="attack"; elapsed=0; remaining=profile.windup+profile.active+profile.recovery
 			facing=action.direction.normalized() if action.direction.length_squared()>.01 else facing
 			_hit_targets={}
@@ -386,10 +385,9 @@ func try_action(action: Action) -> OperationResult:
 		Action.ActionType.DODGE:
 			if busy() and mode!="attack": return OperationResult.reject("busy")
 			if mode=="attack" and elapsed<profile.windup+profile.active: return OperationResult.reject("committed_attack")
-			if not stamina.spend(dodge_cost()): return OperationResult.reject("stamina")
+			if not _spend_physical_stamina(dodge_cost(),.5): return OperationResult.reject("stamina")
 			_clear_sequences(); _buffer=null; _buffer_time=0
 			_cancel_work(); _cancel_cast()
-			needs.exert(.5,context.actor.get_node("StatsComponent").effective_stat("endurance"))
 			mode="dodge"; elapsed=0; remaining=.35
 			_credited_dodge=false
 			_dodge_burn_version=buffs.status_version("burning") if buffs and buffs.has_buff("burning") else -1
@@ -581,13 +579,19 @@ func advance(delta: float) -> void:
 	if mode=="spray": factor*=.45
 	if mode in ["stagger","item"]: factor=0
 	var direction:=movement
+	var sprint_cost:=0.0
 	if mode=="dodge": direction=facing; speed=600; factor=burden_speed()
-	elif sprinting and not busy() and not guarding and movement.length_squared()>.01:
-		if stamina.spend(8*delta*burden_cost()*clampf(1+ActorProgression.modifier(context.actor,"stamina.sprint"),.4,1.5)): factor*=1.35
+	elif sprinting and not busy() and not guarding and movement.length_squared()>.01 and not is_preparing():
+		var cost:=8*delta*burden_cost()*clampf(1+ActorProgression.modifier(actor,"stamina.sprint"),.4,1.5)
+		if stamina.can_spend(cost):
+			sprint_cost=cost
+			factor*=1.35
 	if actor.get_node("SkillManager").combinations.is_busy(): factor=0
 	actor.velocity=direction*speed*factor
 	if direction.length_squared()>.01:
 		actor.move_and_slide()
+		if sprint_cost>0 and actor.get_position_delta().dot(direction)>TIME_EPSILON:
+			_spend_physical_stamina(sprint_cost)
 		if not busy() and not guarding: facing=direction.normalized()
 	if holding_arrow() and not busy():
 		var held:=_held_profile(float(_weapon_hold.age)+TIME_EPSILON>=WEAPON_HOLD_SECONDS)
@@ -732,7 +736,7 @@ func defend(hit: HitContext,result: HitResult,impact: float) -> void:
 			var manager:=context.actor.get_node_or_null("EquipmentManager") as EquipmentManager
 			var shield:=manager and manager.get_all_equipped().any(func(item): return item.world_shape=="shield")
 			var cost:=maxf(1,impact)*(.4 if shield else .6)*activity_efficiency(SkillMastery.School.DEFENSE)*(hit.strike.guard_pressure if hit.strike else 1.0)*clampf(1+ActorProgression.modifier(context.actor,"stamina.guard"),.4,1.5)
-			if stamina.spend(cost):
+			if _spend_physical_stamina(cost):
 				result.blocked=true
 				result.parried=guard_age<=PARRY_WINDOW and not _parry_spent and (not hit.strike or hit.strike.guard_pressure<=1.0)
 				if result.parried:
@@ -775,6 +779,13 @@ func clear_input() -> void:
 	_clear_sequences()
 	movement=Vector2.ZERO; guarding=false; sprinting=false
 	_buffer=null; _buffer_time=0
+func _spend_physical_stamina(cost: float,fatigue := 0.0) -> bool:
+	if not stamina.can_spend(cost): return false
+	var endurance: int=context.actor.get_node("StatsComponent").effective_stat("endurance")
+	# Update the same needs object before spend emits changed. No signals or callbacks in between.
+	needs.spend_exertion(minf(cost,stamina.current),endurance,1+ActorProgression.modifier(context.actor,"survival.needs"))
+	if fatigue>0: needs.exert(fatigue,endurance)
+	return stamina.spend(cost)
 func burden_cost() -> float:
 	return maxf(1,context.items.weight(context.id)/maxf(1,context.rules.carry_limit+float(ActorProgression.values(context.actor).carry_bonus))) if context.items else 1.0
 func dodge_cost() -> float:
