@@ -12,5 +12,6 @@ stack_behavior = 1
 max_stacks = 3
 tick_damage = 5
 tick_damage_scaling = 0.3
+tactical_hint = "在干地完成战术闪避可扑灭原有燃烧 1 层。途中仍会受伤，重新着火或被打断则无效。接触水域可洗去全部燃烧。"
 
 category = 2

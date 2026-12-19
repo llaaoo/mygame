@@ -48,7 +48,7 @@ func _run() -> void:
 	var oil := cell + Vector2i(2,0)
 	surfaces.force_set_surface(oil, "oiled", 2)
 	surfaces.apply_tags(oil, ["fire"], "元素近战")
-	GameRuntime.instance.get_simulation_runtime().tick(.05)
+	GameRuntime.instance.get_simulation_runtime().tick(.5)
 	check(game.progress.verified_reactions.has("surface:oil_fire") and game.progress.verified_reactions.has("surface:dry_fire"), "Spread lost either the initiating or adjacent discovery")
 	check("油地＋火" in game.ui.message.text, "A secondary dry cell hid oil ignition")
 	game.ui._process(3.6)

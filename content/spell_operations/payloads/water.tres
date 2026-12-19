@@ -5,7 +5,7 @@
 script = ExtResource("1")
 id = "water"
 title = "清水喷洒"
-description = "消耗饮用水，洗除燃烧、中毒与麻痹；喷出后不能再饮用。残水仍可导电或受污染。"
+description = "消耗所选清水喷剂1剂。直接喷中可洗除燃烧、中毒与麻痹。地上残水可洗去燃烧和中毒，也会导电或受污染。"
 material_id = "water_sprayer"
 tags = ["water", "spray"]
 field_type = ""

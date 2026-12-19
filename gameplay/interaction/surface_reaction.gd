@@ -9,6 +9,7 @@ extends Resource
 @export var result_state: String = "dry"           ## 结果状态
 @export var result_duration: float = 5.0           ## 结果状态持续时间
 @export var spread_to_neighbors: bool = false      ## 是否传播到相邻格
+@export_range(0.0, 5.0, 0.05) var spread_delay: float = 0.0  ## 每一跳的模拟秒数
 @export var spread_tags: Array[String] = []        ## 传播时携带的标签
 @export var spread_damage: float = 0.0             ## 传播伤害（会被衰减）
 @export var entity_status_path: String = ""        ## 对站在该格上的实体施加的 Buff 路径（可选）

@@ -46,33 +46,44 @@ func apply_tags(cell: Vector2i, tags: Array[String], source: String = "") -> boo
 	return _apply_tags(cell, tags, source, {})
 
 
-func _apply_tags(cell: Vector2i, tags: Array[String], source: String, conducted: Dictionary) -> bool:
+func apply_propagation(job: PropagationScheduler.PropagationJob) -> bool:
+	if not _connected(job.source_cell, job.target_cell): return false
+	return _apply_tags(job.target_cell, job.tags, PropagationScheduler.SOURCE_PREFIX + str(job.source_cell), {}, job)
+
+
+func _apply_tags(cell: Vector2i, tags: Array[String], source: String, conducted: Dictionary, parent: PropagationScheduler.PropagationJob = null) -> bool:
 	if not _surface_scheduler:
 		return false
 
-	var surf := _surface_scheduler.get_surface(cell)
-	var current_state: String = surf.get("state", "dry")
+	var rule := _matching_reaction(_surface_scheduler.state_at(cell), tags)
+	return rule != null and _apply_reaction(cell, rule, tags, source, conducted, parent)
 
+func _matching_reaction(current_state: String, tags: Array[String]) -> SurfaceReaction:
 	var rules: Array = _reactions.get(current_state, [])
 	for rule in rules:
 		if not rule is SurfaceReaction:
 			continue
 		if rule.matches(current_state, tags):
-			_apply_reaction(cell, rule, tags, source, conducted)
-			return true
+			return rule
+	return null
 
-	return false
+
+func would_ignite(job: PropagationScheduler.PropagationJob, state: String) -> bool:
+	var rule := _matching_reaction(state, job.tags)
+	return rule != null and rule.result_state == "burning" and _connected(job.source_cell, job.target_cell)
 
 
 ## 执行单个反应
-func _apply_reaction(cell: Vector2i, rule: SurfaceReaction, tags: Array[String], source: String, conducted: Dictionary) -> void:
-	# 更新表面状态
-	_surface_scheduler.set_surface(cell, rule.result_state, rule.result_duration, source)
+func _apply_reaction(cell: Vector2i, rule: SurfaceReaction, tags: Array[String], source: String, conducted: Dictionary, parent: PropagationScheduler.PropagationJob) -> bool:
+	if not _surface_scheduler.set_surface(cell, rule.result_state, rule.result_duration, source): return false
 	if rule.required_state == "wet" and rule.result_state == "electrified":
 		_conduct_connected_water(cell, rule.result_duration, source, conducted)
 	if rule.spread_to_neighbors and _propagation_scheduler:
+		# Only the rule that actually matched can schedule the next generation.
+		var depth := parent.depth + 1 if parent else 1
+		var strength := parent.damage * PropagationScheduler.PROPAGATION_DECAY if parent else rule.spread_damage
 		for neighbor in _neighbor_cells(cell):
-			_propagation_scheduler.enqueue(cell, neighbor, rule.spread_damage, 1, rule.spread_tags)
+			_propagation_scheduler.enqueue(cell, neighbor, strength, depth, rule.spread_tags, rule.spread_delay)
 
 	print("🧪 Surface: %s + %s → %s (%.1fs) [%s]" % [rule.required_state, tags, rule.result_state, rule.result_duration, source])
 
@@ -81,10 +92,20 @@ func _apply_reaction(cell: Vector2i, rule: SurfaceReaction, tags: Array[String],
 		for entity in _spatial_index.query_cell(cell):
 			if entity is Node2D and cell_at(entity.global_position) == cell:
 				apply_surface_to(entity)
+	return true
 
 
 func _neighbor_cells(cell: Vector2i) -> Array[Vector2i]:
 	return [cell + Vector2i.LEFT, cell + Vector2i.RIGHT, cell + Vector2i.UP, cell + Vector2i.DOWN]
+
+## Only the shared edge is blocked. A connected medium can still go around a wall.
+func _connected(from: Vector2i, to: Vector2i) -> bool:
+	if not is_inside_tree(): return false
+	var start := Vector2(from) * 64 + Vector2(32, 32)
+	var end := Vector2(to) * 64 + Vector2(32, 32)
+	var ray := PhysicsRayQueryParameters2D.create(start, end, 1)
+	ray.hit_from_inside = true
+	return get_viewport().world_2d.direct_space_state.intersect_ray(ray).is_empty()
 
 func _conduct_connected_water(origin: Vector2i, duration: float, source: String, visited: Dictionary) -> void:
 	# One bounded world reaction; damage remains in the existing status tick path.
@@ -97,7 +118,7 @@ func _conduct_connected_water(origin: Vector2i, duration: float, source: String,
 		for neighbor in _neighbor_cells(current):
 			if visited.has(neighbor) or visited.size() >= 48:
 				continue
-			if get_surface(neighbor).get("state", "dry") != "wet":
+			if _surface_scheduler.state_at(neighbor) != "wet" or not _connected(current, neighbor):
 				continue
 			visited[neighbor] = true
 			force_set_surface(neighbor, "electrified", duration, source)
@@ -116,7 +137,8 @@ func surface_at(position: Vector2) -> Dictionary:
 	return get_surface(cell_at(position))
 
 func danger_at(position: Vector2, actor: Node = null) -> float:
-	var definition := SurfaceCatalog.definition(str(surface_at(position).get("state", "dry")))
+	if not _surface_scheduler: return 0.0
+	var definition := SurfaceCatalog.definition(_surface_scheduler.state_at(cell_at(position)))
 	if not definition: return 0.0
 	if is_instance_valid(actor) and not definition.danger_status.is_empty() and not ElementCatalog.can_affect(actor, definition.danger_status):
 		return 0.0

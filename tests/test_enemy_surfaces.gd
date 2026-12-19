@@ -6,6 +6,43 @@ func check(value: bool, message: String) -> void:
 	if not value:
 		errors.append(message)
 		push_error(message)
+
+func _check_crossing(enemy: Enemy, surfaces: SurfaceManager, cell: Vector2i) -> void:
+	var awareness := enemy.surface_awareness
+	var brain := EnemyCharacterBrain.new(enemy)
+	var corner := Vector2(cell) * 64
+	var origin := corner + Vector2(60, 32)
+	var diagonal := Vector2.ONE.normalized()
+	enemy.global_position = origin
+	# Make the dry tie-break favour down-right regardless of this body's ID.
+	var target := Node2D.new()
+	enemy.get_parent().add_child(target)
+	var offset := diagonal.orthogonal() * 128
+	target.global_position = origin + offset
+	if brain._safe_side(target).dot(diagonal) < 0: target.global_position = origin - offset
+	check(brain._safe_side(target).dot(diagonal) > .99, "Dry side-step fixture did not favour the crossing")
+	surfaces.force_set_surface(cell + Vector2i.RIGHT, "burning", 12)
+	check(surfaces.danger_at(origin + diagonal * 64, enemy) == 0, "Crossing fixture needs a dry endpoint")
+	awareness.steer(diagonal)
+	awareness.tick(.25)
+	enemy.resolve_action(Action.move(diagonal, enemy))
+	check(not enemy.velocity.is_zero_approx() and enemy.velocity.normalized().dot(diagonal) < .99, "Enemy moved through fire to a dry endpoint")
+	enemy.global_position = origin
+	check(brain._safe_side(target).dot(diagonal) < -.99, "Dodge ignored fire between dry endpoints")
+	check(brain._safe_side(target, true).dot(diagonal) < -.99, "Shot reposition ignored fire between dry endpoints")
+	enemy.add_to_group("fire_immune")
+	awareness.tick(.25)
+	check(awareness.direction.dot(diagonal) > .99 and brain._safe_side(target).dot(diagonal) > .99, "Route scoring ignored fire immunity")
+	enemy.remove_from_group("fire_immune")
+	target.free()
+	# Entry order matters even for a sliver of a cell; a shared corner alone is safe.
+	surfaces.force_set_surface(cell + Vector2i.DOWN, "burning", 12)
+	enemy.global_position = corner + Vector2(31.75, 32)
+	check(awareness.path_danger(surfaces, diagonal * 64) > 0, "Subpixel crossing escaped route scoring")
+	enemy.global_position = corner + Vector2(32, 32)
+	check(awareness.path_danger(surfaces, diagonal * 64) == 0, "Corner contact counted two unvisited neighbours")
+	surfaces.force_set_surface(cell + Vector2i.DOWN, "dry", 0)
+
 func _run() -> void:
 	var fixture := Fixture.new(self)
 	var game: MVPGame = await fixture.boot()
@@ -34,7 +71,7 @@ func _run() -> void:
 	enemy.surface_awareness = awareness
 	var surfaces := GameRuntime.instance.get_simulation_runtime().get_surface_manager()
 	var cell := SurfaceManager.cell_at(enemy.global_position)
-	surfaces.force_set_surface(cell + Vector2i.RIGHT, "burning", 12)
+	_check_crossing(enemy, surfaces, cell)
 	awareness.steer(Vector2.RIGHT)
 	awareness.tick(.25)
 	check(awareness.direction.dot(Vector2.RIGHT) < .99 and awareness.last_candidate_queries <= 8, "Enemy ignored danger ahead or exceeded candidate budget")

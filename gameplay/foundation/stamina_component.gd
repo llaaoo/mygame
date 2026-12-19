@@ -7,8 +7,10 @@ var maximum := 100.0
 var current := 100.0
 var delay := 0.0
 var regeneration := 10.0
+func can_spend(amount: float) -> bool:
+	return amount>=0 and current+.00001>=amount
 func spend(amount: float) -> bool:
-	if amount<0 or current+.00001<amount: return false
+	if not can_spend(amount): return false
 	current=maxf(0,current-amount)
 	delay=.8
 	_notify()

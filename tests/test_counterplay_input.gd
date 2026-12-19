@@ -35,8 +35,21 @@ func run() -> void:
 	var surfaces:=SurfaceManager.instance
 	check(surfaces.surface_at(base+Vector2(192,0)).state=="oiled","Real spray failed to create the target oil cell")
 	await capture("counterplay-oil-preparation")
-	await key(KEY_1,true); await key(KEY_1,false); await create_timer(.4).timeout
-	check(actor.mana_component.mp==mp-4 and surfaces.surface_at(base+Vector2(128,0)).state=="burning","Real 1 did not turn the prepared oil into fire for 4 MP")
+	await key(KEY_1,true); await key(KEY_1,false)
+	var origin:=base+Vector2(192,0)
+	var delivery:=base+Vector2(128,0)
+	for i in range(60):
+		if surfaces.surface_at(origin).state=="burning": break
+		await frames(1)
+	check(actor.mana_component.mp==mp-4 and surfaces.surface_at(origin).state=="burning","Real 1 did not ignite the prepared oil for 4 MP")
+	check(SurfaceManager.cell_at(delivery) in GameRuntime.instance.get_simulation_runtime().pending_ignitions() and surfaces.surface_at(delivery).state!="burning","Neighbor did not give warning before the sweep")
+	# The ground overlay redraws at 10 Hz.
+	await create_timer(.15).timeout
+	await capture("counterplay-ember-warning")
+	for i in range(60):
+		if surfaces.surface_at(delivery).state=="burning": break
+		await frames(1)
+	check(surfaces.surface_at(delivery).state=="burning","Warned ground never caught fire")
 	# Earn the sweep with real light/heavy strokes away from the delivery target.
 	actor.position=base; actor.get_node("Camera2D").reset_smoothing()
 	await aim_world(base+Vector2(0,-150))

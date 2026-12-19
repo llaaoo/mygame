@@ -5,14 +5,18 @@ const RULE_IDS := ["oil_fire", "wet_ice", "wet_fire", "burn_ice", "burn_wet", "d
 static var _states: Array[SurfaceDefinition] = []
 static var _rules: Array[SurfaceReaction] = []
 
-static func all_definitions() -> Array[SurfaceDefinition]:
+static func _load_states() -> void:
 	if _states.is_empty():
 		for id in STATE_IDS:
 			_states.append(load("res://content/surfaces/%s.tres" % id) as SurfaceDefinition)
+
+static func all_definitions() -> Array[SurfaceDefinition]:
+	_load_states()
 	return _states.duplicate()
 
 static func definition(id: String) -> SurfaceDefinition:
-	for entry in all_definitions():
+	_load_states()
+	for entry in _states:
 		if entry.id == id: return entry
 	return null
 

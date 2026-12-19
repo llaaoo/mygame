@@ -76,7 +76,7 @@ func run() -> void:
 	check(sm.use_source("slot_0", game.player, CastContext.simple(game.player, Vector2.ONE.normalized(), sm.pool.get_skill("ignite"))), "Fire action rejected at kindling")
 	sm.combinations.tick(.6)
 	await create_timer(.25).timeout
-	GameRuntime.instance.get_simulation_runtime()._propagation_scheduler.tick(.1)
+	GameRuntime.instance.get_simulation_runtime()._propagation_scheduler.tick(.5)
 	check(SurfaceManager.instance.surface_at(game.player.position).get("state", "dry") == "dry", "Field cooking has no safe position within interaction range")
 	check(survival.has_heat(pot, spec) and survival.cooking_cost("ration", pot, spec) == {"grain": 1}, "Actual fire did not substitute cooking fuel")
 	game.player.position = pot.position

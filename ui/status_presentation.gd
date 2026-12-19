@@ -41,6 +41,14 @@ static func remedy_hint(player: Player,status: String) -> String:
     var key:=InputBindings.label(InputBindings.action_for_source(source))
     if key!="—":return key+" · "+item.display_name+effect
    if fallback.is_empty():fallback=InputBindings.menu_help("N · "+item.display_name+effect)
+ if status=="burning" and context.actions and context.actions.active():
+  var actions:=context.actions
+  var buffs:=player.get_node_or_null("BuffManager") as BuffManager
+  if actions.mode=="dodge":return "干地落脚才可扑火"
+  if not buffs or buffs.prevents_actions() or actions.busy() or player.ui_blocked:return fallback
+  if not actions.stamina.can_spend(actions.dodge_cost()):return "体力不足 · 离开火地" if fallback.is_empty() else fallback
+  var dodge:=InputBindings.label("dodge")
+  if dodge!="—":return dodge+" · 闪到干地减1层"
  return fallback
 
 static func _cleanses(item: ItemData,status: String) -> bool:

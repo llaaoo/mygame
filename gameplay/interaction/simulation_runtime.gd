@@ -72,7 +72,7 @@ func setup_dependencies(spatial_index: WorldSpatialIndex, state_manager: WorldSt
 
 	# 传递依赖给子调度器
 	if _propagation_scheduler:
-		_propagation_scheduler.setup(_surface_scheduler, spatial_index, _surface_manager)
+		_propagation_scheduler.setup(_surface_scheduler, _surface_manager)
 	if _respawn_scheduler:
 		_respawn_scheduler.setup(state_manager)
 
@@ -120,6 +120,11 @@ func tick(delta: float) -> void:
 	var generation := _region_generation
 	while delta > 0.0 and generation == _region_generation:
 		var step := minf(delta, CONTACT_INTERVAL - _tick_accumulator)
+		# A fire lit between contacts must reach water before a later expiry,
+		# including when travel or a slow frame advances multiple contacts.
+		var until_spread := _propagation_scheduler.time_until_next()
+		if until_spread > .000001:
+			step = minf(step, until_spread)
 		delta -= step
 		_tick_accumulator += step
 		var contact := _tick_accumulator >= CONTACT_INTERVAL - 1e-9
@@ -153,6 +158,9 @@ func _tick_entities(delta: float) -> void:
 
 
 ## 公开访问器（替代外部直接访问 _surface_manager）
+func pending_ignitions() -> Array[Vector2i]:
+	return _propagation_scheduler.pending_ignitions()
+
 func get_surface_manager() -> SurfaceManager:
 	return _surface_manager
 
