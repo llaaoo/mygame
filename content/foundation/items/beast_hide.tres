@@ -4,7 +4,7 @@
 script = ExtResource("item")
 id = "beast_hide"
 display_name = "完整兽皮"
-description = "配灰烬制成抹布，或留一张给防具做稳架整修。整修铺也会收购。"
+description = "配铭刻灰鞣成布料，或留一张给防具做稳架整修。萨芙也收整张的皮。"
 weight = 0.6
 stackable = true
 max_stack = 99

@@ -102,7 +102,8 @@ func _bootstrap() -> void:
 	var saves := SaveManager.instance
 	saves.active_slot = save_slot
 	saves.progress_only = true
-	saves.register_section(save_section, progress)
+	if saves.register_section(save_section, progress):
+		tree_exiting.connect(_release_progress.bind(saves.repository,save_section),CONNECT_ONE_SHOT)
 	saves.progress_reload_requested.connect(reload_progress)
 	saves.before_save.connect(_sync_progress)
 	var saved_progress:=saves.read_extension(save_slot, save_section)
@@ -246,6 +247,11 @@ func _clear_temporary() -> void:
 	GameRuntime.instance.get_region_session().leave(region_root, player)
 	region_root = null
 	active_enemies.clear()
+
+func _release_progress(repository: SaveRepository,section: String) -> void:
+	# The scene's SaveManager may already be gone or replaced during reload.
+	if repository.sections.owner_for(section)==progress:
+		repository.sections.unregister(section)
 
 func _change_region(destination: String, arrival: Vector2 = Vector2.INF) -> void:
 	var previous_hp := player.health_component.hp

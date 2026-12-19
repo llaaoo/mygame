@@ -24,6 +24,10 @@ func topic(id: String) -> NpcTopic:
 	for entry in topics:
 		if entry.id==id: return entry
 	return null
+func production_topic() -> NpcTopic:
+	for entry in topics:
+		if entry and entry.kind==NpcTopic.Kind.SERVICE and entry.service=="production":return entry
+	return null
 func validation_errors() -> Array[String]:
 	var errors: Array[String]=[]; var seen: Dictionary={}
 	if actor_id.is_empty() or "/" in actor_id or "|" in actor_id or region_id.is_empty() or role.is_empty() or greeting.is_empty() or not character or not work_location().is_finite() or not rest_location().is_finite() or topics.size()>128: errors.append("Invalid NPC profile")
@@ -49,6 +53,10 @@ func validation_errors() -> Array[String]:
 	for entry in topics:
 		if not entry or seen.has(entry.id): errors.append("Missing/duplicate NPC topic"); continue
 		seen[entry.id]=true; errors.append_array(entry.validation_errors())
+		if not entry.supply_order_id.is_empty():
+			var order:=ProductionCatalog.default_catalog().definition(entry.supply_order_id)
+			if not production_topic() or not order or not order.recipe or order.actor_id!=actor_id or not order.recipe.inputs.has_all(entry.requested_items.keys()):
+				errors.append("Invalid supply order for "+actor_id+"/"+entry.id+": "+entry.supply_order_id)
 		if not entry.story_thread.is_empty():
 			var key: Array=[entry.story_thread,entry.story_stage]
 			if stages.has(key): errors.append("Duplicate story stage: "+entry.id)

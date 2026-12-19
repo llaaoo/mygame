@@ -7,4 +7,4 @@ inputs = {"beast_hide": 1, "ash": 1}
 output_id = "cloth"
 output_count = 2
 fieldcraft_skill = "skinning"
-title = "鞣制兽皮抹布"
+title = "鞣制兽皮取布"

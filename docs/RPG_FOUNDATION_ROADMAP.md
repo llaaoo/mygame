@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | 07 共同角色能力 | **部分**。[ActorContext](../gameplay/foundation/actor_context.gd)注入规则、库存、动作、技艺与魔法。[实际食用](../gameplay/foundation/actor_item_use.gd)从口袋支付。 | 给玩家、敌人和服务 NPC 同样的物品与资格，比较能否使用及被拒原因。模式差异由 [RulesetDefinition](../gameplay/foundation/data/ruleset_definition.gd)解释。 |
 | 08 日程与代办 | **部分**。[交付条件](../gameplay/social/npc_conversation_service.gd)用于手札、[追踪](../gameplay/frontier/frontier_guidance.gd)和交谈。萨芙死亡后可追踪艾妲，报酬来自萨芙遗产。 | 继续核对跨日、换区和代办失效。生产者死亡不补钱、不自动复工。 |
-| 09 有限经济 | **已接入**。[完整兽皮与铭刻灰制布](../content/crafting/hide_bindings.tres)、[毒腺液与苦叶制浓缩毒剂](../content/crafting/gland_venom.tres)、[炭屑与金属碎料制箭](../content/crafting/arrows.tres)均有[店家排产配置](../content/production/catalog.tres)，[整修柜台](../gameplay/frontier/refit_counter.gd)有留料方案。 | 先核对兽皮从交货到回购的账，再复用到浓毒、箭。仅在实测反复断供时试验按库存目标开工，禁止凭空收购和补货。 |
+| 09 有限经济 | **已接入**。[猎获物差事](../content/social/merchant.tres)可查看制布与炼毒的实际缺料、工期和店存。[兽皮供货到回购](FIRST_EXPEDITION_LOOP.md#受控回购记录)已核对双方收支、工期与重启。[制箭](../content/crafting/arrows.tres)有排产，[整修柜台](../gameplay/frontier/refit_counter.gd)有留料方案。 | 两次自然远征核对玩家能否发现并用上供货路线。补浓缩毒剂、箭的完整收支。仅在实测反复断供时试验按库存目标开工，禁止凭空收购和补货。 |
 | 10 产权及关系 | **已接入**。[目击、纠纷、服务限制、归还与赔偿](RPG_WORLD_DEPTH.md)已有实现和[领域用例](../tests/test_world_depth_property.gd)。 | 依赖 02。日志说明被限制的服务、可去的地点和解决方式。验证无人目击、物主死亡、部分消耗、原物已落地和读档。结清后保留关系后果。 |
 | 11 报告与区域后果 | **已接入**。[首返](FIRST_EXPEDITION_LOOP.md)有缺布替代线索，已能接续多区与[最终裁定](../gameplay/frontier/prison_reckoning.gd)。 | 依赖 01、04、08。区分镇内报告与必须当面交付的人情。验证原主或代办、缺布来源失效、泵站互斥选择和巡河交卷，换区重启后只保留有效追踪，奖励一次。 |
 | 12 持续远征 | **待验证**。已有[负重、生存与返程](SURVIVAL_EXPEDITION.md)、[首返重进用例](../tests/test_first_expedition_loop.gd)和上表分段实测。 | 依赖 05–11。未觉醒新档自然完成两趟，包含一次真实短缺、整备与重启。再延续到巡河报告，另用分档验证掉包、败退与救援代价。 |

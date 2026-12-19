@@ -38,14 +38,14 @@ func open(id: String) -> void:
 	screen.setup(game.session.conversations,result,service.bind(id),game.ui.close_modal,game.ui.notify)
 	game.ui.show_view("交谈",screen)
 	game.ui.modal.set_meta("npc_conversation",id)
-func service(kind: String,id: String) -> void:
+func service(kind: String,order_id: String,id: String) -> void:
 	if not game.session.conversations.reason(id,true).is_empty(): return
 	var profile:=game.session.conversations.catalog.profile(id)
 	if not profile or not profile.topics.any(func(topic: NpcTopic): return topic.kind==NpcTopic.Kind.SERVICE and topic.service==kind): return
 	var adapter:=adapter_for(id)
 	match kind:
 		"trade": adapter.show()
-		"production": adapter.show_production()
+		"production": adapter.show_production(order_id)
 		"training": adapter.show_training()
 		"quests": game._show_quests()
 		"progression": game.presenter._show_progression()

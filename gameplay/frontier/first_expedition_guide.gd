@@ -70,7 +70,7 @@ func cloth_goal() -> Dictionary:
   for door in game.catalog.regions.camp.exits:
    if door.target==inn.id:return _point("灰苇客栈公柜或有余布","camp",door.pos)
  if not market_goal.is_empty():return market_goal
- var advice:="收集兽皮与灰烬，回工作台鞣布" if recipe and supplies.knows_recipe(recipe.id) else "可学剥皮，用兽皮和灰烬鞣布"
+ var advice:="收集完整兽皮与铭刻灰，回工作台鞣布" if recipe and supplies.knows_recipe(recipe.id) else "到整修作坊找剥皮入门书，用完整兽皮和铭刻灰鞣布"
  return {"title":advice,"known":false,"region":"","navigate":false}
 
 func _cloth_market() -> Dictionary:
@@ -78,20 +78,53 @@ func _cloth_market() -> Dictionary:
  if not market:return {}
  var store:=game.session.inventory
  var merchant:=game.session.actor_for_id(market.actor_id) as ServiceNPC
- var uid:=store.find_owned(market.actor_id,"cloth")
- if uid.is_empty() or game.session.actor_records.get(market.actor_id,{}).get("dead",false):return {}
+ if game.session.actor_records.get(market.actor_id,{}).get("dead",false):return {}
  if merchant and merchant.health_component.is_dead:return {}
  if not game.session.law.service_reason(market.actor_id).is_empty() or game.session.relations.attitude(market.actor_id,"player")=="hostile":return {}
  var profile:=game.session.conversations.catalog.profile(market.actor_id)
  var routine:=profile.daily_schedule().get_entry_for_hour(float(game.session.hour_query.call()))
  var working: bool=merchant.on_duty() if merchant else routine!=null and routine.target_marker=="work"
+ if store.clean_count(market.actor_id,"cloth")==0:
+  return _cloth_order(profile,working)
  if not working:return {"title":"萨芙歇业中，可休息后问布价","known":false,"region":"","navigate":false}
- var price:=game.town_services.price(uid,true)
+ var price:=game.town_services.catalogue_price(store.definitions["cloth"],true)
  if not store.can_pay("player",{"coin":price}):
   return {"title":"萨芙卖布要%d币，可卖余物筹钱"%price,"known":false,"region":"","navigate":false}
  var goal:=_point("找萨芙买布 · 每份%d币"%price,market.region_id,market.position)
  goal.navigate=true
  return goal
+
+func _cloth_order(profile: NpcProfile,working: bool) -> Dictionary:
+ var market:=profile.market
+ if not market or not market.production_services:return {}
+ var production:=game.session.production
+ var topic:=profile.topic("hides")
+ if not topic or topic.supply_order_id.is_empty():return {}
+ var order:=production.catalog.definition(topic.supply_order_id)
+ if not order or order.actor_id!=market.actor_id or order.recipe.output_id!="cloth":return {}
+ var state:=production.status(order.id)
+ if not state.scheduled and state.available.get("beast_hide",0)==0:return {}
+ var message:=""
+ var visit:=false
+ if not state.missing.is_empty():
+  var needs: PackedStringArray=[]
+  visit=true
+  for key in state.missing:
+   needs.append("%s ×%d"%[game.survival.supplies.title(key),state.missing[key]])
+   if game.session.inventory.clean_count("player",key)<state.missing[key]:visit=false
+  message="萨芙制布缺"+"、".join(needs)+("，带去整修铺核价" if visit else "")
+ elif state.reason=="capacity":message="萨芙库位不足，先腾出店内空间"
+ elif state.scheduled and not state.blocked:
+  message="店内制布还需%d游戏分钟，完工后另购"%ceili(state.remaining*60/production.seconds_per_hour)
+ else:
+  visit=true
+  message="找萨芙安排制布，成品另购" if not state.scheduled else "找萨芙核对停工的制布订单"
+ if visit and working:
+  var goal:=_point(message,market.region_id,market.position)
+  goal.navigate=true
+  return goal
+ if visit:message="萨芙歇业中，当值后再去整修铺"
+ return {"title":message,"known":false,"region":"","navigate":false}
 
 func next_journey() -> Dictionary:
  if not game.progress.claims.has(REPORT):return {}

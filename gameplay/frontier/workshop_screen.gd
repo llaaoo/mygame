@@ -26,6 +26,8 @@ func build(adapter: TownServices,focus_id: String) -> ExpeditionScreen:
 		var label:=W.label("",14,true)
 		card.add_child(label)
 		var button:=W.button("",_request.bind(definition.id))
+		button.set_meta("ui_action","toggle_order")
+		button.set_meta("order_id",definition.id)
 		card.add_child(button)
 		var inspect:=W.button("供货与成品",_select.bind(definition.id))
 		inspect.set_meta("ui_action","inspect_order")
@@ -40,7 +42,18 @@ func build(adapter: TownServices,focus_id: String) -> ExpeditionScreen:
 	screen.add_child(timer)
 	timer.timeout.connect(_refresh)
 	_select(focus_id)
+	if not selected.is_empty() and selected.definition.id==focus_id:
+		screen.ready.connect(_reveal_order.bind(focus_id),CONNECT_ONE_SHOT)
 	return screen
+
+func _reveal_order(id: String) -> void:
+	# Scroll after layout without moving keyboard focus onto a start/cancel action.
+	var tree:=get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	if not is_inside_tree() or selected.is_empty() or selected.definition.id!=id:return
+	var list:=screen.rows.get_parent() as ScrollContainer
+	list.ensure_control_visible(selected.button)
 
 func _request(id: String) -> void:
 	var row:=_find(id)

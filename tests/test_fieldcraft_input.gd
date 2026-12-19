@@ -51,7 +51,7 @@ func run() -> void:
 	check(store.count("player","beast_hide")==1 and store.entries(HOUND+".anatomy").size()==1,"Actual F work did not produce hide and retain unlearned fangs")
 	await at(Vector2(-3100,1800));await tap(KEY_F)
 	store.receive("player","ash",1) # Controlled manufacturing input; hide is from the actual fight/work.
-	await click("鞣制兽皮抹布");await capture("05-hide-manufacturing");await click("加工：布料");await tap(KEY_ESCAPE)
+	await click("鞣制兽皮取布");await capture("05-hide-manufacturing");await click("加工：布料");await tap(KEY_ESCAPE)
 	check(store.count("player","beast_hide")==0 and store.count("player","cloth")>=2,"Actual workbench did not transform harvested hide")
 	# Actual NPC service path to advanced knowledge; tuition stock is controlled.
 	store.receive("player","coin",6)

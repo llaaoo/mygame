@@ -17,6 +17,7 @@ var _favor_status: Label
 var _stock_label: Label
 var _reason_label: Label
 var _favor_button: Button
+var _supply_button: Button
 func setup(domain: NpcConversationService,handle: Dictionary,services: Callable,close: Callable,notice: Callable) -> void:
 	conversation=domain; token=handle.token; npc_id=handle.id; service_request=services; close_request=close; notify=notice
 	size_flags_horizontal=Control.SIZE_EXPAND_FILL; size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -80,12 +81,13 @@ func _select(id: String) -> void:
 	_response=str(result.get("response",result.get("reason","")))
 	if result.accepted and entry.kind==NpcTopic.Kind.SERVICE:
 		_closed=true
-		if service_request.is_valid(): service_request.call(result.service)
+		if service_request.is_valid(): service_request.call(result.service,"")
 		return
 	_refresh()
 func _detail() -> void:
 	W.clear(_screen.detail)
 	_favor_status=null; _stock_label=null; _reason_label=null; _favor_button=null
+	_supply_button=null
 	var profile:=conversation.catalog.profile(npc_id)
 	_screen.detail.add_child(W.label(profile.character.title,22))
 	_screen.detail.add_child(W.label(_response,16))
@@ -99,7 +101,35 @@ func _detail() -> void:
 	_stock_label=W.label("",14,true); _screen.detail.add_child(_stock_label)
 	_reason_label=W.label("",14,true); _screen.detail.add_child(_reason_label)
 	_favor_button=W.button("",_favor); _screen.detail.add_child(_favor_button)
+	if not entry.supply_order_id.is_empty() and profile.production_topic():
+		_supply_button=W.button("查看这批原料的排产",_inspect_supply)
+		_supply_button.set_meta("ui_action","favor_production")
+		_supply_button.set_meta("order_id",entry.supply_order_id)
+		_screen.detail.add_child(_supply_button)
 	_update_favor()
+
+func _inspect_supply() -> void:
+	var profile:=conversation.catalog.profile(npc_id)
+	var entry:=profile.topic(_selected)
+	if not entry or entry.supply_order_id.is_empty() or not profile.production_topic():return
+	var refused:=_supply_reason(entry)
+	if not refused.is_empty():
+		notify.call(refused)
+		return
+	var result:=conversation.choose(token,profile.production_topic().id)
+	if not result.accepted:
+		notify.call(result.reason)
+		return
+	_closed=true
+	service_request.call(result.service,entry.supply_order_id)
+
+func _supply_reason(entry: NpcTopic) -> String:
+	var refused:=conversation.handle_reason(token,true)
+	if refused.is_empty():refused=conversation.topic_reason(npc_id,entry)
+	if refused.is_empty():refused=conversation.topic_reason(npc_id,conversation.catalog.profile(npc_id).production_topic())
+	if refused.is_empty():refused=conversation.session.law.service_reason(npc_id)
+	return refused
+
 func _update_favor() -> void:
 	if not is_instance_valid(_favor_button): return
 	var entry:=conversation.catalog.profile(npc_id).topic(_selected)
@@ -108,6 +138,12 @@ func _update_favor() -> void:
 	_stock_label.text="交付："+_items(entry.requested_items,"player")+"\n报酬："+_items(entry.payment,npc_id)+"\n信任 +%d；每批仅结算一次。"%entry.trust_reward
 	var refused:=conversation.handle_reason(token,true)
 	if refused.is_empty(): refused=conversation.topic_reason(npc_id,entry)
+	if _supply_button:
+		var supply:=conversation.supply_summary(npc_id,entry)
+		if not supply.is_empty():_stock_label.text+="\n"+supply
+		var reason:=_supply_reason(entry)
+		_supply_button.disabled=supply.is_empty() or not reason.is_empty()
+		_supply_button.tooltip_text=reason if not reason.is_empty() else _supply_button.text
 	if refused.is_empty() and state in ["accepted","waiting"]: refused=conversation.favor_reason(npc_id,entry)
 	if entry.repeat_hours>0:_stock_label.text+="\n最多%d批，每批间隔%.1f小时；报酬由委托人支付。"%[entry.maximum_deliveries,entry.repeat_hours]
 	_reason_label.text=refused; _reason_label.visible=not refused.is_empty()
