@@ -88,8 +88,6 @@ func _configure(skill: SkillData, id: String) -> void:
 	show_action(skill)
 
 func show_crafts() -> void:
-	var selected:=""
-	var query:=""
 	if not game.is_at_base(): return
 	var supplies: CastingSupplies=game.player.skill_manager.combinations.supplies
 	var screen:=preload("res://gameplay/foundation/ui/expedition_screen.tscn").instantiate() as ExpeditionScreen
@@ -98,40 +96,61 @@ func show_crafts() -> void:
 	screen.tabs.add_child(FoundationWidgets.label("探索解锁配方
 原料取自随身行囊
 备好下一程的补给",13,true))
-	screen.search.text=query
-	screen.search.placeholder_text="查找配方或原料…"
-	var selection:=selected
-	if selection.is_empty():
-		for id in supplies.crafting_recipes:
-			if supplies.knows_recipe(id): selection=id; break
-	screen.set_meta("selected_recipe",selection)
-	var refresh:=func(value: String): _craft_rows(screen,str(screen.get_meta("selected_recipe","")),value)
-	screen.search.text_changed.connect(refresh)
-	screen.status.text="%d项配方 · 选择一项查看产出和原料"%supplies.crafting_recipes.size()
+	screen.search.placeholder_text="查找配方、成品或原料…"
+	var selection:=""
+	for id in supplies.crafting_recipes:
+		if supplies.knows_recipe(id): selection=id; break
+	screen.search.text_changed.connect(func(_value: String): _craft_rows(screen,str(screen.get_meta("selected_recipe",""))))
 	screen.footer.add_child(FoundationWidgets.button("材料与配置",show_materials))
 	screen.footer.add_child(FoundationWidgets.button("继续探索",game.ui.close_modal))
 	game.ui.show_view("营地工作台",screen)
-	_craft_rows(screen,selection,query)
+	_craft_rows(screen,selection)
 
-func _craft_rows(screen: ExpeditionScreen, selected: String, query: String) -> void:
+func _craft_matches(supplies: CastingSupplies,recipe: CraftingRecipe,term: String) -> bool:
+	if term.is_empty() or recipe.title.to_lower().contains(term) or supplies.title(recipe.output_id).to_lower().contains(term): return true
+	for material in recipe.inputs:
+		if supplies.title(material).to_lower().contains(term): return true
+	return false
+
+func _craft_rows(screen: ExpeditionScreen, selected: String) -> void:
+	var focus:=screen.get_viewport().gui_get_focus_owner()
+	var restore_focus:=focus!=null and screen.rows.is_ancestor_of(focus)
 	FoundationWidgets.clear(screen.rows)
 	var supplies: CastingSupplies=game.player.skill_manager.combinations.supplies
-	var recipe_ids:=supplies.crafting_recipes.keys()
+	var term:=screen.search.text.strip_edges().to_lower()
+	var recipe_ids: Array[String]=[]
+	for id in supplies.crafting_recipes:
+		if _craft_matches(supplies,supplies.crafting_recipes[id],term): recipe_ids.append(id)
 	recipe_ids.sort_custom(func(a: String,b: String):
 		if supplies.knows_recipe(a)!=supplies.knows_recipe(b): return supplies.knows_recipe(a)
 		return supplies.title(supplies.crafting_recipes[a].output_id)<supplies.title(supplies.crafting_recipes[b].output_id))
+	if not recipe_ids.has(selected):
+		selected="" if recipe_ids.is_empty() else recipe_ids[0]
+	if selected!=screen.get_meta("selected_recipe",""):
+		(screen.detail.get_parent() as ScrollContainer).scroll_vertical=0
+	screen.set_meta("selected_recipe",selected)
+	screen.status.text="配方 %d / %d · 选择一项查看产出和原料"%[recipe_ids.size(),supplies.crafting_recipes.size()]
 	for id in recipe_ids:
 		var recipe: CraftingRecipe=supplies.crafting_recipes[id]
-		if not query.is_empty() and not (supplies.title(recipe.output_id)+supplies.describe_cost(recipe.inputs)).to_lower().contains(query.to_lower()): continue
 		var preview:=supplies.preview_craft(id)
 		var title:=recipe.title if not recipe.title.is_empty() else supplies.title(recipe.output_id)
 		var status:="可加工 ×%d"%preview.moved if preview.accepted else _craft_reason(preview.reason)
-		var button:=FoundationWidgets.button(title+"\n"+status,_craft_select.bind(screen,id))
+		var button:=FoundationWidgets.button(title+"\n"+status,_craft_rows.bind(screen,id))
+		button.set_meta("recipe_id",id)
+		button.set_meta("ui_action","select_recipe")
 		button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text=true
 		GameUIStyle.apply_button(button,GameUIStyle.ACCENT,id==selected)
 		screen.rows.add_child(button)
+		if id==selected:
+			if restore_focus: button.grab_focus()
+			_reveal_recipe.call_deferred(button)
 	_craft_detail(screen,selected)
+
+func _reveal_recipe(button: Button) -> void:
+	if not is_instance_valid(button) or not button.is_visible_in_tree(): return
+	var scroll:=button.get_parent().get_parent() as ScrollContainer
+	if scroll: scroll.ensure_control_visible(button)
 
 func _craft_reason(reason: String) -> String:
 	match reason:
@@ -140,15 +159,11 @@ func _craft_reason(reason: String) -> String:
 		"unknown_recipe":return "尚未学会"
 		_:return "暂时无法加工"
 
-func _craft_select(screen: ExpeditionScreen,id: String) -> void:
-	screen.set_meta("selected_recipe",id)
-	_craft_rows(screen,id,screen.search.text)
-
 func _craft_detail(screen: ExpeditionScreen,id: String) -> void:
 	FoundationWidgets.clear(screen.detail)
 	var supplies: CastingSupplies=game.player.skill_manager.combinations.supplies
 	if not supplies.crafting_recipes.has(id):
-		screen.detail.add_child(FoundationWidgets.label("寻找探索记录，学习第一份配方。",16,true))
+		screen.detail.add_child(FoundationWidgets.label("没有匹配的配方。请更换关键词或清空搜索框。",16,true))
 		return
 	var recipe: CraftingRecipe=supplies.crafting_recipes[id]
 	var card:=FoundationWidgets.card(screen.detail,supplies.title(recipe.output_id),"产出 ×%d · 持有 %d"%[supplies.craft_output(recipe),supplies.count(recipe.output_id)])
@@ -168,6 +183,8 @@ func _craft_detail(screen: ExpeditionScreen,id: String) -> void:
 	elif not preview.accepted:
 		card.add_child(FoundationWidgets.label(_craft_reason(preview.reason)+("，扣料后仍放不下整批成品。" if preview.reason=="capacity" else ""),14,true))
 	var action:=FoundationWidgets.button("加工："+supplies.title(recipe.output_id),_craft_selected.bind(screen,id),not preview.accepted)
+	action.set_meta("recipe_id",id)
+	action.set_meta("ui_action","craft_recipe")
 	action.icon=GameUIStyle.icon("anvil"); action.expand_icon=true; action.add_theme_constant_override("icon_max_width",20)
 	screen.detail.add_child(action)
 	if supplies.inventory_store:
@@ -181,8 +198,12 @@ func _prepare_output(id: String) -> void:
 
 func _craft_selected(screen: ExpeditionScreen,id: String) -> void:
 	# Same domain transaction as keyboard interaction; the view only refreshes its snapshot.
+	if not is_instance_valid(screen) or not screen.is_visible_in_tree() or screen.get_meta("selected_recipe","")!=id: return
 	var supplies: CastingSupplies=game.player.skill_manager.combinations.supplies
 	var recipe:=supplies.crafting_recipes.get(id) as CraftingRecipe
+	if not recipe or not _craft_matches(supplies,recipe,screen.search.text.strip_edges().to_lower()):
+		_craft_rows(screen,id)
+		return
 	var result:=supplies.craft_result(id) if game.is_at_base() else OperationResult.reject("out_of_range")
 	var message:="请回到工作台附近。" if result.reason=="out_of_range" else _craft_reason(result.reason)
 	if result.accepted:
@@ -193,8 +214,8 @@ func _craft_selected(screen: ExpeditionScreen,id: String) -> void:
 			var full:=supplies.inventory_store.space(supplies.actor_id+".pocket",recipe.output_id)==0
 			message+=" · 点整理 → 整叠换位，选一叠收回背包。" if full else " · 点整理 → 移至口袋。"
 	game.ui.notify(message)
+	_craft_rows(screen,id)
 	screen.status.text=message
-	_craft_rows(screen,id,screen.search.text)
 
 func recycling_available() -> bool:
 	return game.is_at_base() and not game._switching and not game.player.health_component.is_dead and game.progress.claims.has(AlchemyRepairService.REPAIRED)
@@ -248,13 +269,16 @@ func show_payloads(skill: SkillData) -> void:
 	var payload:=operation.payload(selected)
 	var plan:=manager.combinations.preview(skill,game.player)
 	var card:=FoundationWidgets.card(screen.detail,payload.title if payload else "未装填",skill.description)
-	card.add_child(FoundationWidgets.label("%d MP · 准备 %.2f秒"%[plan.cost,plan.preparation],16))
+	var fee:=plan.cost_label() if plan.requires_magic else "不消耗魔力"
+	card.add_child(FoundationWidgets.label("%s · 准备 %.2f秒"%[fee,plan.preparation],16))
 	if payload:
 		card.add_child(FoundationWidgets.label(payload.describe(game.rules.timed_fields),14))
 		var cost:="无需材料" if payload.material_id.is_empty() else supplies.describe_cost({payload.material_id:payload.quantity})
 		if payload.source_kind=="field": cost="脚下"+FireSigil.title_for(payload.source_field)+" · 消耗1次实际充能"
 		if payload.source_kind=="soul": cost="附近残魂 · 消耗1个"
-		if skill.operation_id=="disperse": cost="每0.5秒：2 MP＋该瓶1剂；每瓶3剂"
+		if skill.operation_id=="disperse":
+			cost="起喷用所选瓶 1 剂，按住每 %.1f 秒再用 1 剂。"%SprayChannel.PULSE_INTERVAL
+			if plan.requires_magic: cost+="每剂另耗 %d MP。"%plan.cost
 		card.add_child(FoundationWidgets.label(cost,14,true))
 	if not plan.ready: card.add_child(FoundationWidgets.label(plan.reason,14))
 	for material: CastingMaterialData in supplies.catalog.values():

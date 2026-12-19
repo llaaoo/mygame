@@ -149,12 +149,19 @@ func method(id: String, title: String, duration: float, costs: Dictionary = {}) 
 	result.material_costs = costs.duplicate()
 	return result
 
-func begin_eating(id: String) -> void:
-	if not SurvivalCatalog.FOODS.has(id): return
+func begin_eating(id: String,uid := "") -> bool:
+	var food := ProvisionCatalog.default_catalog().definition(id)
+	if not food or game.player.field_work.is_busy(): return false
+	if supplies.inventory_store:
+		uid = supplies.inventory_store.clean_pocket_uid(supplies.actor_id,id,uid)
+		if uid.is_empty():
+			game.ui.notify("所选食水不可用，请检查口袋和物品归属。")
+			return false
+	elif not uid.is_empty(): return false
 	game.ui.close_modal()
-	var option := method("eat:" + id, "使用" + supplies.title(id), SurvivalCatalog.FOODS[id].seconds, {id: 1})
-	_open(game.player, [option], SurvivalCatalog.CONSUMPTION_HINT + SurvivalCatalog.FOODS[id].text)
-	game.player.field_work.start_selected()
+	var option := method("eat:" + id, "使用" + supplies.title(id), food.seconds, {id: 1})
+	_open(game.player, [option], SurvivalCatalog.CONSUMPTION_HINT + food.description, null, uid)
+	return game.player.field_work.start_selected()
 
 func begin_discard() -> void:
 	game.ui.close_modal()
@@ -227,8 +234,8 @@ func inspect(node: ExplorationInteractable, spec: SurvivalStationData) -> void:
 			guide = "采后需要%.0f个游戏小时再生；休息会推进再生，切区、读档不立即补货。暂停与离线不推进。"%spec.regeneration_hours
 	_open(node, options, guide, spec)
 
-func _open(node: Node2D, options: Array[FieldWorkMethod], guide: String, spec: SurvivalStationData = null) -> void:
-	game.player.field_work.inspect(node, "远征补给", options, _reason.bind(node, spec), _complete.bind(node, spec), guide)
+func _open(node: Node2D, options: Array[FieldWorkMethod], guide: String, spec: SurvivalStationData = null, source_uid := "") -> void:
+	game.player.field_work.inspect(node, "远征补给", options, _reason.bind(node, spec, source_uid), _complete.bind(node, spec, source_uid), guide)
 
 func _available(node: Node2D, spec: SurvivalStationData) -> bool:
 	if game._switching or game.player.health_component.is_dead or not is_instance_valid(node) or not node.is_inside_tree(): return false
@@ -249,12 +256,16 @@ func water_quality(node: Node2D, spec: SurvivalStationData) -> String:
 	if state in ["frozen", "electrified", "burning", "steam", "oiled"]: return "blocked"
 	return "clean_water" if spec.clean or (not spec.cleaned_by_claim.is_empty() and game.progress.claims.has(spec.cleaned_by_claim)) else "dirty_water"
 
-func _reason(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData) -> String:
+func _reason(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData, source_uid := "") -> String:
 	if not _available(node, spec) or node.global_position.distance_to(game.player.global_position) > PlayerFieldWork.RANGE: return "补给点已不可用"
 	var parts := option.id.split(":")
 	match parts[0]:
 		"eat":
-			if node != game.player or parts.size() != 2 or not SurvivalCatalog.FOODS.has(parts[1]) or option.material_costs != {parts[1]: 1}: return "食物配置已变化"
+			if node != game.player or parts.size() != 2 or not ProvisionCatalog.default_catalog().definition(parts[1]) or option.material_costs != {parts[1]: 1}: return "食物配置已变化"
+			if supplies.inventory_store:
+				if source_uid.is_empty() or supplies.inventory_store.clean_pocket_uid(supplies.actor_id,parts[1],source_uid).is_empty(): return "所选食水已不可用，请重新选择"
+				return ""
+			return "" if source_uid.is_empty() and supplies.can_pay_combat(option.material_costs) else "先把食物移入随身口袋"
 		"discard":
 			if node != game.player or supplies.count("dirty_water") <= 0 or option.material_costs != {"dirty_water": supplies.count("dirty_water")}: return "没有可倒掉的未净化水"
 		"cook":
@@ -288,14 +299,14 @@ func _reason(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData) -
 			if parts[0] == "rest" and (parts.size() != 2 or parts[1] not in ["short", "full"]): return "未知休整方式"
 		_:
 			return "未知补给操作"
-	if parts[0]=="eat": return "" if supplies.can_pay_combat(option.material_costs) else "先把食物移入随身口袋"
 	return "" if supplies.can_pay(option.material_costs) else "材料不足"
 
-func _complete(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData) -> bool:
-	if not _reason(option, node, spec).is_empty(): return false
+func _complete(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData, source_uid := "") -> bool:
+	if not _reason(option, node, spec, source_uid).is_empty(): return false
 	var parts := option.id.split(":")
 	supplies.begin_transaction()
-	if not supplies.pay(option.material_costs,option.id.begins_with("eat:")):
+	var paid := supplies.pay_provision(parts[1],source_uid) if parts[0]=="eat" else supplies.pay(option.material_costs)
+	if not paid:
 		supplies.finish_transaction(false)
 		return false
 	var outputs: Dictionary={}

@@ -1,5 +1,6 @@
 class_name SprayChannel
 extends Node2D
+const PULSE_INTERVAL := 0.5
 var context: ActorContext
 var held_query: Callable
 var aim_query: Callable
@@ -90,7 +91,7 @@ func advance(delta: float) -> void:
 	timer-=delta
 	while timer<=.000001 and active:
 		if not pulse(): stop(last_reason); return
-		timer+=.5
+		timer+=PULSE_INTERVAL
 	if active: _display_plan=manager.combinations.build_plan(skill,context.actor,empower,selection)
 	queue_redraw()
 func pulse() -> bool:

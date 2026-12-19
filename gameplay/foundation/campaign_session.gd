@@ -352,20 +352,22 @@ func recover_pack(actor_id: String,id: String) -> bool:
 	facts.publish("pack_recovered",actor_id,{"container":id})
 	if save_requested.is_valid(): save_requested.call()
 	return true
-func begin_item(actor_id: String,id: String) -> bool:
+func begin_item(actor_id: String,id: String,uid := "") -> bool:
 	var owner:=actor_for_id(actor_id)
 	var definition:=inventory.definitions.get(id) as ItemData
-	if owner and definition and definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY: return prepare_sprayer(actor_id,id)
-	if owner and definition and definition.use_profile: return owner.actor_context.item_actions.begin(id)
-	if not actors.has(actor_id) or not SurvivalCatalog.FOODS.has(id): return false
-	var actor: CharacterBody2D=actors[actor_id].get_ref()
-	if not is_instance_valid(actor) or not actor.actor_context.items.can_pay(actor_id,{id:1},true): return false
-	if actor is Player and actor.survival:
-		actor.survival.begin_eating(id)
-		return actor.field_work.is_busy()
+	if not owner or not definition: return false
+	if not uid.is_empty():
+		var item:=inventory.item(uid)
+		if not item or item.definition_id!=id: return false
+	if definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY: return prepare_sprayer(actor_id,id,uid)
+	if definition.use_profile: return owner.actor_context.item_actions.begin(id if uid.is_empty() else uid)
+	if not SurvivalCatalog.FOODS.has(id): return false
+	if owner is Player and owner.survival: return owner.survival.begin_eating(id,uid)
+	var source_uid:=inventory.clean_pocket_uid(actor_id,id,uid)
+	if source_uid.is_empty(): return false
 	var use:=ActorItemUse.new()
-	use.context=actor.actor_context; use.item_id=id
-	actor.add_child(use)
+	use.context=owner.actor_context; use.item_id=id; use.source_uid=source_uid
+	owner.add_child(use)
 	return true
 func prepare_sprayer(actor_id: String,id: String,uid := "") -> bool:
 	var owner:=actor_for_id(actor_id)
@@ -592,7 +594,7 @@ func execute_item_request_result(actor_id: String,request: Action) -> OperationR
 				if payload.material_id==id: return actor.actor_context.spray.start_result(operation.action,request.skill_source,request.direction,{"payload":payload.id,"uid":uid,"modifier":""})
 			return OperationResult.reject("此物品不是可用喷剂")
 		return controller.begin_result(uid if not uid.is_empty() else id,definition.use_profile.kind==ItemUseDefinition.Kind.THROWABLE,request.direction,request.skill_source)
-	return OperationResult.success() if begin_item(actor_id,id) else OperationResult.reject("补给不可用，检查口袋与当前动作")
+	return OperationResult.success() if begin_item(actor_id,id,uid) else OperationResult.reject("补给不可用，检查口袋、归属与当前动作")
 
 func can_advance_time() -> bool:
 	return not _advancing_time and is_instance_valid(_simulation) and not _simulation.paused()

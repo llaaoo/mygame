@@ -20,19 +20,22 @@ func read_clues(note: ExplorationDiscoveryData) -> void:
 	for id in note.element_clues:
 		if ElementCatalog.definition(id): game.progress.element_clues[ElementCatalog.family_id(id)] = true
 
-func _record(id: String, title: String) -> void:
+func _record(id: String, title: String, propagated := false) -> void:
 	if game.progress.verified_reactions.has(id): return
 	game.progress.verified_reactions[id] = true
 	game._queue_save()
-	game.ui.notify("已验证：" + title + " · J日志查看元素关系")
+	var notice := "已验证：" + title + " · J日志查看元素关系"
+	# A spreading cell must not replace the initiating reaction on the next tick.
+	if propagated: game.ui.queue_notice("蔓延 · " + notice)
+	else: game.ui.notify(notice)
 
-func _on_surface(id: String, cell: Vector2i, _source: String) -> void:
+func _on_surface(id: String, cell: Vector2i, source: String) -> void:
 	if not is_instance_valid(game.region_root) or not is_instance_valid(game.player): return
 	var point := Vector2(cell * 64) + Vector2(32, 32)
 	if game.player.global_position.distance_to(point) > 300: return
 	for rule in SurfaceCatalog.all_reactions():
 		if rule.rule_id == id:
-			_record("surface:" + id, surface_description(rule))
+			_record("surface:" + id, surface_description(rule), source.begins_with(PropagationScheduler.SOURCE_PREFIX))
 			return
 
 func _on_hit_reaction(id: String, _position: Vector2) -> void:

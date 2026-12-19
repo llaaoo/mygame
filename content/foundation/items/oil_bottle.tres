@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "oil_bottle"
 display_name = "火油瓶"
-description = "按住快捷物品键瞄准，松开投掷；出手后不退还。"
+description = "按住快捷键瞄准，松开远投。出手消耗整瓶和8体力，撞墙会提前落地。落点铺油8秒，仍需用火点燃。"
 use_profile = ExtResource("use")
 weight = 0.3
 stackable = true

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = "fire_rag"
 display_name = "火焰抹布"
-description = "涂附当前武器60秒：命中附加6火伤、积累50燃烧；Shift+武技可消耗涂层释放火焰。准备时移动、攻击或受伤会中断。"
+description = "站定1.2秒涂附主手武器，基础持续60秒。移动、攻击或受伤会中断准备。命中附加6火伤，积累50燃烧。近战砍伤踩油的敌人可点燃油面，被格挡则无效。Shift+武技可消耗涂层释放火焰。"
 use_profile = ExtResource("use")
 weight = 0.3
 stackable = true

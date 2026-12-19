@@ -273,7 +273,7 @@ func _rows() -> Array[Dictionary]:
   for row in session.inventory.entries(container):
    var definition:=session.inventory.equipment_definition(row.uid) if session.inventory.definitions.get(row.definition) is EquipmentData else session.inventory.definitions.get(row.definition) as ItemData
    if not definition: continue
-   var supply: bool=definition.use_profile!=null or SurvivalCatalog.FOODS.has(definition.id) or definition.item_type==ItemData.ItemType.CONSUMABLE
+   var supply: bool=definition.use_profile!=null or ProvisionCatalog.default_catalog().definition(definition.id)!=null or definition.item_type==ItemData.ItemType.CONSUMABLE
    if mode=="equipment" and not definition is EquipmentData or mode=="supplies" and not supply or mode=="materials" and (definition is EquipmentData or supply): continue
    if selected_slot>=0 and (not definition is EquipmentData or definition.slot_type!=selected_slot): continue
    if not _search.text.is_empty() and not (definition.display_name+definition.description).contains(_search.text): continue
@@ -322,7 +322,9 @@ func _refresh() -> void:
   placeholder=FoundationWidgets.label("这里没有符合条件的实物。",14,true); placeholder.name="EmptyInventory"; placeholder.custom_minimum_size.x=220; _grid.add_child(placeholder)
  elif not rows.is_empty() and placeholder:
   _grid.remove_child(placeholder); placeholder.queue_free()
- _show_detail()
+ if not selected.is_empty() and not retained.has(selected):
+  _select("")
+ else: _show_detail()
 func _refresh_stats() -> void:
  if actor.survival:
   var needs:=actor.survival.needs
@@ -346,10 +348,16 @@ func _select_slot(slot: int) -> void:
 func _selected_item() -> ItemInstance: return session.inventory.item(selected)
 func _item_state_text(item: ItemInstance,definition: ItemData) -> String:
  var text:=session.inventory.state_text(item.uid)
- if SurvivalCatalog.FOODS.has(definition.id):
-  var food: Dictionary=SurvivalCatalog.FOODS[definition.id]
+ var food:=ProvisionCatalog.default_catalog().definition(definition.id)
+ if food:
   text+="\n食用：饱食%+.0f · 饮水%+.0f · 疲劳%+.0f"%[food.nutrition,food.hydration,food.fatigue]
+  var reason:=_provision_reason(item)
+  if not reason.is_empty(): text+="\n"+reason
  return text
+func _provision_reason(item: ItemInstance) -> String:
+ if item.properties.has("stolen_from"): return "这叠食水归属有争议，无法使用。"
+ if session.inventory.clean_pocket_uid(actor.actor_context.id,item.definition_id,item.uid).is_empty(): return "先移至随身口袋，才能使用这一叠。"
+ return ""
 func _equipment_permission(item: ItemInstance) -> String:
  if not item: return ""
  var definition:=session.inventory.definitions.get(item.definition_id) as EquipmentData
@@ -387,7 +395,8 @@ func _show_detail() -> void:
   return
  var item_heading:=HBoxContainer.new(); item_heading.add_theme_constant_override("separation",12); _details.add_child(item_heading)
  var words:=VBoxContainer.new(); words.size_flags_horizontal=Control.SIZE_EXPAND_FILL; item_heading.add_child(words)
- var kind: String="装备" if definition is EquipmentData else "补给" if definition.use_profile or SurvivalCatalog.FOODS.has(definition.id) else "材料"
+ var food:=ProvisionCatalog.default_catalog().definition(definition.id)!=null
+ var kind: String="装备" if definition is EquipmentData else "补给" if definition.use_profile or food else "材料"
  var eyebrow:=FoundationWidgets.label(kind+" / "+{"pocket":"口袋","pack":"背包","gear":"穿戴","ground":"地面"}.get("gear" if location.ends_with(".gear") else "pocket" if location.ends_with(".pocket") else "pack" if location.ends_with(".pack") else "ground",""),12,true)
  eyebrow.add_theme_color_override("font_color",GameUIStyle.GOLD); words.add_child(eyebrow)
  words.add_child(FoundationWidgets.label(definition.display_name,22))
@@ -410,15 +419,17 @@ func _show_detail() -> void:
   if location.ends_with(".gear"): _action("卸下装备",func(): _result(actions.unequip(definition.slot_type)),not permission.is_empty())
   else: _action("装备这件",_equip.bind(item.uid),not permission.is_empty())
   if not permission.is_empty(): _details.add_child(FoundationWidgets.label(permission,13,true))
- elif definition.use_profile or SurvivalCatalog.FOODS.has(definition.id):
+ elif food:
+  if not location.ends_with(".pack"): _action("使用一份",_use.bind(item.uid),not _provision_reason(item).is_empty())
+ elif definition.use_profile:
   _action("选择这瓶喷剂" if definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY else "使用一份",_use.bind(item.uid))
- if definition is EquipmentData or definition.use_profile or SurvivalCatalog.FOODS.has(definition.id):
+ if definition is EquipmentData or definition.use_profile or food:
   _action("绑定快捷槽",func(): _binding_open=not _binding_open; _show_detail())
   if _binding_open: _binding_picker(item,definition)
  _action("更多",func(): _more_open=not _more_open; _show_detail())
  if definition is EquipmentData: _action("比较",func(): _compare_open=not _compare_open; _show_detail())
  var held:=session.inventory.equipment_definition(str(session.inventory.equipped(actor.actor_context.id).get(str(EquipmentData.SlotType.RIGHT_HAND),"")))
- var pocket_action:=location.ends_with(".pack") and ((held and held.opener() and held.opener().ammo_id==definition.id) or (definition.use_profile and not definition.use_profile.technique_id.is_empty()))
+ var pocket_action:=location.ends_with(".pack") and (food or (held and held.opener() and held.opener().ammo_id==definition.id) or (definition.use_profile and not definition.use_profile.technique_id.is_empty()))
  var full:=location.ends_with(".pack") and session.inventory.space(actor.actor_context.id+".pocket",definition.id,item.properties)==0
  if full:_action("整叠换位",_choose_swap.bind(item.uid))
  elif pocket_action:_action("移至口袋",_transfer_selected)
@@ -468,19 +479,20 @@ func _action(title: String,request: Callable,disabled := false) -> void:
  if _detail_actions.get_child_count()==1: GameUIStyle.primary(button)
 func _amount() -> int: return int(_quantity.value) if is_instance_valid(_quantity) else 1
 func _binding_picker(item: ItemInstance,definition: ItemData) -> void:
+ var uid:=item.uid if definition is EquipmentData or definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY else ""
  _binding_host.visible=true
- _binding_host.add_child(FoundationWidgets.label("选择快捷键",12,true))
+ _binding_host.add_child(FoundationWidgets.label("绑定口袋中可用的同类食水" if ProvisionCatalog.default_catalog().definition(definition.id) else "选择快捷键",12,true))
  var grid:=GridContainer.new(); grid.columns=7; grid.name="QuickBind"; _binding_host.add_child(grid)
  for source in QuickslotLoadout.SOURCES:
   var binding:=actor.skill_manager.shortcuts.binding(source)
   var active: bool=binding.get("kind","")=="item" and binding.get("item_id","")==definition.id and (binding.get("uid","").is_empty() or binding.get("uid","")==item.uid)
   var button:=Button.new(); button.text=InputBindings.label(InputBindings.action_for_source(source))
-  button.name="Bind_"+source; button.tooltip_text="将这件实物绑定到 "+button.text
+  button.name="Bind_"+source
+  button.tooltip_text=("将同类口袋物品绑定到 " if uid.is_empty() else "将这件实物绑定到 ")+button.text
   GameUIStyle.apply_button(button,GameUIStyle.GOLD,active); button.custom_minimum_size=Vector2(40,40)
   for state in ["normal","hover","pressed","focus","disabled"]:
    var style:=button.get_theme_stylebox(state).duplicate() as StyleBoxFlat; style.content_margin_left=3; style.content_margin_right=3; button.add_theme_stylebox_override(state,style)
   button.pressed.connect(func():
-   var uid:=item.uid if definition is EquipmentData or definition.use_profile and definition.use_profile.kind==ItemUseDefinition.Kind.SPRAY else ""
    var ok:=actor.skill_manager.shortcuts.bind_item(source,definition.id,uid)
    _message="已绑定到 "+button.text if ok else "无法绑定。"; _message_time=3
    if ok and actions.save_request.is_valid(): actions.save_request.call()
@@ -509,6 +521,8 @@ func _equip(uid: String) -> void: _result(actions.equip(uid))
 func _drop_quantity(quantity: int) -> void: _result(actions.drop(selected,quantity))
 func _carried_suffix(row: Dictionary,definition: ItemData) -> String:
  var suffix:=""
+ if ProvisionCatalog.default_catalog().definition(definition.id) and session.inventory.clean_pocket_uid(actor.actor_context.id,definition.id,row.uid).is_empty():
+  return " · 归属有争议" if row.properties.has("stolen_from") else ""
  for source in QuickslotLoadout.SOURCES:
   var binding:=actor.skill_manager.shortcuts.binding(source)
   if binding.get("kind","")=="item" and binding.get("item_id","")==definition.id and (str(binding.get("uid","")).is_empty() or binding.uid==row.uid): suffix+=" · 已绑定"; break
@@ -557,6 +571,13 @@ func _transfer_selected() -> void:
  _result(actions.transfer(selected,destination,_amount()))
 func _use(uid: String) -> void:
  if not use_request.is_valid(): return
+ var item:=session.inventory.item(uid)
+ if not item: return
+ if ProvisionCatalog.default_catalog().definition(item.definition_id):
+  var reason:=_provision_reason(item)
+  if not reason.is_empty():
+   _result(OperationResult.reject(reason))
+   return
  close(); use_request.call(uid)
 func _activate(uid: String) -> void:
  _select(uid)
@@ -567,7 +588,7 @@ func _activate(uid: String) -> void:
  if definition is EquipmentData:
   if session.inventory.locate(uid).ends_with(".gear"): _result(actions.unequip(definition.slot_type))
   else: _equip(uid)
- elif definition.use_profile or SurvivalCatalog.FOODS.has(definition.id): _use(uid)
+ elif definition.use_profile or ProvisionCatalog.default_catalog().definition(definition.id): _use(uid)
 func _context(uid: String,point: Vector2) -> void:
  _select(uid); _popup.clear()
  var item:=_selected_item()
@@ -575,6 +596,7 @@ func _context(uid: String,point: Vector2) -> void:
  if session.inventory.locate(uid)==ground_id: _popup.add_item("取走这一叠",0)
  else:
   _popup.add_item("使用 / 穿戴",0)
+  if ProvisionCatalog.default_catalog().definition(item.definition_id): _popup.set_item_disabled(0,not _provision_reason(item).is_empty())
   _popup.add_item("丢弃一件",1); _popup.add_item("丢弃整叠",2)
   if not session.inventory.locate(uid).ends_with(".gear"): _popup.add_item("移动所选数量",3)
  _popup.position=Vector2i(point if get_viewport().gui_embed_subwindows else get_viewport().get_screen_transform()*point); _popup.popup()

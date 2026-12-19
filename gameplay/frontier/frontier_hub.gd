@@ -304,7 +304,8 @@ func _show_detail() -> void:
 			if SurvivalCatalog.FOODS.has(id):
 				var food: Dictionary=SurvivalCatalog.FOODS[id]
 				card.add_child(W.label("饱食 %+.0f · 饮水 %+.0f · 疲劳 %+.0f\n持续 %.0f秒"%[food.nutrition,food.hydration,food.fatigue,food.duration],14))
-				_detail.add_child(W.button("使用一份",_use_supply.bind(id)))
+				var available:=store.clean_count("player",id,true)>0
+				_detail.add_child(W.button("使用一份" if available else "口袋中无可用食水",_use_supply.bind(id),not available))
 			elif game.survival.supplies.catalog.has(id): card.add_child(W.label(game.survival.supplies.catalog[id].description,14))
 			var uses: Array[String]=[]
 			var used_operations: Dictionary={}
