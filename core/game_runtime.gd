@@ -59,11 +59,8 @@ func _process(delta: float) -> void:
 	if command_bus:
 		command_bus.dispatch()
 
-	if combat_executor:
-		combat_executor.tick(delta)
-
-	# 2. SimulationRuntime 统一 tick
-	if simulation_runtime and simulation_runtime.has_method("tick"):
+	# 2. 触发冷却与地面、实体共用模拟步长。
+	if simulation_runtime:
 		simulation_runtime.tick(delta)
 
 
@@ -107,6 +104,7 @@ func _setup_runtimes() -> void:
 			world_runtime.spatial_index,
 			world_runtime.state_manager,
 			command_bus,
+			combat_executor,
 	)
 
 	# === WorldTime 也归 GameRuntime 管理 ===
@@ -197,6 +195,8 @@ func get_combat_executor() -> CombatExecutor:
 ## ── 暂停/恢复 ──
 
 func set_paused(paused: bool) -> void:
+	if simulation_runtime:
+		simulation_runtime.is_paused = paused
 	process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_ALWAYS
 
 

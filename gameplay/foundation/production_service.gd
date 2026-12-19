@@ -67,6 +67,13 @@ func _reconcile(id: String,at_time: float) -> void:
 		job.due=at_time+definition.work_hours*seconds_per_hour
 		_publish("production_resumed",definition.actor_id,{"id":id})
 
+func next_deadline() -> float:
+	var due:=INF
+	for id in _jobs:
+		var job: Dictionary=_jobs[id]
+		if not job.blocked:due=minf(due,float(job.due))
+	return due
+
 func advance() -> void:
 	# A long rest must resolve competing orders in the same order as live time.
 	# Do not let a later batch in the first submitted job claim stock first.

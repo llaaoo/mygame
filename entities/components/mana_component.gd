@@ -53,9 +53,10 @@ func tick(delta: float) -> void:
 		max_mp=0;return
 	if mp >= max_mp:
 		return
+	var recovery_time := delta - maxf(0.0, mp_regen_delay - _time_since_use)
 	_time_since_use += delta
-	if _time_since_use >= mp_regen_delay:
-		_regen_accumulator += (mp_regen_rate + regen_bonus) * regen_multiplier * delta
+	if recovery_time > 0:
+		_regen_accumulator += (mp_regen_rate + regen_bonus) * regen_multiplier * recovery_time
 		var amt := int(_regen_accumulator)
 		if amt > 0:
 			_regen_accumulator -= amt

@@ -34,6 +34,7 @@ func tick(delta: float) -> void:
 	if not game.ready_for_play or game._switching or game.get_tree().paused or game.player.health_component.is_dead: return
 	needs.tick(delta, game.player.stats_component.effective_stat("endurance"), game.is_at_base(),1+ActorProgression.modifier(game.player,"survival.needs"))
 	apply_recovery()
+	if _advancing_rest:return
 	_ui_time += delta
 	_save_time += delta
 	if _ui_time >= .25:
@@ -43,7 +44,7 @@ func tick(delta: float) -> void:
 		if tier != _notice_tier:
 			if not _notice_tier.is_empty(): game.ui.notify(status_line() + "\nN查看补给、恢复变化和休整。")
 			_notice_tier = tier
-	if _save_time >= 30 and not _advancing_rest:
+	if _save_time >= 30:
 		_save_time = 0
 		game._queue_save()
 
@@ -272,6 +273,7 @@ func _reason(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData) -
 			if not spec or spec.kind != "forage": return "采集点已失效"
 			if needs.harvests.has(spec.id): return "尚在再生：%.0f秒" % needs.harvests[spec.id]
 		"sleep":
+			if not game.session.can_advance_time():return "当前无法推进时间"
 			if not game.rules.physical_inventory or not (game.is_at_base() and node.get_meta("survival_rest",false)) and not field_rest_available(node): return "需要安全篝火或前哨"
 			if parts.size()!=2 or parts[1] not in ["1","3","6"]: return "未知休息时长"
 			if field_rest_available(node) and parts[1]!="1": return "野外前哨只能休息1小时"
@@ -321,15 +323,9 @@ func _complete(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData)
 			needs.hydration = maxf(needs.hydration, 60)
 		"sleep":
 			var hours:=int(parts[1])
-			var elapsed:=hours*3600.0/WorldTime.instance.time_scale
-			_advancing_rest=true
-			game.session.advance_rest_time(elapsed)
-			var left:=elapsed
-			while left>0:
-				var step:=minf(1,left)
-				GameRuntime.instance.get_simulation_runtime().tick(step)
-				left-=step
-			_advancing_rest=false
+			if not _advance_hours(hours):
+				supplies.finish_transaction(false)
+				return false
 			needs.nutrition=clampf(needs.nutrition+float(option.material_costs.get("ration",0))*30,0,100)
 			needs.hydration=clampf(needs.hydration+float(option.material_costs.get("clean_water",0))*30,0,100)
 			needs.fatigue=maxf(0,needs.fatigue-hours*(15+ActorProgression.modifier(game.player,"rest.fatigue")))
@@ -362,16 +358,17 @@ func _complete(option: FieldWorkMethod, node: Node2D, spec: SurvivalStationData)
 
 func harvest_ready(id: String) -> bool: return not needs.harvests.has(id)
 
-## Travel advances the same campaign clock/effects as rest, without flat rest healing.
-func advance_journey(hours: float,portions: int,fatigue: float) -> void:
-	var elapsed:=hours*3600.0/WorldTime.instance.time_scale
+func _advance_hours(hours: float) -> bool:
+	if _advancing_rest:return false
 	_advancing_rest=true
-	game.session.advance_rest_time(elapsed)
-	var left:=elapsed
-	while left>0:
-		var step:=minf(1,left)
-		GameRuntime.instance.get_simulation_runtime().tick(step);left-=step
+	var advanced:=game.session.advance_rest_time(hours*3600.0/WorldTime.instance.time_scale)
 	_advancing_rest=false
+	return advanced
+
+## Travel advances the same campaign clock/effects as rest, without flat rest healing.
+func advance_journey(hours: float,portions: int,fatigue: float) -> bool:
+	if not _advance_hours(hours):return false
 	needs.nutrition=clampf(needs.nutrition+portions*30,0,100)
 	needs.hydration=clampf(needs.hydration+portions*30,0,100)
 	needs.fatigue=clampf(needs.fatigue+fatigue,0,100)
+	return true

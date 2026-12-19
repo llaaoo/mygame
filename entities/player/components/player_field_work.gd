@@ -101,6 +101,8 @@ func start_selected() -> bool:
 	return true
 
 func tick(delta: float) -> void:
+	# Time skips run the simulation synchronously inside the commit.
+	if _committing:return
 	if not is_instance_valid(target):
 		cancel("设备已离开")
 		close_panel()

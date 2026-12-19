@@ -12,6 +12,8 @@ var _propagation_scheduler: PropagationScheduler = null
 var _respawn_scheduler: RespawnScheduler = null
 var _spatial_index: WorldSpatialIndex = null
 var _command_bus: CommandBus
+var _combat: CombatExecutor
+var advance_clock: Callable
 
 ## 实体 Tick 注册表 — 所有需要持续 tick 的实体组件在此注册
 ## 实体实现 tick(delta) 方法，SimulationRuntime 统一驱动
@@ -20,6 +22,8 @@ var _entity_tickers: Dictionary = {}
 ## 暂停标记
 var is_paused: bool = false
 var elapsed_time := 0.0
+const CONTACT_INTERVAL := 0.5
+var _region_generation := 0
 var _tick_accumulator: float = 0.0  ## 实体-表面交互低频 tick
 
 
@@ -46,7 +50,8 @@ func _exit_tree() -> void:
 
 
 ## 注入外部依赖（由 GameRuntime 在初始化时调用）
-func setup_dependencies(spatial_index: WorldSpatialIndex, state_manager: WorldStateManager, bus: CommandBus) -> void:
+func setup_dependencies(spatial_index: WorldSpatialIndex, state_manager: WorldStateManager, bus: CommandBus, combat: CombatExecutor = null) -> void:
+	_combat = combat
 	_spatial_index = spatial_index
 	_command_bus = bus
 	bus.subscribe_for_target(RuntimeCommand.TYPE_SURFACE_CHANGE, RuntimeCommand.Target.SIMULATION, _on_surface_change_command)
@@ -96,38 +101,51 @@ func _unregister_id(id: int) -> void:
 	_entity_tickers.erase(id)
 
 func clear_region() -> void:
+	_region_generation += 1
 	_surface_scheduler.clear()
 	_propagation_scheduler.clear()
 	_respawn_scheduler.clear()
 	_tick_accumulator = 0.0
 
 
-## 统一 tick（由 GameRuntime._process 驱动）
+func paused() -> bool:
+	return is_paused or get_tree().paused
+
+
+## Advance to each contact in order. Applying contacts after consuming the
+## entire frame would lose short-lived surfaces and age new statuses too late.
 func tick(delta: float) -> void:
-	if is_paused:
+	if paused() or not is_finite(delta) or delta <= 0.0:
 		return
-
-	elapsed_time += delta
-	# 调度顺序: Surface → Propagation → Respawn → Entity Tickers
-	_surface_scheduler.tick(delta)
-	_propagation_scheduler.tick(delta)
-	_respawn_scheduler.tick(delta)
-
-	# 实体 Tick（统一驱动，替代各系统独立 _process）
-	_tick_entities(delta)
-
-	# 实体-表面交互（低频, 0.5s）
-	_tick_accumulator += delta
-	if _tick_accumulator >= 0.5 and _surface_manager:
-		_tick_accumulator -= 0.5
-		_surface_manager.tick_entity_surface()
+	var generation := _region_generation
+	while delta > 0.0 and generation == _region_generation:
+		var step := minf(delta, CONTACT_INTERVAL - _tick_accumulator)
+		delta -= step
+		_tick_accumulator += step
+		var contact := _tick_accumulator >= CONTACT_INTERVAL - 1e-9
+		# A field-work ticker can synchronously start a rest or journey.
+		if contact:
+			_tick_accumulator = 0.0
+		elapsed_time += step
+		if _combat:
+			_combat.tick(step)
+		if advance_clock.is_valid():
+			advance_clock.call(step)
+		if generation != _region_generation:
+			return
+		_surface_scheduler.tick(step)
+		_propagation_scheduler.tick(step)
+		_respawn_scheduler.tick(step)
+		_tick_entities(step)
+		if contact and generation == _region_generation and _surface_manager:
+			_surface_manager.tick_entity_surface()
 
 
 ## 驱动所有注册的实体 ticker
 func _tick_entities(delta: float) -> void:
 	for id in _entity_tickers.keys():
 		var ticker := (_entity_tickers.get(id) as WeakRef).get_ref() as Node if _entity_tickers.has(id) else null
-		if not is_instance_valid(ticker) or not ticker.is_inside_tree():
+		if not is_instance_valid(ticker) or not ticker.is_inside_tree() or ticker.is_queued_for_deletion():
 			_entity_tickers.erase(id)
 			continue
 		if ticker.has_method("tick"):

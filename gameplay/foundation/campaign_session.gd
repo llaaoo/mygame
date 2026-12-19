@@ -7,6 +7,8 @@ var region:=RegionContext.new()
 var inventory:=InventoryService.new()
 var production:=ProductionService.new()
 var _production_time := 0.0
+var _simulation: SimulationRuntime
+var _advancing_time := false
 var facts:=GameplayFacts.new()
 var relations:=RelationService.new()
 var conversations:=NpcConversationService.new()
@@ -74,6 +76,7 @@ func restore(data: Dictionary,legacy_journey := false) -> bool:
 	if snapshot_read_status(data)!=SaveSections.Status.VALID: return false
 	if data.has("inventory") and not inventory.valid_definitions(data.inventory): return false
 	_pending_effect_time.clear()
+	_production_time=0.0
 	state=data.duplicate(true)
 	_legacy_player_magic=legacy_journey and not data.get("actors",{}).has("player")
 	inventory.clock_seconds=float(data.get("clock_seconds",0))
@@ -90,6 +93,8 @@ func snapshot_read_status(data: Variant) -> int:
 static func _valid_relation_state(data: Variant) -> bool:
 	return data is Dictionary and RelationService.valid_dispositions(data.get("dispositions",{})) and RelationService.valid_affiliations(data.get("affiliations",{}))
 func _exit_tree() -> void:
+	if is_instance_valid(_simulation) and _simulation.advance_clock==_advance_clock:
+		_simulation.advance_clock=Callable()
 	save_sections.clear()
 func bind_actor(actor: CharacterBody2D,id: String,legacy_counts: Dictionary = {},legacy_loadout: Dictionary = {}, persistent := true) -> ActorContext:
 	var context:=ActorContext.new()
@@ -500,13 +505,24 @@ func mount_actor(scene: PackedScene,id: String,position: Vector2,configure_actor
 	bind_actor(actor,id)
 	return actor
 
-func _process(delta: float) -> void:
-	if rules and rules.physical_inventory and region.available():
-		inventory.clock_seconds+=delta
-		_production_time+=delta
-		if _production_time>=1:
-			_production_time=0
-			production.advance()
+func bind_simulation(simulation: SimulationRuntime) -> void:
+	_simulation=simulation
+	_simulation.advance_clock=_advance_clock
+
+func _advance_clock(delta: float) -> void:
+	# A pending rescue can run before the first region mounts.
+	if not _advancing_time and not region.available():return
+	inventory.clock_seconds+=delta
+	if _advancing_time:
+		for id in actors.keys():
+			var actor:=actor_for_id(id)
+			if is_instance_valid(actor) and not actor.get_node("HealthComponent").is_dead:
+				actor.actor_context.actions.advance_time_skip(delta)
+	_production_time+=delta
+	if _production_time>=1.0 or production.next_deadline()<=inventory.clock_seconds+0.000001:
+		_production_time=fmod(_production_time,1.0)
+		production.advance()
+
 func restore_shortcuts(actor: Player) -> void:
 	if int(state.get("shortcut_schema",0))==1: return
 	var previous: Array=state.get("belt",[{"id":"ration"},{"id":"clean_water"},{"id":"tea"},{"id":"broth"}])
@@ -561,17 +577,30 @@ func execute_item_request_result(actor_id: String,request: Action) -> OperationR
 		return controller.begin_result(uid if not uid.is_empty() else id,definition.use_profile.kind==ItemUseDefinition.Kind.THROWABLE,request.direction,request.skill_source)
 	return OperationResult.success() if begin_item(actor_id,id) else OperationResult.reject("补给不可用，检查口袋与当前动作")
 
-func advance_rest_time(seconds: float) -> void:
-	if not is_finite(seconds) or seconds<=0: return
-	inventory.clock_seconds+=seconds
-	production.advance()
-	for id in actors:
+func can_advance_time() -> bool:
+	return not _advancing_time and is_instance_valid(_simulation) and not _simulation.paused()
+
+func advance_rest_time(seconds: float) -> bool:
+	if not is_finite(seconds) or seconds<=0 or not can_advance_time():return false
+	_advancing_time=true
+	for id in actors.keys():
 		var actor:=actor_for_id(id)
-		if not is_instance_valid(actor) or id=="player": continue
-		actor.actor_context.actions.needs.tick(seconds,actor.get_node("StatsComponent").effective_stat("endurance"),rules.is_base(region.id,actor.position))
-		actor.actor_context.actions.rest_elapsed(seconds)
-		if actor is ServiceNPC: actor.resume_schedule()
+		if not is_instance_valid(actor) or actor.get_node("HealthComponent").is_dead:continue
+		actor.actor_context.actions.begin_time_skip()
+	# Split at scheduled deadlines even if the surface clock is out of phase.
+	production.advance()
+	var left:=seconds
+	while left>0:
+		var due_in:=production.next_deadline()-inventory.clock_seconds
+		var step:=minf(left,due_in) if due_in>0.000001 else left
+		_simulation.tick(step)
+		left-=step
+	for id in actors.keys():
+		var npc:=actor_for_id(id) as ServiceNPC
+		if npc:npc.resume_schedule()
 	facts.publish("time_advanced","player",{"seconds":seconds})
+	_advancing_time=false
+	return true
 
 func elapsed_seconds() -> float: return inventory.clock_seconds
 
