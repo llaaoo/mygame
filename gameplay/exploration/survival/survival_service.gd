@@ -32,7 +32,10 @@ func serialize() -> Dictionary:
 	return data
 
 func tick(delta: float) -> void:
-	if not game.ready_for_play or game._switching or game.get_tree().paused or game.player.health_component.is_dead: return
+	if game._switching or game.get_tree().paused: return
+	if not game.ready_for_play or game.player.health_component.is_dead:
+		if _advancing_rest: needs.advance_harvests(delta)
+		return
 	needs.tick(delta, game.player.stats_component.effective_stat("endurance"), game.is_at_base(),1+ActorProgression.modifier(game.player,"survival.needs"))
 	apply_recovery()
 	if _advancing_rest:return

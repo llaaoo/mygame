@@ -65,6 +65,9 @@ func tick(delta: float,endurance: int,sheltered := false,loss_multiplier := 1.0)
 		_water_remaining=maxf(0,_water_remaining-delta)
 		_tea_remaining=maxf(0,_tea_remaining-delta)
 		if _meal_remaining==0: _meal=""
+	advance_harvests(delta)
+
+func advance_harvests(delta: float) -> void:
 	for id in harvests.keys():
 		harvests[id]=maxf(0,float(harvests[id])-delta)
 		if harvests[id]==0: harvests.erase(id)

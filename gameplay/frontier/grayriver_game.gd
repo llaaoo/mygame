@@ -208,6 +208,9 @@ func discovered_places() -> String:
 		if region.map_scene and not region.open_field and progress.visited.has(region.id): text+=region.title+" · 镇中室内地点\n"
 	return text
 
+func _bind_campaign_feedback() -> void:
+	session.facts.committed.connect(_service_feedback)
+
 func _bootstrap() -> void:
 	await super._bootstrap()
 	session.equipment_page=hub.open.bind("equipment","")
@@ -226,7 +229,6 @@ func _bootstrap() -> void:
 	ui.menu_action=hub.open.bind("actions","")
 	ui.journal_action=hub.open_journal
 	ui.shortcut_action=hub.handle_shortcut
-	session.facts.committed.connect(_service_feedback)
 	frontier_hud=FrontierHUD.new()
 	frontier_hud.game=self
 	add_child(frontier_hud)

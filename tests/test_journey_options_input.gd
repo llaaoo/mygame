@@ -173,4 +173,19 @@ func _pack_after_refill(fixture: Fixture,pocket_uid: String) -> void:
 	check(store.pay("player",{"clean_water":3}) and store.receive_into("player.pack","dirty_water",4,true)==4,"Legacy stock fixture failed")
 	var legacy:=store.entries("player.pack")
 	check(game.session.drop_pack("player") and game.session.recover_pack("player","player.pack") and store.entries("player.pack")==legacy and store.receive("player","clean_water",1)==0,"Legacy overflow blocked recovery, changed identity or admitted additional water")
+	game.player.position=SITE
+	game.player.health_component.invincible=false
+	game.player.take_damage(10000)
+	await frames()
+	check(game.session.expedition.pending_rescue and game.ui.modal_locked,"Defeat did not open the rescue prompt")
+	var start:=store.clock_seconds
+	var cost:=game.rules.expedition.rescue_hours*game.session.production.seconds_per_hour
+	await tap(KEY_F9)
+	await frames(10)
+	check(game.is_at_base() and not game.session.expedition.pending_rescue and is_equal_approx(store.clock_seconds-start,cost),"F9 bypassed rescue or left the charge for next launch")
+	var paid:=store.clock_seconds
+	await fixture.close()
+	fixture=Fixture.new(self)
+	game=await fixture.boot(true,true)
+	check(not game.session.expedition.pending_rescue and absf(game.session.inventory.clock_seconds-paid)<2,"Death reload charged rescue again")
 	await fixture.close()
