@@ -115,7 +115,7 @@ func _cloth_order(profile: NpcProfile,working: bool) -> Dictionary:
   message="萨芙制布缺"+"、".join(needs)+("，带去整修铺核价" if visit else "")
  elif state.reason=="capacity":message="萨芙库位不足，先腾出店内空间"
  elif state.scheduled and not state.blocked:
-  message="店内制布还需%d游戏分钟，完工后另购"%ceili(state.remaining*60/production.seconds_per_hour)
+  message="店内制布还需%d游戏分钟，完工后另购"%state.remaining_minutes
  else:
   visit=true
   message="找萨芙安排制布，成品另购" if not state.scheduled else "找萨芙核对停工的制布订单"

@@ -103,7 +103,7 @@ func _refresh() -> void:
 		var state:=service.game.session.production.status(definition.id)
 		var phase:="未排产"
 		if state.scheduled:
-			var minutes:=ceili(state.remaining*60/service.game.session.production.seconds_per_hour)
+			var minutes: int=state.remaining_minutes
 			phase="等候开工" if state.blocked else "还需%d时%02d分"%[minutes/60,minutes%60]
 		if state.reason=="capacity": phase+=" · 满库"
 		if not state.missing.is_empty(): phase+=" · 缺料"

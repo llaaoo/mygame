@@ -75,9 +75,13 @@ func run() -> void:
 	check(store.count(INN,"coin")==purse-2 and store.count("player","coin")==coins+2,"Payment did not come from the innkeeper")
 	await click_identity({"ui_action":"favor_production","order_id":ORDER})
 	check(not production.status(ORDER).scheduled and shown("谷粮 ×1（店存1）"),"Favor or preview started baking without a choice")
+	# Start between clock ticks where subtracting the start from the deadline
+	# leaves slightly more than 60.0 due to floating-point rounding.
+	store.clock_seconds=120.3
 	await click_identity({"ui_action":"toggle_order","order_id":ORDER})
 	var state:=production.status(ORDER)
 	check(state.scheduled and not state.blocked and is_equal_approx(state.remaining,hour) and store.count(INN,"grain")==1,"Order charged early or credited blocked time")
+	check(shown("还需1时00分") and "还需60游戏分钟" in domain.supply_summary(INN,profile.topic(FAVOR)),"Conversation and workshop disagree on one hour of work")
 	await capture("inn-baking-order")
 	await tap(KEY_ESCAPE)
 	store.clock_seconds+=hour/4
