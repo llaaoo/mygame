@@ -323,8 +323,10 @@ func _refresh() -> void:
  elif not rows.is_empty() and placeholder:
   _grid.remove_child(placeholder); placeholder.queue_free()
  if not selected.is_empty() and not retained.has(selected):
-  _select("")
- else: _show_detail()
+  # Retain the selection for navigation, but never act on a filtered-out row.
+  _binding_open=false; _compare_open=false; _more_open=false
+  if not session.inventory.item(selected): selected=""
+ _show_detail()
 func _refresh_stats() -> void:
  if actor.survival:
   var needs:=actor.survival.needs
@@ -345,7 +347,8 @@ func _select(uid: String) -> void:
 func _select_slot(slot: int) -> void:
  selected_slot=slot; mode="equipment"; container_filter="all"
  selected=str(session.inventory.equipped(actor.actor_context.id).get(str(slot),"")); _invalidate()
-func _selected_item() -> ItemInstance: return session.inventory.item(selected)
+func _selected_item() -> ItemInstance:
+ return session.inventory.item(selected) if _tiles.has(selected) else null
 func _item_state_text(item: ItemInstance,definition: ItemData) -> String:
  var text:=session.inventory.state_text(item.uid)
  var food:=ProvisionCatalog.default_catalog().definition(definition.id)
