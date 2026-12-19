@@ -77,23 +77,48 @@ func configure(action_id: String, material_id: String) -> void:
 		selected[action_id] = material_id
 	_notify_changed()
 
+func usable_count(id: String) -> int:
+	return inventory_store.clean_count(actor_id,id) if inventory_store else count(id)
+
+func preview_craft(id: String) -> OperationResult:
+	return _craft(id,false)
+
 func craft(id: String) -> bool:
+	return craft_result(id).accepted
+
+func craft_result(id: String) -> OperationResult:
+	return _craft(id,true)
+
+func _craft(id: String,commit: bool) -> OperationResult:
 	var recipe := crafting_recipes.get(id) as CraftingRecipe
-	if not recipe or not knows_recipe(id) or not can_pay(recipe.inputs):
-		return false
+	if not recipe or not knows_recipe(id):return OperationResult.reject("unknown_recipe")
+	if not _transaction.is_empty():return OperationResult.reject("busy")
+	if not can_pay(recipe.inputs):return OperationResult.reject("materials")
 	var output:=craft_output(recipe)
+	if inventory_store:
+		var outputs:={recipe.output_id:output}
+		var result:=inventory_store.craft_batch(actor_id,recipe.inputs,outputs) if commit else inventory_store.preview_craft(actor_id,recipe.inputs,outputs)
+		if not result.accepted:return result
+		if commit:
+			_notify_changed()
+			if inventory_store.facts:inventory_store.facts.publish("recipe_crafted",actor_id,{"recipe":id,"quantity":output})
+		return OperationResult.success(output)
+	# Legacy encounters have no physical bag. Water still shares one cap.
+	if recipe.output_id in ["clean_water","dirty_water"]:
+		var used:=int(recipe.inputs.get("clean_water",0))+int(recipe.inputs.get("dirty_water",0))
+		if SurvivalCatalog.water_count(self)-used+output>SurvivalCatalog.WATER_CAPACITY:return OperationResult.reject("capacity")
+	if not commit:return OperationResult.success(output)
 	begin_transaction()
 	pay(recipe.inputs)
 	var output_before:=count(recipe.output_id)
 	grant({recipe.output_id: output})
 	if count(recipe.output_id)-output_before!=output:
 		finish_transaction(false)
-		return false
+		return OperationResult.reject("capacity")
 	var notify := finish_transaction(true)
 	if notify.is_valid():
 		notify.call()
-	if inventory_store and inventory_store.facts: inventory_store.facts.publish("recipe_crafted",actor_id,{"recipe":id,"quantity":output})
-	return true
+	return OperationResult.success(output)
 
 func recycle_preview(id: String) -> Dictionary:
 	var definition:=ItemCatalog.default_catalog().definition(id)

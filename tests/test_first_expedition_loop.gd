@@ -31,6 +31,14 @@ func test_leads_and_cloth() -> void:
  var fixture:=Fixture.new(self);game=await fixture.boot()
  var store:=game.session.inventory
  var guide:=game.guidance.journey
+ store.receive_into("player.pack","clean_water",1)
+ store.receive_into("player.pack","ration",1)
+ check(not row("provisions").done and row("provisions").detail.contains("口袋中有餐食0份、清水0份"),"Pack provisions were advertised as ready to consume")
+ for id in ["ration","clean_water"]:
+  var provision: Dictionary=store.entries("player.pack").filter(func(part):return part.definition==id)[0]
+  check(store.commit(store.preview("player.pack","player.pocket",provision.uid,1)).accepted,"Could not prepare pocket provisions")
+ check(row("provisions").done,"Pocket provisions did not complete the checklist")
+ store.pay("player",{"ration":1,"clean_water":1})
  var leads:=game.hub.entries()
  check(leads.size()==1 and leads[0].id=="river_relief","New journal exposed distant objectives")
  var legacy:=ExplorationProgress.new()

@@ -105,11 +105,14 @@ func run() -> void:
  supplies.known_recipes.arrows=true
  store.receive("player","charcoal",5); store.receive("player","metal_scrap",10)
  var arrows:=store.count("player","arrow"); var material:=store.count("player","metal_scrap")
+ var stock_before:=store.snapshot()
+ check(supplies.preview_craft("arrows").moved==7 and stock_before==store.snapshot(),"Boosted ammunition preview changed stock or ignored the perk")
  check(supplies.craft("arrows") and store.count("player","arrow")==arrows+7 and store.count("player","metal_scrap")==material-1,"Ammunition perk preview/output/payment diverged")
  # Partial-output capacity failure rolls back material, output, UID state and practice.
  store.receive_into("player.pocket","arrow",store.definitions.arrow.max_stack-3-store.count("player","arrow"))
  store.receive_into("player.pocket","river_shield",1000); store.receive_into("player.pack","river_shield",1000)
  var full_inventory:=store.snapshot(); var full_progress:=manager.serialize_state()
+ check(supplies.preview_craft("arrows").reason=="capacity" and store.snapshot()==full_inventory,"Workshop did not predict partial output rejection")
  check(not supplies.craft("arrows") and store.snapshot()==full_inventory and manager.serialize_state()==full_progress,"Partial boosted craft leaked output, material or practice on capacity failure")
  store.pay("player",{"river_shield":store.count("player","river_shield")})
  store.receive("player","river_sabre",1); store.receive("player","coin",20)

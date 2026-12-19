@@ -60,8 +60,10 @@ func cloth_goal() -> Dictionary:
   return _point("去灰苇客栈公柜取布",inn.id,common.pos)
  var supplies:=game.survival.supplies
  var recipe:=supplies.crafting_recipes.get("hide_bindings") as CraftingRecipe
- if recipe and supplies.knows_recipe(recipe.id) and supplies.can_pay(recipe.inputs):
-  return _point("镇中工作台 · 鞣制兽皮取布","camp",GrayriverGame.WORKBENCH)
+ if recipe:
+  var preview:=supplies.preview_craft(recipe.id)
+  if preview.accepted:return _point("镇中工作台 · 鞣制兽皮取布","camp",GrayriverGame.WORKBENCH)
+  if preview.reason=="capacity":return {"title":"I整理行囊，腾出空间再鞣布","known":true,"region":"","navigate":false}
  var market_goal:=_cloth_market()
  if market_goal.get("navigate",false):return market_goal
  if common and not store.has_container(common.id):
@@ -116,14 +118,18 @@ func return_text() -> String:
  else:result+="\n北岸的信号已经恢复。"
  return result
 
+func _provisions(pocket_only: bool) -> Vector2i:
+ var store:=game.session.inventory
+ var meals:=store.clean_count("player","ration",pocket_only)+store.clean_count("player","broth",pocket_only)
+ return Vector2i(meals,store.clean_count("player","clean_water",pocket_only))
+
 func rows() -> Array[Dictionary]:
  var store:=game.session.inventory
  var progress:=game.progress
  var reported:=progress.claims.has("quest."+QUEST)
  var weapon:=main_hand()
- var food:=0
- for id in ["ration","broth"]: food+=store.count("player",id)
- var water:=store.count("player","clean_water")
+ var carried:=_provisions(false)
+ var pocket:=_provisions(true)
  var cloth:=store.clean_count("player","cloth")
  var cloth_source:=cloth_goal()
  var health:=game.player.health_component
@@ -134,7 +140,7 @@ func rows() -> Array[Dictionary]:
   {"id":"handbook","title":"了解这趟远征","done":progress.claims.has("river.handbook"),"detail":"手册记录北路、手工压印和返程。未觉醒也可完成；首次调查会学到真实配方。","goal":fact_goal("river.handbook","读行路手册")},
   {"id":"pack","title":"领取一次性离镇补给","done":progress.claims.has("river.pack"),"detail":"回收短刀、口粮与水只领一次，返镇不会补满。","goal":fact_goal("river.pack","领取离镇口粮旧械包")},
   _weapon_row(weapon),
-  {"id":"provisions","title":"检查可携补给","done":food>0 and water>0,"detail":"实有餐食%d份、清水%d份。N使用或放入口袋，K绑定快捷键；需要安全处站定使用。放下的背包不算可用补给。"%[food,water],"action":"supplies"},
+  {"id":"provisions","title":"检查口袋补给","done":pocket.x>0 and pocket.y>0,"detail":"可用餐食%d份、清水%d份。口袋中有餐食%d份、清水%d份。N把补给放入口袋，在安全处站定使用。放下的背包和归属有争议的物品不计入。"%[carried.x,carried.y,pocket.x,pocket.y],"action":"supplies"},
   {"id":"cloth","title":"留出手工检修材料","done":progress.claims.has(PRESS) or cloth>0,"detail":"压印台已修复。" if progress.claims.has(PRESS) else "手工检修要留 1 份布，可用 %d 份。%s"%[cloth,cloth_source.get("title","")],"goal":cloth_source},
   _training_row(weapon),
   {"id":"expedition","title":"北路调查与手工修复","done":complete,"detail":"从西侧读猎营记录，在安全空地整备再接敌。档案窖可随时撤回，借书架分开应对；受伤先撤退补给，不必连续打完所有敌人。东侧压印台用布料1检修，再取名册。","goal":game.guidance.next_step(quest_data) if quest_data else {}},
@@ -169,16 +175,20 @@ func town_goal() -> Dictionary:
   var hint:=_missing_weapon(weapon)
   if not hint.is_empty() and weapon and weapon.opener():
    var recipe:=game.survival.supplies.known_recipe_for(weapon.opener().ammo_id)
-   if recipe and store.count_in("player.pack",recipe.output_id)==0 and game.survival.supplies.can_pay(recipe.inputs):
-    var output:={recipe.output_id:game.survival.supplies.craft_output(recipe)}
-    if store.preview_craft("player",recipe.inputs,output).accepted:
+   if recipe and store.count_in("player.pack",recipe.output_id)==0:
+    var preview:=game.survival.supplies.preview_craft(recipe.id)
+    if preview.accepted:
      goal=_point("镇中工作台 · 制作"+game.survival.supplies.title(recipe.output_id),"camp",GrayriverGame.WORKBENCH)
      hint=""
-    else:
+    elif preview.reason=="capacity":
      hint="I先腾出一格，再去工作台制箭"
   if not hint.is_empty(): goal={"title":InputBindings.menu_help(hint),"region":"","known":true,"navigate":false}
- if goal.is_empty() and (store.count("player","ration")+store.count("player","broth")==0 or store.count("player","clean_water")==0):
-  goal={"title":InputBindings.menu_help("N检查可携食水，Tab查看补给途径"),"region":"","known":true,"navigate":false}
+ if goal.is_empty():
+  var pocket:=_provisions(true)
+  if pocket.x==0 or pocket.y==0:
+   var carried:=_provisions(false)
+   var advice:="N把餐食和清水放入口袋" if carried.x>0 and carried.y>0 else "N检查可携食水，Tab查看补给途径"
+   goal={"title":InputBindings.menu_help(advice),"region":"","known":true,"navigate":false}
  if goal.is_empty() and not game.player.actor_context.magic.awakened:
   goal=cloth_goal()
  if goal.is_empty() and progress.claims.has(REPORT) and (game.player.stats_component.attribute_points>0 or game.player.mastery_manager.get_available_perk_points()>0):

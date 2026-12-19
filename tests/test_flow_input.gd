@@ -19,15 +19,37 @@ func run() -> void:
  GameRuntime.instance.set_process(true)
  var actor:=game.player; var store:=game.session.inventory; var manager:=actor.skill_manager
  actor.position=Vector2(-3100,1840); actor.get_node("Camera2D").reset_smoothing(); await frames(8)
- store.receive("player","metal_scrap",1)
- store.receive("player","charcoal",1)
+ store.receive("player","metal_scrap",2)
+ store.receive("player","charcoal",2)
  store.receive("player","sap",4)
  game.survival.supplies.known_recipes["arrows"]=true
+ var metal:=store.find_owned("player","metal_scrap")
+ var original:=store.item(metal).properties
+ await key(KEY_F,true); await key(KEY_F,false); await click("木杆箭\n可加工 ×6")
+ store.set_properties(metal,{"stolen_from":TownServices.MERCHANT,"property_case":"test"})
+ var before:=store.snapshot()
+ await click("加工：木杆箭")
+ check(store.snapshot()==before,"Crafting consumed inventory after stock became disputed")
+ check(visible_text("0 / 1") and visible_text("归属有争议") and visible_text("缺少可用原料"),"Workshop counted disputed scrap as usable stock")
+ await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
+ store.set_properties(metal,original)
+ store.receive_into("player.pocket","river_shield",1000)
+ store.receive_into("player.pack","river_shield",1000)
+ await key(KEY_F,true); await key(KEY_F,false); await click("木杆箭")
+ check(visible_text("成品空间不足"),"Workshop omitted output capacity refusal")
+ var blocked:=false
+ for button in root.find_children("*","Button",true,false):
+  if button.is_visible_in_tree() and button.text=="加工：木杆箭":blocked=button.disabled
+ check(blocked,"Full pack left manufacturing button enabled")
+ await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
+ # Consuming the final scrap frees a slot, even with both containers full.
+ store.pay("player",{"metal_scrap":1})
  await key(KEY_F,true); await key(KEY_F,false)
  await click("木杆箭"); await click("加工：木杆箭")
  check(store.count("player","arrow")==6 and visible_text("产出 ×6 · 持有 6"),"Arrow recipe did not show real output ID/count after actual manufacture")
  check(visible_text("当前口袋") and visible_text("背包"),"Craft result omitted output location/readiness")
  await capture("crafted-arrow-readiness")
+ store.pay("player",{"river_shield":store.count("player","river_shield"),"charcoal":1})
  await click("整理：木杆箭")
  check(game.inventory_screen.visible and store.item(game.inventory_screen.selected)!=null and store.item(game.inventory_screen.selected).definition_id=="arrow" and not paused,"Craft-to-inventory navigation lost the real output or paused world")
  await key(KEY_ESCAPE,true); await key(KEY_ESCAPE,false)
