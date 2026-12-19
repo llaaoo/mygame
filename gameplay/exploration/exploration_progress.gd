@@ -43,23 +43,20 @@ func claim(id: String, title: String, text: String, new_actions: Array, new_spel
 	return true
 
 func save_read_status(value: Dictionary) -> int:
+	if value.get("magic_schema") is int and value.magic_schema>1:return SaveSections.Status.UNSUPPORTED
 	return int(foundation_status.call(value.get("foundation",{}))) if foundation_status.is_valid() else SaveSections.Status.VALID
 
 func validate_save_data(value: Variant) -> bool:
 	if not super.validate_save_data(value):
 		return false
 	if value.has("magic_schema") and (not value.magic_schema is int or value.magic_schema!=1):return false
-	if not CampaignSession.valid_snapshot(value.get("foundation",{})): return false
+	if not CampaignSession.valid_snapshot(value.get("foundation",{}),condition_query.regions if condition_query else {}): return false
 	if condition_query and condition_query.items:
 		if value.get("foundation",{}).has("inventory") and not condition_query.items.valid_definitions(value.foundation.inventory): return false
 	if not LootSchema.valid_records(value.get("loot_records", {})): return false
 	if condition_query and not condition_query.regions.is_empty():
 		for record in value.get("loot_records",{}).values():
 			if not condition_query.regions.has(record.region): return false
-		for record in value.get("foundation",{}).get("actors",{}).values():
-			if not condition_query.regions.has(record.region): return false
-		for container in value.get("foundation",{}).get("inventory",{}).get("containers",{}).values():
-			if not container.attached and not condition_query.regions.has(container.region): return false
 	var counts = value.get("equipment_counts", {})
 	if not counts is Dictionary: return false
 	for id in counts:

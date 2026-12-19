@@ -101,6 +101,16 @@ print('PASS fixture')
         self.assertEqual(process.returncode, 2)
         self.assertIn("Another test runner", process.stdout)
 
+    def test_soak_requires_one_sample_per_process_and_exact_travel_count(self):
+        sample = {"cycle": 25, "changes": 100, "travel_ms": [10] * 4}
+        line = "SAVE_SAMPLE " + json.dumps(sample)
+        self.assertEqual(runner.soak_sample("engine log\n" + line, 25), sample)
+        for invalid in ["", "SAVE_SAMPLE {", line + "\n" + line, line.replace("100", "99"),
+                        line.replace("25", "24"), line.replace("[10, 10, 10, 10]", "[]")]:
+            self.assertIsNone(runner.soak_sample(invalid, 25))
+        final = {"cycle": 30, "changes": 100, "travel_ms": []}
+        self.assertEqual(runner.soak_sample("SAVE_SAMPLE " + json.dumps(final), 30), final)
+
     def test_inherited_input_probes_are_detected(self):
         original = runner.ROOT
         runner.ROOT = self.root

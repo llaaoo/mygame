@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 QUICK = ["gut_domain", "save_system", "save_recovery", "skill_catalog", "skill_upgrades", "room_generation"]
 INTEGRATION = [
-    "world_time",
+    "world_time", "save_integrity",
     "first_expedition_loop", "refit_input", "exchange_input", "worldview_journey", "magic_awakening", "mundane_spray_input",
     "content_preflight", "throw_trajectory_input", "item_feedback_input", "ailment_recovery_input",
     "project_optimization",
@@ -121,10 +121,25 @@ def failure_category(code, output, timed_out=False):
     return "exit_code" if code != 0 else "passed"
 
 
+def soak_sample(output, cycle):
+    rows = [line.removeprefix("SAVE_SAMPLE ") for line in output.splitlines() if line.startswith("SAVE_SAMPLE ")]
+    if len(rows) != 1:
+        return None
+    try:
+        sample = json.loads(rows[0])
+    except ValueError:
+        return None
+    if not isinstance(sample, dict) or sample.get("cycle") != cycle or sample.get("changes") != min(cycle * 4, 100):
+        return None
+    if not isinstance(sample.get("travel_ms"), list) or len(sample["travel_ms"]) != (4 if 1 <= cycle <= 25 else 0):
+        return None
+    return sample
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--suite", choices=["quick", "integration", "all"], default="all")
-    parser.add_argument("--tests", nargs="+", choices=QUICK + INTEGRATION + CHECKS)
+    parser.add_argument("--tests", nargs="+", choices=QUICK + INTEGRATION + CHECKS + ["save_soak"])
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=180)
     parser.add_argument("--godot", default="godot")
@@ -161,10 +176,13 @@ def main():
 
     save_report()
 
-    def execute(name, options):
-        workspace = logs / name
-        workspace.mkdir()
+    def execute(name, options, shared_workspace=None):
+        workspace = shared_workspace or logs / name
+        if shared_workspace is None:
+            workspace.mkdir()
         env = os.environ.copy()
+        if shared_workspace is not None:
+            env["GRAYRIVER_SAVE_SOAK"] = "1"
         if os.name == "nt":
             env["APPDATA"] = str(workspace / "roaming")
             env["LOCALAPPDATA"] = str(workspace / "local")
@@ -221,7 +239,27 @@ def main():
             save_report()
             return 1
 
+    def save_soak():
+        # A fresh Godot process per reload, sharing only this run's isolated save.
+        workspace = logs / "save_soak"
+        workspace.mkdir()
+        samples = []
+        started = time.monotonic()
+        for cycle in range(31):
+            name = f"save_soak_{cycle:02d}"
+            result = execute(name, ["--script", "res://tests/test_save_soak.gd", "--", str(cycle)], workspace)
+            if not result["passed"]:
+                return dict(result, name="save_soak", samples=samples)
+            sample = soak_sample(Path(result["log"]).read_text(encoding="utf-8", errors="replace"), cycle)
+            if sample is None:
+                print(f"FAIL {name}: missing or inconsistent progress in {result['log']}", flush=True)
+                return dict(result, name="save_soak", passed=False, category="missing_test_result", samples=samples)
+            samples.append(dict(sample, process_seconds=result["seconds"], log=result["log"]))
+        return dict(result, name="save_soak", samples=samples, seconds=round(time.monotonic()-started, 3))
+
     def run(name):
+        if name == "save_soak":
+            return save_soak()
         if name == "gut_domain":
             options = ["--script", "res://addons/gut/gut_cmdln.gd", "-gexit", "-gdisable_colors",
                        f"-gjunit_xml_file={logs / 'gut-domain.xml'}"]
@@ -242,10 +280,10 @@ def main():
             print(f"Preflight failed; remaining checks not run. Report: {report_path}", flush=True)
             return 1
     remaining = [name for name in names if name not in preflight]
-    probes = [name for name in remaining if input_probe(name)]
+    probes = [name for name in remaining if name == "save_soak" or input_probe(name)]
     domain = [name for name in remaining if name not in probes]
     # Native input/short combat windows run alone; never overlap them with domain workers.
-    print(f"Schedule: {len(domain)} parallel-domain checks, then {len(probes)} serial input checks", flush=True)
+    print(f"Schedule: {len(domain)} parallel-domain checks, then {len(probes)} serial checks", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for future in concurrent.futures.as_completed([pool.submit(run, name) for name in domain]):
             record(future.result())
