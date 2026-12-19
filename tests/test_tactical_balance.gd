@@ -17,12 +17,13 @@ func steer(horizontal: int, north: bool) -> void:
 func sidestep(player: Player, boss: Enemy) -> void:
 	var warning:=boss.attack_preparation
 	if warning.kind=="aoe" and warning.is_preparing():
-		# Clear the marked burst and its burning cells. Let the boss close
-		# the gap instead of walking back through the fire to chase it.
-		steer(0,player.global_position.distance_to(warning.point)<warning.radius+50.0)
+		# Leave a half-cell margin past the locked warning, then keep this
+		# safe row. The boss now approaches around the edge of the fire.
+		steer(0,player.global_position.distance_to(warning.point)<warning.radius+WorldSpatialIndex.CELL_SIZE*.5)
 	else:
 		var offset:=boss.global_position-player.global_position
-		steer(int(signf(offset.x)) if absf(offset.x)>40 and offset.length()>50 else 0,false)
+		# Track the flank to the weapon's reach without crossing the fire.
+		steer(int(signf(offset.x)) if absf(offset.x)>8 and offset.length()>player.combat_component.attack_range+5 else 0,false)
 
 func run() -> void:
 	await compare(false)
@@ -58,38 +59,38 @@ func compare(moving: bool) -> void:
 			check((player.get_node("BuffManager") as BuffManager).has_buff("resonant_guard"), "Guard did not actually activate")
 		player.position = Vector2(0, -30)
 		boss.position = Vector2(48, -30)
-		var started := Time.get_ticks_msec()
+		var started := Engine.get_physics_frames()
+		var interval := roundi(.65*Engine.physics_ticks_per_second)
+		var deadline := started+14*Engine.physics_ticks_per_second
 		var swings := 0
 		var hits: Array[int]=[]
 		var record_hit:=func(amount: int,periodic: bool):
 			if not periodic:hits.append(amount)
 		player.health_component.damaged.connect(record_hit)
 		var saw_storm:=false
-		while is_instance_valid(boss) and not player.health_component.is_dead and Time.get_ticks_msec() - started < 14000:
+		while is_instance_valid(boss) and not player.health_component.is_dead and Engine.get_physics_frames()<deadline:
 			player.combat_component.perform_melee_attack(player.global_position.direction_to(boss.global_position))
 			swings += 1
-			if not moving:
-				await create_timer(.65).timeout
-				continue
-			var pause:=create_timer(.65)
-			while pause.time_left>0 and is_instance_valid(boss) and not player.health_component.is_dead:
+			var next_swing:=mini(Engine.get_physics_frames()+interval,deadline)
+			while Engine.get_physics_frames()<next_swing and is_instance_valid(boss) and not player.health_component.is_dead:
 				if boss.attack_preparation.kind=="aoe":saw_storm=true
-				sidestep(player,boss)
+				if moving: sidestep(player,boss)
 				await physics_frame
 			steer(0,false)
-			if pause.time_left>0:await pause.timeout
 		player.health_component.damaged.disconnect(record_hit)
 		check(not hits.is_empty() and hits[0]==(9 if guarded else 15),"Guard did not reduce the first physical hit by 40%")
 		if moving:
 			check(saw_storm and player.position.distance_to(Vector2(0,-30))>80,"No movement in response to the storm")
 		else:
 			check((18 if guarded else 30) in hits,"Stationary melee did not take the aimed storm with expected mitigation")
-		var result := {"guarded": guarded, "seconds": (Time.get_ticks_msec() - started) / 1000.0, "swings": swings, "hp": player.health_component.hp, "mp": player.mana_component.mp, "boss_hp": boss.health_component.hp if is_instance_valid(boss) else 0, "dead": player.health_component.is_dead}
+		var result := {"guarded": guarded, "seconds": float(Engine.get_physics_frames() - started) / Engine.physics_ticks_per_second, "swings": swings, "hp": player.health_component.hp, "mp": player.mana_component.mp, "boss_hp": boss.health_component.hp if is_instance_valid(boss) else 0, "dead": player.health_component.is_dead}
 		result["moving"]=moving
 		result["hits"]=hits
 		results.append(result)
 		print("Live AI timed melee sample: " + JSON.stringify(result))
 		check(player.combat_component.attack_damage == 18, "Balance sample did not use new melee damage")
+		# Let the last 0.15 s hitbox retire after capturing the bounded sample.
+		await create_timer(.2).timeout
 		await fixture.close()
 	# Since the boss targets the player's current ground, stationary actors
 	# can both die. Compare their mitigation above and survival with equal movement.
